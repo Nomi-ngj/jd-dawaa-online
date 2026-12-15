@@ -1,0 +1,349 @@
+import "server-only";
+import type { Row } from "@libsql/client";
+import { getDb } from "./db";
+import type { Consultation, Order, OrderItem, OrderStatus, Product, Variant } from "./types";
+import { deliveryFor } from "./catalog";
+
+const j = <T,>(v: unknown, fallback: T): T => {
+  try {
+    return v ? (JSON.parse(String(v)) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+function toProduct(r: Row): Product {
+  return {
+    id: Number(r.id),
+    slug: String(r.slug),
+    name: String(r.name),
+    urduName: String(r.urdu_name ?? ""),
+    category: String(r.category),
+    concerns: j<string[]>(r.concerns, []),
+    size: String(r.size ?? ""),
+    price: Number(r.price),
+    oldPrice: r.old_price == null ? null : Number(r.old_price),
+    variants: j<Variant[]>(r.variants, []),
+    short: String(r.short ?? ""),
+    description: String(r.description ?? ""),
+    benefits: j<string[]>(r.benefits, []),
+    howToUse: String(r.how_to_use ?? ""),
+    ingredients: String(r.ingredients ?? ""),
+    precautions: String(r.precautions ?? ""),
+    images: j<string[]>(r.images, []),
+    badge: r.badge == null || r.badge === "" ? null : String(r.badge),
+    rating: Number(r.rating),
+    reviews: Number(r.reviews),
+    stock: Number(r.stock),
+    featured: Number(r.featured) === 1,
+    active: Number(r.active) === 1,
+    createdAt: String(r.created_at),
+  };
+}
+
+function toOrder(r: Row): Order {
+  return {
+    id: Number(r.id),
+    orderNo: String(r.order_no),
+    name: String(r.name),
+    phone: String(r.phone),
+    email: r.email ? String(r.email) : null,
+    city: String(r.city),
+    area: String(r.area ?? ""),
+    address: String(r.address),
+    landmark: r.landmark ? String(r.landmark) : null,
+    payment: String(r.payment),
+    status: String(r.status) as OrderStatus,
+    items: j<OrderItem[]>(r.items, []),
+    subtotal: Number(r.subtotal),
+    delivery: Number(r.delivery),
+    total: Number(r.total),
+    notes: r.notes ? String(r.notes) : null,
+    courier: r.courier ? String(r.courier) : null,
+    trackingNo: r.tracking_no ? String(r.tracking_no) : null,
+    createdAt: String(r.created_at),
+    updatedAt: String(r.updated_at),
+  };
+}
+
+function toConsultation(r: Row): Consultation {
+  return {
+    id: Number(r.id),
+    name: String(r.name),
+    phone: String(r.phone),
+    age: r.age ? String(r.age) : null,
+    gender: r.gender ? String(r.gender) : null,
+    city: r.city ? String(r.city) : null,
+    concern: String(r.concern),
+    description: r.description ? String(r.description) : null,
+    contactMethod: String(r.contact_method),
+    preferredTime: r.preferred_time ? String(r.preferred_time) : null,
+    status: String(r.status),
+    createdAt: String(r.created_at),
+  };
+}
+
+export type ProductFilter = {
+  category?: string;
+  concern?: string;
+  q?: string;
+  sort?: string;
+  featured?: boolean;
+  includeInactive?: boolean;
+  limit?: number;
+  slugs?: string[];
+};
+
+export async function getProducts(f: ProductFilter = {}): Promise<Product[]> {
+  const db = await getDb();
+  const where: string[] = [];
+  const args: (string | number)[] = [];
+  if (!f.includeInactive) where.push("active = 1");
+  if (f.category) {
+    where.push("category = ?");
+    args.push(f.category);
+  }
+  if (f.concern) {
+    where.push("concerns LIKE ?");
+    args.push(`%"${f.concern}"%`);
+  }
+  if (f.featured) where.push("featured = 1");
+  if (f.q) {
+    where.push("(name LIKE ? OR short LIKE ? OR urdu_name LIKE ? OR category LIKE ?)");
+    const like = `%${f.q}%`;
+    args.push(like, like, like, like);
+  }
+  if (f.slugs && f.slugs.length) {
+    where.push(`slug IN (${f.slugs.map(() => "?").join(",")})`);
+    args.push(...f.slugs);
+  }
+  const order =
+    f.sort === "price-asc" ? "price ASC" :
+    f.sort === "price-desc" ? "price DESC" :
+    f.sort === "newest" ? "id DESC" :
+    f.sort === "rating" ? "rating DESC" :
+    "featured DESC, reviews DESC";
+  const sql = `SELECT * FROM products ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY ${order} ${f.limit ? "LIMIT " + Number(f.limit) : ""}`;
+  const r = await db.execute({ sql, args });
+  return r.rows.map(toProduct);
+}
+
+export async function getProduct(slug: string): Promise<Product | null> {
+  const db = await getDb();
+  const r = await db.execute({ sql: "SELECT * FROM products WHERE slug = ?", args: [slug] });
+  return r.rows[0] ? toProduct(r.rows[0]) : null;
+}
+
+export async function getProductById(id: number): Promise<Product | null> {
+  const db = await getDb();
+  const r = await db.execute({ sql: "SELECT * FROM products WHERE id = ?", args: [id] });
+  return r.rows[0] ? toProduct(r.rows[0]) : null;
+}
+
+export async function getRelated(p: Product, limit = 4) {
+  const all = await getProducts({ category: p.category });
+  const others = all.filter((x) => x.slug !== p.slug);
+  if (others.length >= limit) return others.slice(0, limit);
+  const more = (await getProducts({ featured: true })).filter((x) => x.slug !== p.slug && !others.find((o) => o.slug === x.slug));
+  return [...others, ...more].slice(0, limit);
+}
+
+export type ProductInput = Omit<Product, "id" | "createdAt">;
+
+export async function saveProduct(input: ProductInput, id?: number) {
+  const db = await getDb();
+  const args = [
+    input.slug, input.name, input.urduName, input.category, JSON.stringify(input.concerns), input.size, input.price,
+    input.oldPrice, JSON.stringify(input.variants), input.short, input.description, JSON.stringify(input.benefits),
+    input.howToUse, input.ingredients, input.precautions, JSON.stringify(input.images), input.badge, input.rating,
+    input.reviews, input.stock, input.featured ? 1 : 0, input.active ? 1 : 0,
+  ];
+  if (id) {
+    await db.execute({
+      sql: `UPDATE products SET slug=?,name=?,urdu_name=?,category=?,concerns=?,size=?,price=?,old_price=?,variants=?,short=?,description=?,benefits=?,how_to_use=?,ingredients=?,precautions=?,images=?,badge=?,rating=?,reviews=?,stock=?,featured=?,active=? WHERE id=?`,
+      args: [...args, id],
+    });
+    return id;
+  }
+  const r = await db.execute({
+    sql: `INSERT INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    args,
+  });
+  return Number(r.lastInsertRowid);
+}
+
+export async function deleteProduct(id: number) {
+  const db = await getDb();
+  await db.execute({ sql: "DELETE FROM products WHERE id = ?", args: [id] });
+}
+
+/* ---------------- Orders ---------------- */
+
+function makeOrderNo() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return "JD-" + s;
+}
+
+export type NewOrder = {
+  name: string;
+  phone: string;
+  email?: string | null;
+  city: string;
+  area: string;
+  address: string;
+  landmark?: string | null;
+  payment: string;
+  notes?: string | null;
+  items: { slug: string; size?: string; qty: number }[];
+};
+
+export async function createOrder(input: NewOrder) {
+  const db = await getDb();
+  const products = await getProducts({ slugs: input.items.map((i) => i.slug) });
+  const items: OrderItem[] = [];
+  for (const line of input.items) {
+    const p = products.find((x) => x.slug === line.slug);
+    if (!p) throw new Error(`Product not available: ${line.slug}`);
+    const v = p.variants.find((x) => x.size === line.size);
+    const price = v ? v.price : p.price;
+    const size = v ? v.size : p.size;
+    const qty = Math.max(1, Math.min(20, Math.floor(line.qty)));
+    items.push({ slug: p.slug, name: p.name, size, price, qty, image: p.images[0] ?? "" });
+  }
+  if (!items.length) throw new Error("Cart is empty");
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const delivery = deliveryFor(subtotal);
+  const total = subtotal + delivery;
+  let orderNo = makeOrderNo();
+  for (let tries = 0; tries < 5; tries++) {
+    const exists = await db.execute({ sql: "SELECT 1 FROM orders WHERE order_no = ?", args: [orderNo] });
+    if (!exists.rows.length) break;
+    orderNo = makeOrderNo();
+  }
+  const r = await db.execute({
+    sql: `INSERT INTO orders (order_no,name,phone,email,city,area,address,landmark,payment,items,subtotal,delivery,total,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    args: [orderNo, input.name, input.phone, input.email || null, input.city, input.area, input.address, input.landmark || null, input.payment, JSON.stringify(items), subtotal, delivery, total, input.notes || null],
+  });
+  await db.execute({ sql: "INSERT INTO order_events (order_id,status) VALUES (?, 'Pending')", args: [Number(r.lastInsertRowid)] });
+  for (const i of items) {
+    await db.execute({ sql: "UPDATE products SET stock = MAX(0, stock - ?) WHERE slug = ?", args: [i.qty, i.slug] });
+  }
+  return { orderNo, total };
+}
+
+export async function getOrderByNo(orderNo: string) {
+  const db = await getDb();
+  const r = await db.execute({ sql: "SELECT * FROM orders WHERE order_no = ?", args: [orderNo.toUpperCase()] });
+  return r.rows[0] ? toOrder(r.rows[0]) : null;
+}
+
+export async function getOrderById(id: number) {
+  const db = await getDb();
+  const r = await db.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
+  return r.rows[0] ? toOrder(r.rows[0]) : null;
+}
+
+const digits = (s: string) => s.replace(/\D/g, "").slice(-10);
+
+export async function trackOrder(orderNo: string, phone: string) {
+  const o = await getOrderByNo(orderNo.trim());
+  if (!o || digits(o.phone) !== digits(phone)) return null;
+  const events = await getOrderEvents(o.id);
+  return { order: o, events };
+}
+
+export async function getOrderEvents(orderId: number) {
+  const db = await getDb();
+  const r = await db.execute({ sql: "SELECT status, created_at FROM order_events WHERE order_id = ? ORDER BY id", args: [orderId] });
+  return r.rows.map((x) => ({ status: String(x.status), at: String(x.created_at) }));
+}
+
+export async function listOrders(status?: string, q?: string) {
+  const db = await getDb();
+  const where: string[] = [];
+  const args: string[] = [];
+  if (status) {
+    where.push("status = ?");
+    args.push(status);
+  }
+  if (q) {
+    where.push("(order_no LIKE ? OR name LIKE ? OR phone LIKE ? OR city LIKE ?)");
+    const l = `%${q}%`;
+    args.push(l, l, l, l);
+  }
+  const r = await db.execute({ sql: `SELECT * FROM orders ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY id DESC LIMIT 500`, args });
+  return r.rows.map(toOrder);
+}
+
+export async function updateOrder(id: number, data: { status: OrderStatus; courier?: string | null; trackingNo?: string | null }) {
+  const db = await getDb();
+  const current = await getOrderById(id);
+  if (!current) return;
+  await db.execute({
+    sql: "UPDATE orders SET status=?, courier=?, tracking_no=?, updated_at=datetime('now') WHERE id=?",
+    args: [data.status, data.courier || null, data.trackingNo || null, id],
+  });
+  if (current.status !== data.status) {
+    await db.execute({ sql: "INSERT INTO order_events (order_id,status) VALUES (?,?)", args: [id, data.status] });
+  }
+}
+
+/* ---------------- Consultations & messages ---------------- */
+
+export async function createConsultation(c: Omit<Consultation, "id" | "status" | "createdAt">) {
+  const db = await getDb();
+  await db.execute({
+    sql: "INSERT INTO consultations (name,phone,age,gender,city,concern,description,contact_method,preferred_time) VALUES (?,?,?,?,?,?,?,?,?)",
+    args: [c.name, c.phone, c.age, c.gender, c.city, c.concern, c.description, c.contactMethod, c.preferredTime],
+  });
+}
+
+export async function listConsultations() {
+  const db = await getDb();
+  const r = await db.execute("SELECT * FROM consultations ORDER BY id DESC LIMIT 500");
+  return r.rows.map(toConsultation);
+}
+
+export async function setConsultationStatus(id: number, status: string) {
+  const db = await getDb();
+  await db.execute({ sql: "UPDATE consultations SET status=? WHERE id=?", args: [status, id] });
+}
+
+export async function createMessage(m: { name: string; phone?: string; email?: string; message: string; kind?: string }) {
+  const db = await getDb();
+  await db.execute({
+    sql: "INSERT INTO messages (name,phone,email,message,kind) VALUES (?,?,?,?,?)",
+    args: [m.name, m.phone || null, m.email || null, m.message, m.kind || "contact"],
+  });
+}
+
+export async function listMessages() {
+  const db = await getDb();
+  const r = await db.execute("SELECT * FROM messages ORDER BY id DESC LIMIT 500");
+  return r.rows.map((x) => ({
+    id: Number(x.id),
+    name: String(x.name),
+    phone: x.phone ? String(x.phone) : "",
+    email: x.email ? String(x.email) : "",
+    message: String(x.message),
+    kind: String(x.kind),
+    createdAt: String(x.created_at),
+  }));
+}
+
+export async function getStats() {
+  const db = await getDb();
+  const q = async (sql: string) => Number((await db.execute(sql)).rows[0]?.n ?? 0);
+  return {
+    ordersToday: await q("SELECT COUNT(*) n FROM orders WHERE date(created_at) = date('now')"),
+    pending: await q("SELECT COUNT(*) n FROM orders WHERE status IN ('Pending','Confirmed','Packed')"),
+    revenue: await q("SELECT COALESCE(SUM(total),0) n FROM orders WHERE status != 'Cancelled'"),
+    revenueMonth: await q("SELECT COALESCE(SUM(total),0) n FROM orders WHERE status != 'Cancelled' AND strftime('%Y-%m', created_at) = strftime('%Y-%m','now')"),
+    totalOrders: await q("SELECT COUNT(*) n FROM orders"),
+    newConsultations: await q("SELECT COUNT(*) n FROM consultations WHERE status = 'New'"),
+    products: await q("SELECT COUNT(*) n FROM products WHERE active = 1"),
+    lowStock: await q("SELECT COUNT(*) n FROM products WHERE active = 1 AND stock < 10"),
+  };
+}

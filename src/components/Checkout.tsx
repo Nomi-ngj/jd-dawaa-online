@@ -1,0 +1,284 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { CITIES, PAYMENT_METHODS, deliveryFor, formatPrice } from "@/lib/catalog";
+import { useStore } from "./StoreProvider";
+import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
+import { Field } from "./forms";
+import { Icon } from "./Icon";
+import { RollingNumber } from "./motion";
+import { btnClass } from "./ui";
+
+function Summary({ compact }: { compact?: boolean }) {
+  const { cart, subtotal } = useStore();
+  const delivery = deliveryFor(subtotal);
+  return (
+    <div className="space-y-4">
+      {!compact ? (
+        <ul className="space-y-3">
+          {cart.map((l) => (
+            <li key={l.slug + l.size} className="flex items-center gap-3">
+              <span className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={l.image} alt="" className="h-14 w-14 rounded-xl object-cover" />
+                <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-ink-700 px-1 text-[11px] font-bold text-white">{l.qty}</span>
+              </span>
+              <span className="flex-1 text-sm">
+                <span className="block font-medium text-ink-800">{l.name}</span>
+                <span className="text-ink-500">{l.size}</span>
+              </span>
+              <span className="text-sm font-semibold">{formatPrice(l.price * l.qty)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <dl className="space-y-2 border-t border-ink-200 pt-4 text-[15px]">
+        <div className="flex justify-between">
+          <dt className="text-ink-500">Subtotal</dt>
+          <dd className="font-medium">
+            <RollingNumber value={subtotal} format={formatPrice} />
+          </dd>
+        </div>
+        <div className="flex justify-between">
+          <dt className="text-ink-500">Delivery</dt>
+          <dd className="font-medium">{delivery === 0 ? <span className="text-herb-600">Free</span> : formatPrice(delivery)}</dd>
+        </div>
+        <div className="flex justify-between border-t border-ink-200 pt-3 text-lg">
+          <dt className="font-semibold">Total</dt>
+          <dd className="font-bold text-brand-500">
+            <RollingNumber value={subtotal + delivery} format={formatPrice} />
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+export function CartPageView() {
+  const { cart, subtotal, setQty, remove, hydrated } = useStore();
+  if (!hydrated) return <div className="skeleton h-64 rounded-2xl" />;
+  if (!cart.length)
+    return (
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
+        <span className="grid h-20 w-20 place-items-center rounded-full bg-herb-50 text-herb-500">
+          <Icon name="cart" size={36} />
+        </span>
+        <p className="font-display text-2xl font-semibold">Your cart is empty</p>
+        <p className="text-ink-500">Looks like you haven&apos;t added anything yet.</p>
+        <Link href="/shop" className={btnClass("primary", "lg")}>
+          Start Shopping
+        </Link>
+      </div>
+    );
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="space-y-4">
+        <FreeDeliveryBar subtotal={subtotal} />
+        <ul className="divide-y divide-ink-200 rounded-2xl border border-ink-200 bg-white">
+          <AnimatePresence initial={false}>
+            {cart.map((l) => (
+              <motion.li key={l.slug + l.size} layout exit={{ opacity: 0, height: 0 }} className="flex flex-wrap items-center gap-4 overflow-hidden p-4 sm:flex-nowrap">
+                <Link href={`/product/${l.slug}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={l.image} alt={l.name} className="h-24 w-24 rounded-xl object-cover" />
+                </Link>
+                <div className="min-w-[160px] flex-1">
+                  <Link href={`/product/${l.slug}`} className="font-semibold text-ink-800 hover:text-brand-600">
+                    {l.name}
+                  </Link>
+                  <p className="text-sm text-ink-500">
+                    {l.size} • {formatPrice(l.price)}
+                  </p>
+                  <button type="button" onClick={() => remove(l.slug, l.size)} className="mt-2 inline-flex items-center gap-1 text-sm text-ink-500 hover:text-danger">
+                    <Icon name="trash" size={14} /> Remove
+                  </button>
+                </div>
+                <QtyStepper value={l.qty} onChange={(v) => setQty(l.slug, l.size, v)} />
+                <span className="w-24 text-right font-bold text-ink-800">
+                  <RollingNumber value={l.price * l.qty} format={formatPrice} />
+                </span>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+        <Link href="/shop" className="inline-flex items-center gap-1 text-sm font-semibold text-herb-600 hover:underline">
+          <Icon name="chevronLeft" size={16} /> Continue shopping
+        </Link>
+      </div>
+      <aside className="h-fit rounded-2xl border border-ink-200 bg-white p-6 lg:sticky lg:top-32">
+        <h2 className="mb-4 font-display text-xl font-semibold">Order Summary</h2>
+        <Summary compact />
+        <Link href="/checkout" className={btnClass("primary", "lg", "mt-6 w-full")}>
+          Proceed to Checkout
+        </Link>
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-500">
+          <Icon name="lock" size={14} /> Secure checkout • Cash on Delivery
+        </p>
+      </aside>
+    </div>
+  );
+}
+
+export function CheckoutView() {
+  const router = useRouter();
+  const { cart, clear, hydrated, subtotal } = useStore();
+  const [payment, setPayment] = useState("cod");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [serverErr, setServerErr] = useState("");
+  const [showSummary, setShowSummary] = useState(false);
+
+  if (!hydrated) return <div className="skeleton h-96 rounded-2xl" />;
+  if (!cart.length)
+    return (
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
+        <p className="font-display text-2xl font-semibold">Your cart is empty</p>
+        <Link href="/shop" className={btnClass("primary", "lg")}>
+          Browse products
+        </Link>
+      </div>
+    );
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
+    const errs: Record<string, string> = {};
+    if (!d.name || d.name.trim().length < 2) errs.name = "Please enter your full name";
+    if (!/^(\+?92|0)?3\d{2}[-\s]?\d{7}$/.test((d.phone || "").replace(/\s/g, ""))) errs.phone = "Enter a valid mobile number, e.g. 0300-1234567";
+    if (!d.city) errs.city = "Please select your city";
+    if (!d.address || d.address.trim().length < 8) errs.address = "Please enter your full address";
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      document.getElementById(Object.keys(errs)[0])?.focus();
+      return;
+    }
+    setSubmitting(true);
+    setServerErr("");
+    try {
+      const r = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...d, payment, items: cart.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })) }),
+      });
+      const res = await r.json();
+      if (!r.ok) throw new Error(res.error || "Could not place order");
+      clear();
+      router.push(`/order/${res.orderNo}`);
+    } catch (x) {
+      setServerErr((x as Error).message);
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="grid gap-8 lg:grid-cols-[1fr_400px]">
+      {/* Mobile summary toggle */}
+      <div className="rounded-2xl border border-ink-200 bg-white lg:hidden">
+        <button type="button" onClick={() => setShowSummary(!showSummary)} className="flex w-full items-center justify-between p-4 font-semibold" aria-expanded={showSummary}>
+          <span className="flex items-center gap-2">
+            <Icon name="cart" size={18} /> {showSummary ? "Hide" : "Show"} order summary
+          </span>
+          <span className="text-brand-500">{formatPrice(subtotal + deliveryFor(subtotal))}</span>
+        </button>
+        <AnimatePresence initial={false}>
+          {showSummary ? (
+            <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
+              <div className="p-4 pt-0">
+                <Summary />
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
+
+      <div className="space-y-8">
+        <section className="rounded-2xl border border-ink-200 bg-white p-6">
+          <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">1</span> Contact
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Full name" name="name" required autoComplete="name" error={errors.name} />
+            <Field label="Mobile number" name="phone" type="tel" required autoComplete="tel" placeholder="03XX-XXXXXXX" error={errors.phone} />
+            <Field label="Email" name="email" type="email" autoComplete="email" className="sm:col-span-2" />
+          </div>
+        </section>
+        <section className="rounded-2xl border border-ink-200 bg-white p-6">
+          <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">2</span> Delivery address
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="City" name="city" required error={errors.city}>
+              <select id="city" name="city" className="input" defaultValue="">
+                <option value="" disabled>
+                  Select your city
+                </option>
+                {CITIES.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Area / Town" name="area" autoComplete="address-level3" />
+            <Field label="Full address" name="address" required autoComplete="street-address" placeholder="House #, street, block…" error={errors.address} className="sm:col-span-2" />
+            <Field label="Nearby landmark" name="landmark" className="sm:col-span-2" />
+            <Field label="Order notes" name="notes" className="sm:col-span-2">
+              <textarea id="notes" name="notes" className="input" placeholder="Anything we should know? (e.g. call before delivery)" />
+            </Field>
+          </div>
+        </section>
+        <section className="rounded-2xl border border-ink-200 bg-white p-6">
+          <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">3</span> Payment
+          </h2>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3" role="radiogroup">
+            {PAYMENT_METHODS.map((m) => {
+              const on = payment === m.id;
+              return (
+                <button key={m.id} type="button" role="radio" aria-checked={on} onClick={() => setPayment(m.id)} className={`relative flex items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${on ? "border-herb-500 bg-herb-50" : "border-ink-200 hover:border-herb-300"}`}>
+                  <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${on ? "border-herb-500" : "border-ink-300"}`}>
+                    <AnimatePresence>{on ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="h-2.5 w-2.5 rounded-full bg-herb-500" /> : null}</AnimatePresence>
+                  </span>
+                  <span>
+                    <span className="flex items-center gap-2 font-semibold text-ink-800">
+                      {m.name}
+                      {m.popular ? <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-gold-700">Most popular</span> : null}
+                    </span>
+                    <span className="text-sm text-ink-500">{m.note}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      <aside className="h-fit space-y-5 rounded-2xl border border-ink-200 bg-white p-6 lg:sticky lg:top-32">
+        <h2 className="hidden font-display text-xl font-semibold lg:block">Your order</h2>
+        <div className="hidden lg:block">
+          <Summary />
+        </div>
+        {serverErr ? <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{serverErr}</p> : null}
+        <button disabled={submitting} className={btnClass("primary", "lg", "w-full")}>
+          {submitting ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="lock" size={18} />}
+          {submitting ? "Placing order…" : "Place Order"}
+        </button>
+        <ul className="grid grid-cols-2 gap-2 text-xs text-ink-500">
+          <li className="flex items-center gap-1.5">
+            <Icon name="cash" size={14} className="text-herb-500" /> Pay on delivery
+          </li>
+          <li className="flex items-center gap-1.5">
+            <Icon name="shield" size={14} className="text-herb-500" /> 100% genuine
+          </li>
+          <li className="flex items-center gap-1.5">
+            <Icon name="truck" size={14} className="text-herb-500" /> 2–5 day delivery
+          </li>
+          <li className="flex items-center gap-1.5">
+            <Icon name="refresh" size={14} className="text-herb-500" /> Easy returns
+          </li>
+        </ul>
+      </aside>
+    </form>
+  );
+}

@@ -1,0 +1,182 @@
+"use client";
+
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { useRef, useState } from "react";
+import type { Product } from "@/lib/types";
+import { useStore } from "./StoreProvider";
+import { Icon } from "./Icon";
+import { Badge, Price, Stars, badgeTone } from "./ui";
+
+export type CardProduct = Pick<Product, "slug" | "name" | "short" | "size" | "price" | "oldPrice" | "images" | "badge" | "rating" | "reviews" | "stock" | "category">;
+
+
+export function WishButton({ slug, className = "", dark }: { slug: string; className?: string; dark?: boolean }) {
+  const { wishlist, toggleWish, toast } = useStore();
+  const on = wishlist.includes(slug);
+  const [burst, setBurst] = useState(0);
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={on ? "Remove from wishlist" : "Add to wishlist"}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const added = toggleWish(slug);
+        if (added) {
+          setBurst((b) => b + 1);
+          toast("Saved to your wishlist");
+        }
+      }}
+      className={`relative grid h-9 w-9 place-items-center rounded-full backdrop-blur transition-colors ${dark ? "bg-ink-900/60 text-ink-100 hover:bg-ink-900" : "bg-white/85 text-ink-700 hover:bg-white"} ${className}`}
+    >
+      <motion.span key={on ? "on" : "off"} initial={{ scale: on ? 0.8 : 1 }} animate={{ scale: on ? [0.8, 1.15, 1] : 1 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} className={on ? "text-brand-500" : ""}>
+        <Icon name="heart" size={18} fill={on ? "currentColor" : "none"} />
+      </motion.span>
+      <AnimatePresence>
+        {burst > 0 && on ? (
+          <motion.span key={burst} className="pointer-events-none absolute inset-0" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+            {Array.from({ length: 6 }).map((_, i) => {
+              const a = (i / 6) * Math.PI * 2;
+              return (
+                <motion.span
+                  key={i}
+                  className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-brand-400"
+                  initial={{ x: -3, y: -3, scale: 1 }}
+                  animate={{ x: Math.cos(a) * 18 - 3, y: Math.sin(a) * 18 - 3, scale: 0 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                />
+              );
+            })}
+          </motion.span>
+        ) : null}
+      </AnimatePresence>
+    </button>
+  );
+}
+
+export function AddToCartButton({
+  line,
+  qty = 1,
+  className = "",
+  full,
+  size = "md",
+  label = "Add to Cart",
+  disabled,
+}: {
+  line: { slug: string; name: string; size: string; price: number; image: string };
+  qty?: number;
+  className?: string;
+  full?: boolean;
+  size?: "sm" | "md" | "lg";
+  label?: string;
+  disabled?: boolean;
+}) {
+  const { add, toast } = useStore();
+  const [state, setState] = useState<"idle" | "loading" | "done">("idle");
+  const ref = useRef<HTMLButtonElement>(null);
+  const h = { sm: "h-9 text-sm", md: "h-11 text-[15px]", lg: "h-[52px] text-base" }[size];
+  return (
+    <button
+      ref={ref}
+      type="button"
+      disabled={disabled || state !== "idle"}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setState("loading");
+        setTimeout(() => {
+          add(line, qty, ref.current);
+          setState("done");
+          toast(`${line.name} added to cart`);
+          setTimeout(() => setState("idle"), 1200);
+        }, 280);
+      }}
+      className={`relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 font-semibold text-white transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:cursor-default ${h} ${full ? "w-full" : ""} ${
+        state === "done" ? "bg-herb-500" : disabled ? "bg-ink-300" : "bg-brand-500 hover:bg-brand-600"
+      } ${className}`}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {state === "idle" && (
+          <motion.span key="i" className="inline-flex items-center gap-2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>
+            <Icon name="cart" size={18} />
+            {disabled ? "Out of stock" : label}
+          </motion.span>
+        )}
+        {state === "loading" && (
+          <motion.span key="l" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
+            <span className="block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+          </motion.span>
+        )}
+        {state === "done" && (
+          <motion.span key="d" className="inline-flex items-center gap-2" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}>
+            <Icon name="check" size={18} strokeWidth={2.4} />
+            Added
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </button>
+  );
+}
+
+export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: boolean; priority?: boolean }) {
+  const img2 = p.images[1];
+  const out = p.stock <= 0;
+  return (
+    <motion.article
+      layout
+      className={`group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border transition-[box-shadow,transform] duration-200 ease-[var(--ease-standard)] hover:-translate-y-0.5 ${
+        dark ? "border-gold-700/30 bg-ink-800 hover:shadow-[0_12px_32px_rgba(0,0,0,0.35)]" : "border-ink-200 bg-white hover:shadow-[var(--shadow-card)]"
+      }`}
+    >
+      <Link href={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden bg-ink-100" aria-label={p.name}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={p.images[0]}
+          alt={p.name}
+          loading={priority ? "eager" : "lazy"}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-enter)] group-hover:scale-[1.04]"
+          style={{ viewTransitionName: `p-${p.slug}` } as React.CSSProperties}
+        />
+        {img2 ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={img2} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        ) : null}
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          {p.badge ? <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge> : null}
+          {!dark && p.category !== "mens-vitality" && p.category !== "syrups" ? (
+            <Badge tone="pure">
+              <Icon name="leaf" size={12} /> 100% Pure
+            </Badge>
+          ) : null}
+        </div>
+      </Link>
+      {/* quick add on hover (desktop) — sits over the image, outside the link */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 hidden aspect-square items-end px-3 pb-3 lg:flex">
+        <div className="pointer-events-auto w-full translate-y-3 opacity-0 transition-all duration-200 ease-[var(--ease-enter)] group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100">
+          <AddToCartButton line={{ slug: p.slug, name: p.name, size: p.size, price: p.price, image: p.images[0] }} full size="sm" label="Quick add" disabled={out} />
+        </div>
+      </div>
+      <div className="absolute right-3 top-3">
+        <WishButton slug={p.slug} dark={dark} />
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4 md:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${dark ? "bg-ink-700 text-ink-200" : "bg-ink-100 text-ink-600"}`}>{p.size}</span>
+          <span className={`flex items-center gap-1 text-xs ${dark ? "text-ink-300" : "text-ink-500"}`}>
+            <Stars rating={p.rating} size={12} /> ({p.reviews})
+          </span>
+        </div>
+        <Link href={`/product/${p.slug}`} className={`font-display text-[17px] font-semibold leading-snug ${dark ? "text-ink-50 hover:text-gold-300" : "text-ink-800 hover:text-brand-600"} transition-colors`}>
+          {p.name}
+        </Link>
+        <p className={`line-clamp-2 text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>{p.short}</p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
+          <Price price={p.price} oldPrice={p.oldPrice} dark={dark} />
+        </div>
+        <AddToCartButton line={{ slug: p.slug, name: p.name, size: p.size, price: p.price, image: p.images[0] }} full size="sm" disabled={out} className="lg:hidden" />
+      </div>
+    </motion.article>
+  );
+}
