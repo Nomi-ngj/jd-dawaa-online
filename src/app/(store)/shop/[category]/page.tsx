@@ -7,6 +7,10 @@ import { ShopView } from "@/components/ShopView";
 import { Breadcrumb, LeafDecor } from "@/components/ui";
 import { Reveal } from "@/components/motion";
 
+export function generateStaticParams() {
+  return CATEGORIES.filter((c) => c.slug !== "mens-vitality" && c.slug !== "motherhood").map((c) => ({ category: c.slug }));
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   const c = categoryBySlug(category);

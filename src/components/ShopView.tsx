@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { CATEGORIES, CONCERN_TAGS, formatPrice } from "@/lib/catalog";
 import { ProductCard, type CardProduct } from "./ProductCard";
 import { Icon } from "./Icon";
@@ -66,6 +66,11 @@ function Accordion({ title, children, defaultOpen = true }: { title: string; chi
 export function ShopView({ products, showCategoryFilter = true, initialConcern, dark }: { products: ShopProduct[]; showCategoryFilter?: boolean; initialConcern?: string; dark?: boolean }) {
   const [cats, setCats] = useState<string[]>([]);
   const [concerns, setConcerns] = useState<string[]>(initialConcern ? [initialConcern] : []);
+  // ?concern=hair in the link (read in the browser so the page itself can stay cached)
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("concern");
+    if (c && !initialConcern) setConcerns([c]);
+  }, [initialConcern]);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState("popular");

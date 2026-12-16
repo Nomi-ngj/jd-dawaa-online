@@ -126,6 +126,22 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
   );
 }
 
+/** The signed-in customer, loaded in the browser so cached pages never contain someone's account. */
+function useAccount(pathname: string): HeaderAccount {
+  const [account, setAccount] = useState<HeaderAccount>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/account/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => live && setAccount(d.customer ? { firstName: d.customer.firstName, points: d.balance?.available ?? 0 } : null))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [pathname]);
+  return account;
+}
+
 function CartButton() {
   const { count, setCartOpen, bump, hydrated } = useStore();
   return (
@@ -148,8 +164,9 @@ function CartButton() {
   );
 }
 
-export function Header({ account }: { products?: NavProduct[]; account: HeaderAccount }) {
+export function Header() {
   const pathname = usePathname();
+  const account = useAccount(pathname);
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);

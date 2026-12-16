@@ -10,6 +10,10 @@ import { Breadcrumb, SectionHeader, Stars, WhatsAppButton } from "@/components/u
 import { Icon } from "@/components/Icon";
 import { waLink } from "@/lib/catalog";
 
+export async function generateStaticParams() {
+  return (await getProducts()).map((p) => ({ slug: p.slug }));
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = await getProduct(slug);

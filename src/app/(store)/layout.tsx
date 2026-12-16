@@ -6,16 +6,14 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { CartDrawer } from "@/components/CartDrawer";
 import { PageTransition } from "@/components/PageTransition";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { getProducts } from "@/lib/queries";
-import { currentCustomer, getBalance } from "@/lib/customer";
+import { getSettings } from "@/lib/settings";
 
-export const dynamic = "force-dynamic";
+// Store pages are kept ready-made and refreshed whenever products or settings change (see lib/cache.ts).
+// Anything personal (the signed-in customer, the cart) is loaded in the browser, so it never ends up in the cache.
+export const revalidate = 3600;
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const products = await getProducts();
-  const me = await currentCustomer();
-  const account = me ? { firstName: me.firstName, points: (await getBalance(me.id)).available } : null;
-  const nav = products.map((p) => ({ slug: p.slug, name: p.name, category: p.category, image: p.images[0] ?? "", price: p.price }));
+  await getSettings();
   return (
     <StoreProvider>
         <Suspense>
@@ -25,7 +23,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           Skip to content
         </a>
         <SmoothScroll />
-        <Header products={nav} account={account} />
+        <Header />
         <main id="main" className="min-h-[60vh]">{children}</main>
         <Footer />
         <CartDrawer />

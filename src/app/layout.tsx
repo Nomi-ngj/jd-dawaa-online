@@ -4,8 +4,6 @@ import { getSettings } from "@/lib/settings";
 import { googleFontsUrl, modeScript, themeCss } from "@/lib/site-settings";
 import { SettingsProvider } from "@/components/SettingsProvider";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "JD Dawaa Online — Pure Herbal Oils & Hakeemi Remedies", template: "%s | JD Dawaa Online" },

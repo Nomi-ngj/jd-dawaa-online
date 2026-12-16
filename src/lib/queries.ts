@@ -5,6 +5,7 @@ import type { Consultation, Order, OrderItem, OrderStatus, Product, Variant } fr
 import { deliveryFor, maxRedeemable, pointsFor, pointsValue } from "./catalog";
 import { addLedger, getBalance, onOrderStatusChange } from "./customer";
 import { getSettings } from "./settings";
+import { TAG, cached, refreshStore } from "./cache";
 
 const j = <T,>(v: unknown, fallback: T): T => {
   try {
@@ -104,6 +105,12 @@ export type ProductFilter = {
 };
 
 export async function getProducts(f: ProductFilter = {}): Promise<Product[]> {
+  return readProducts(JSON.stringify(f));
+}
+
+const readProducts = cached(async (key: string) => loadProducts(JSON.parse(key) as ProductFilter), "products:list", [TAG.products]);
+
+async function loadProducts(f: ProductFilter): Promise<Product[]> {
   const db = await getDb();
   const where: string[] = [];
   const args: (string | number)[] = [];
@@ -138,6 +145,12 @@ export async function getProducts(f: ProductFilter = {}): Promise<Product[]> {
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
+  return readProduct(slug);
+}
+
+const readProduct = cached(async (slug: string) => loadProduct(slug), "products:one", [TAG.products]);
+
+async function loadProduct(slug: string): Promise<Product | null> {
   const db = await getDb();
   const r = await db.execute({ sql: "SELECT * FROM products WHERE slug = ?", args: [slug] });
   return r.rows[0] ? toProduct(r.rows[0]) : null;
@@ -172,18 +185,21 @@ export async function saveProduct(input: ProductInput, id?: number) {
       sql: `UPDATE products SET slug=?,name=?,urdu_name=?,category=?,concerns=?,size=?,price=?,old_price=?,variants=?,short=?,description=?,benefits=?,how_to_use=?,ingredients=?,precautions=?,images=?,badge=?,rating=?,reviews=?,stock=?,featured=?,active=? WHERE id=?`,
       args: [...args, id],
     });
+    refreshStore(TAG.products);
     return id;
   }
   const r = await db.execute({
     sql: `INSERT INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     args,
   });
+  refreshStore(TAG.products);
   return Number(r.lastInsertRowid);
 }
 
 export async function deleteProduct(id: number) {
   const db = await getDb();
   await db.execute({ sql: "DELETE FROM products WHERE id = ?", args: [id] });
+  refreshStore(TAG.products);
 }
 
 /* ---------------- Orders ---------------- */
@@ -258,6 +274,7 @@ export async function createOrder(input: NewOrder) {
   for (const i of items) {
     await db.execute({ sql: "UPDATE products SET stock = MAX(0, stock - ?) WHERE slug = ?", args: [i.qty, i.slug] });
   }
+  refreshStore(TAG.products); // stock changed
   if (input.customerId) {
     if (redeemed) await addLedger({ customerId: input.customerId, orderId, points: -redeemed, type: "redeem", status: "available", note: `Used on order ${orderNo}` });
     if (earned) await addLedger({ customerId: input.customerId, orderId, points: earned, type: "earn", status: "pending", note: `Order ${orderNo}` });

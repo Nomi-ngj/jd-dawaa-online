@@ -10,8 +10,7 @@ import { Reveal } from "@/components/motion";
 
 export const metadata = { title: "Products" };
 
-export default async function ShopPage({ searchParams }: { searchParams: Promise<{ concern?: string }> }) {
-  const { concern } = await searchParams;
+export default async function ShopPage() {
   await getSettings();
   const products = (await getProducts()).filter((p) => p.category !== "mens-vitality");
   const pkg = await bannerProduct();
@@ -26,7 +25,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         </Reveal>
       </section>
       <div className="container-site section pt-10">
-        <ShopView products={products.map(toShop)} initialConcern={concern} />
+        <ShopView products={products.map(toShop)} />
       </div>
     </>
   );
