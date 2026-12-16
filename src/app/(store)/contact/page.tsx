@@ -9,7 +9,7 @@ export const metadata = { title: "Contact Us" };
 export default function ContactPage() {
   const items = [
     { icon: <WhatsAppIcon size={22} />, t: "WhatsApp", v: WHATSAPP_DISPLAY, href: waLink("Assalam o Alaikum") },
-    { icon: <Icon name="phone" size={22} />, t: "Phone", v: WHATSAPP_DISPLAY, href: "tel:+923458943580" },
+    { icon: <Icon name="phone" size={22} />, t: "Phone", v: WHATSAPP_DISPLAY, href: "tel:+923458942580" },
     { icon: <Icon name="clock" size={22} />, t: "Hours", v: "Mon–Sat, 10am – 8pm" },
     { icon: <Icon name="pin" size={22} />, t: "Delivery", v: "All over Pakistan" },
   ];

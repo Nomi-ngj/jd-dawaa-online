@@ -25,7 +25,7 @@ The database (`data/jd.db`) is created automatically on first run and filled wit
 | `DATABASE_AUTH_TOKEN` | Turso token (only for hosted database). |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin panel login. **Change the password before going live.** |
 | `SESSION_SECRET` | Long random string that signs admin sessions (32+ characters). |
-| `NEXT_PUBLIC_WHATSAPP` | WhatsApp number in international format (923458943580). |
+| `NEXT_PUBLIC_WHATSAPP` | WhatsApp number in international format (923458942580). |
 | `NEXT_PUBLIC_SITE_URL` | Your live website address. |
 
 See `.env.example` for a template.
