@@ -185,6 +185,11 @@ export function Header() {
     setDrawer(false);
     setSearch(false);
   }, [pathname]);
+  // bring the header back when something is added, so the visitor sees the cart icon fill up
+  const { bump } = useStore();
+  useEffect(() => {
+    if (bump) setHidden(false);
+  }, [bump]);
   useEffect(() => {
     document.body.style.overflow = drawer || search ? "hidden" : "";
   }, [drawer, search]);

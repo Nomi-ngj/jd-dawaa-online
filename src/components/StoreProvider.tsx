@@ -85,7 +85,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
   }, []);
 
+  // The cart opens by itself only for the first item, to show where it is.
+  // After that, adding more just updates the cart icon, so people can keep shopping.
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
+
   const add = useCallback<StoreCtx["add"]>((line, qty = 1, from) => {
+    const firstItem = cartRef.current.length === 0;
     setCart((c) => {
       const i = c.findIndex((x) => x.slug === line.slug && x.size === line.size);
       if (i >= 0) {
@@ -104,11 +110,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setTimeout(() => {
         setFlyers((f) => f.filter((x) => x.id !== id));
         setBump((b) => b + 1);
-        setCartOpen(true);
+        if (firstItem) setCartOpen(true);
       }, 650);
     } else {
       setBump((b) => b + 1);
-      setCartOpen(true);
+      if (firstItem) setCartOpen(true);
     }
   }, []);
 
