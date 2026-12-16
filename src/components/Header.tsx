@@ -13,6 +13,7 @@ export type NavProduct = { slug: string; name: string; category: string; image: 
 export type HeaderAccount = { firstName: string; points: number } | null;
 
 const NAV = [
+  { href: "/", label: "Home" },
   { href: "/shop", label: "Products" },
   { href: "/mens-vitality", label: "Men's Vitality" },
   { href: "/motherhood", label: "Motherhood" },
@@ -171,7 +172,7 @@ export function Header({ account }: { products?: NavProduct[]; account: HeaderAc
     document.body.style.overflow = drawer || search ? "hidden" : "";
   }, [drawer, search]);
 
-  const isActive = (href: string) => (href === "/shop" ? pathname.startsWith("/shop") || pathname.startsWith("/product") : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : href === "/shop" ? pathname.startsWith("/shop") || pathname.startsWith("/product") : pathname.startsWith(href));
   const announcement = S().content.announcement;
 
   return (
@@ -250,7 +251,7 @@ export function Header({ account }: { products?: NavProduct[]; account: HeaderAc
                 </button>
               </div>
               <motion.ul className="flex-1 overflow-y-auto px-6 py-6" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } } }}>
-                {[{ href: "/", label: "Home" }, ...NAV].map((l) => (
+                {NAV.map((l) => (
                   <motion.li key={l.href} variants={{ h: { opacity: 0, x: -16 }, s: { opacity: 1, x: 0 } }}>
                     <Link href={l.href} className="block border-b border-ink-200 py-4 font-display text-[30px] text-ink-800">
                       {l.label}
