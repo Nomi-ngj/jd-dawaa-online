@@ -208,6 +208,9 @@ export async function saveSettingsAction(json: string) {
   s.contact.phoneDisplay = String(s.contact.phoneDisplay || "").trim();
   if (!s.contact.phoneDisplay) return { error: "Please enter the contact number" };
   s.contact.whatsapp = toWhatsApp(s.contact.phoneDisplay);
+  s.whatsapp.showFloating = s.whatsapp.showFloating !== false;
+  s.whatsapp.showMens = s.whatsapp.showMens !== false;
+  s.whatsapp.showMotherhood = s.whatsapp.showMotherhood !== false;
   await saveSettings(s);
   revalidatePath("/", "layout");
   return { ok: true };

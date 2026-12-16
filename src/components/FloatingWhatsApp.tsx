@@ -1,16 +1,17 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { waLink } from "@/lib/catalog";
+import { S, waMsg } from "@/lib/catalog";
 import { WhatsAppIcon } from "./Icon";
 
 export function FloatingWhatsApp() {
   const path = usePathname();
   // keep clear of the sticky "Add to Cart" bar on small screens
   const raise = path.startsWith("/product/");
+  if (!S().whatsapp.showFloating) return null;
   return (
     <a
-      href={waLink("Assalam o Alaikum, I'd like some help choosing a product.")}
+      href={waMsg("floating")}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"

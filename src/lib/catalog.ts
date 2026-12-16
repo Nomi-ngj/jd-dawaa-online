@@ -6,6 +6,13 @@ export function waLink(text: string) {
   return `https://wa.me/${S().contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 }
 
+type WaKey = "general" | "hakeem" | "floating" | "mens" | "motherhood" | "stage" | "orderHelp" | "review";
+/** WhatsApp link with the message set in Admin → Settings → WhatsApp. {stage}, {order}, {product} are filled in. */
+export function waMsg(key: WaKey, vars: Record<string, string> = {}) {
+  const text = (S().whatsapp[key] || "").replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "");
+  return waLink(text);
+}
+
 export function formatPrice(n: number) {
   return "Rs. " + Math.round(n).toLocaleString("en-PK");
 }

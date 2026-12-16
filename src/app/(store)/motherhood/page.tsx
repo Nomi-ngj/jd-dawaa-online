@@ -1,7 +1,8 @@
+import { getSettings } from "@/lib/settings";
 import { getProduct, getProducts } from "@/lib/queries";
-import { formatPrice, waLink } from "@/lib/catalog";
+import { S, formatPrice, waMsg } from "@/lib/catalog";
 import { toCard } from "@/lib/shop";
-import { ConsultForm } from "@/components/forms";
+import { ConsultForm, FormNote } from "@/components/forms";
 import { FaqList } from "@/components/FaqList";
 import { Icon } from "@/components/Icon";
 import { MotherhoodJourney } from "@/components/MotherhoodJourney";
@@ -15,6 +16,7 @@ export const metadata = {
 };
 
 export default async function MotherhoodPage() {
+  await getSettings();
   const all = await getProducts({ category: "motherhood" });
   const pkg = (await getProduct("motherhood-complete-package")) ?? null;
   const showPkg = pkg && pkg.active ? pkg : all.find((p) => /package|kit|course/i.test(p.name)) ?? null;
@@ -31,7 +33,7 @@ export default async function MotherhoodPage() {
             <p className="text-lead mt-8 max-w-xl text-ink-600">Traditional Unani care for women who are trying to conceive and for mothers-to-be — chosen with our hakeem, and always alongside your doctor.</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <ButtonLink href="#journey" size="lg">Find your stage</ButtonLink>
-              <WhatsAppButton href={waLink("Assalam o Alaikum, I'd like private guidance about motherhood care.")} size="lg">Talk privately</WhatsAppButton>
+              {S().whatsapp.showMotherhood ? <WhatsAppButton href={waMsg("motherhood")} size="lg">Talk privately</WhatsAppButton> : null}
             </div>
             <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-[15px] text-ink-600">
               <li className="flex items-center gap-2"><Icon name="lock" size={17} className="text-herb-500" /> Private consultation</li>
@@ -131,8 +133,15 @@ export default async function MotherhoodPage() {
             <h2 className="text-h2">Talk to our hakeem, privately</h2>
             <p className="text-lead mt-6 text-ink-600">Every woman&apos;s body is different. Share your situation and we&apos;ll suggest what may suit you — or tell you honestly when to see a doctor first. Your details stay private.</p>
             <p className="mt-6 text-ink-500">Prefer a female voice? Mention it in your message and we&apos;ll arrange it where possible.</p>
+            {S().whatsapp.showMotherhood ? (
+              <div className="mt-8">
+                <WhatsAppButton href={waMsg("motherhood")} size="lg">Chat privately on WhatsApp</WhatsAppButton>
+              </div>
+            ) : null}
+            <p className="mt-6 flex items-center gap-2 text-sm text-ink-500"><Icon name="lock" size={16} className="text-herb-500" /> Your details are never shared.</p>
           </Reveal>
           <Reveal delay={0.1} className="rounded-[var(--radius-card)] bg-ink-0 p-6 md:p-10">
+            <FormNote />
             <ConsultForm defaultConcern="Trying to conceive" />
           </Reveal>
         </div>

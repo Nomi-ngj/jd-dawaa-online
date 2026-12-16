@@ -12,6 +12,7 @@ const TABS = [
   { id: "look", label: "Look & feel" },
   { id: "home", label: "Home page" },
   { id: "contact", label: "Contact" },
+  { id: "whatsapp", label: "WhatsApp" },
   { id: "store", label: "Delivery & points" },
 ] as const;
 
@@ -41,6 +42,18 @@ function Text({ label, value, onChange, hint, area, type = "text" }: { label: st
       {area ? <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} className="input" /> : <input type={type} value={value} onChange={(e) => onChange(e.target.value)} className="input" step="any" />}
       {hint ? <span className="mt-1.5 block text-xs text-ink-500">{hint}</span> : null}
     </label>
+  );
+}
+
+function Switch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="flex items-center gap-3 text-left text-[15px]">
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${checked ? "bg-herb-500" : "bg-ink-300"}`}>
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-[left] ${checked ? "left-6" : "left-1"}`} />
+      </span>
+      {label}
+      <span className={`text-[13px] ${checked ? "text-herb-600" : "text-ink-500"}`}>{checked ? "Visible" : "Hidden"}</span>
+    </button>
   );
 }
 
@@ -273,6 +286,35 @@ export function SettingsForm({ initial, products = [] }: { initial: SiteSettings
                   <Text label="Title" value={s.content.motherTitle} onChange={(v) => set("content", { motherTitle: v })} />
                   <Text label="Text" area value={s.content.motherText} onChange={(v) => set("content", { motherText: v })} />
                 </div>
+              </Section>
+            </div>
+          ) : null}
+
+          {tab === "whatsapp" ? (
+            <div className="space-y-6">
+              <Section title="Messages" sub="The text that is already typed when a customer taps a WhatsApp button. They can still change it before sending.">
+                <div className="grid gap-4">
+                  <Text label="General questions" area value={s.whatsapp.general} onChange={(v) => set("whatsapp", { general: v })} hint="Talk to us in the footer, contact page, mobile menu and questions page" />
+                  <Text label="Hakeem advice" area value={s.whatsapp.hakeem} onChange={(v) => set("whatsapp", { hakeem: v })} hint="Book a hakeem button in the footer and on the consultation page" />
+                  <Text label="Track order help" area value={s.whatsapp.orderHelp} onChange={(v) => set("whatsapp", { orderHelp: v })} hint="{order} becomes the order number, e.g. JD-AB12CD" />
+                  <Text label="Motherhood stage box" area value={s.whatsapp.stage} onChange={(v) => set("whatsapp", { stage: v })} hint="{stage} becomes trying to conceive or during pregnancy" />
+                  <Text label="Product review" area value={s.whatsapp.review} onChange={(v) => set("whatsapp", { review: v })} hint="{product} becomes the product name" />
+                </div>
+              </Section>
+              <Section title="Round WhatsApp button" sub="The green button in the corner of every page.">
+                <Switch label="Show the round button" checked={s.whatsapp.showFloating} onChange={(v) => set("whatsapp", { showFloating: v })} />
+                <div className="mt-4"><Text label="Message" area value={s.whatsapp.floating} onChange={(v) => set("whatsapp", { floating: v })} /></div>
+              </Section>
+              <Section title="Men's Vitality: confidential guidance" sub="The WhatsApp button under “Confidential guidance, no judgement”. When hidden, customers use the form beside it instead.">
+                <Switch label="Show the WhatsApp button" checked={s.whatsapp.showMens} onChange={(v) => set("whatsapp", { showMens: v })} />
+                <div className="mt-4"><Text label="Message" area value={s.whatsapp.mens} onChange={(v) => set("whatsapp", { mens: v })} /></div>
+              </Section>
+              <Section title="Motherhood: private guidance" sub="The “Talk privately” WhatsApp buttons on the Motherhood page. When hidden, customers use the form instead.">
+                <Switch label="Show the WhatsApp buttons" checked={s.whatsapp.showMotherhood} onChange={(v) => set("whatsapp", { showMotherhood: v })} />
+                <div className="mt-4"><Text label="Message" area value={s.whatsapp.motherhood} onChange={(v) => set("whatsapp", { motherhood: v })} /></div>
+              </Section>
+              <Section title="Note above the consultation forms" sub="Shown above the private forms on the Men's Vitality and Motherhood pages. Requests arrive in Admin → Consultations.">
+                <Text label="Note" area value={s.whatsapp.formNote} onChange={(v) => set("whatsapp", { formNote: v })} />
               </Section>
             </div>
           ) : null}

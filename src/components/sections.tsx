@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { S, waLink } from "@/lib/catalog";
+import { S, waMsg } from "@/lib/catalog";
 import { POSTS, TESTIMONIALS } from "@/lib/content";
 import { Icon } from "./Icon";
 import { Reveal, Stagger, StaggerItem } from "./motion";
@@ -31,7 +31,7 @@ export function ConsultBand() {
           <h2 className="text-h2 text-ink-0">Not sure which oil is right for you?</h2>
           <p className="text-lead mx-auto mt-5 max-w-xl text-ink-0/75">Tell our hakeem what&apos;s bothering you. You&apos;ll get a simple routine back on WhatsApp — free, and private.</p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <WhatsAppButton href={waLink("Assalam o Alaikum, I'd like to consult the hakeem.")} size="lg">
+            <WhatsAppButton href={waMsg("hakeem")} size="lg">
               Message the hakeem
             </WhatsAppButton>
             <ButtonLink href="/consult" variant="gold" size="lg">

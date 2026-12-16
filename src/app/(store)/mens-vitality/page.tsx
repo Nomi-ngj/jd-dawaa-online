@@ -1,16 +1,18 @@
+import { getSettings } from "@/lib/settings";
 import { getProducts, getProduct } from "@/lib/queries";
 import { toShop } from "@/lib/shop";
 import { ShopView } from "@/components/ShopView";
-import { ConsultForm } from "@/components/forms";
+import { ConsultForm, FormNote } from "@/components/forms";
 import { Icon } from "@/components/Icon";
 import { Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Breadcrumb, ButtonLink, SectionHeader, WhatsAppButton } from "@/components/ui";
-import { formatPrice, waLink } from "@/lib/catalog";
+import { S, formatPrice, waMsg } from "@/lib/catalog";
 import { FaqList } from "@/components/FaqList";
 
 export const metadata = { title: "Men's Vitality", description: "Discreet, time-tested herbal formulas for men's strength, stamina and vitality." };
 
 export default async function MensPage() {
+  await getSettings();
   const products = (await getProducts({ category: "mens-vitality" })).concat((await getProduct("vitality-kit")) ?? []);
   const spotlight = products.find((p) => p.slug === "king-power-syrup") ?? products[0];
   const kit = products.find((p) => p.slug === "vitality-kit");
@@ -157,12 +159,15 @@ export default async function MensPage() {
             <p className="text-overline text-gold-500">Talk to a Hakeem privately</p>
             <h2 className="text-h2 mt-2 text-gold-300">Confidential guidance, no judgement</h2>
             <p className="mt-3 text-ink-200">Every man is different. Share your concern privately and our hakeem will suggest what may suit you — or tell you honestly if you should see a doctor first.</p>
-            <div className="mt-6">
-              <WhatsAppButton href={waLink("Assalam o Alaikum, I'd like a private consultation about men's health.")} size="lg">Chat privately on WhatsApp</WhatsAppButton>
-            </div>
+            {S().whatsapp.showMens ? (
+              <div className="mt-6">
+                <WhatsAppButton href={waMsg("mens")} size="lg">Chat privately on WhatsApp</WhatsAppButton>
+              </div>
+            ) : null}
             <p className="mt-6 flex items-center gap-2 text-sm text-ink-300"><Icon name="lock" size={16} className="text-gold-500" /> Your details are never shared.</p>
           </Reveal>
           <Reveal delay={0.1} className="rounded-2xl bg-ink-50 p-6 text-ink-800">
+            <FormNote />
             <ConsultForm compact defaultConcern="Men's Vitality" />
           </Reveal>
         </div>

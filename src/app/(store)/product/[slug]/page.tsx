@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/settings";
 import { notFound } from "next/navigation";
 import { categoryBySlug } from "@/lib/catalog";
 import { getProduct, getProducts, getRelated } from "@/lib/queries";
@@ -8,7 +9,7 @@ import { toCard } from "@/lib/shop";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Breadcrumb, SectionHeader, Stars, WhatsAppButton } from "@/components/ui";
 import { Icon } from "@/components/Icon";
-import { waLink } from "@/lib/catalog";
+import { waMsg } from "@/lib/catalog";
 
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ slug: p.slug }));
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  await getSettings();
   const { slug } = await params;
   const p = await getProduct(slug);
   if (!p || !p.active) notFound();
@@ -92,7 +94,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 ))}
               </div>
               <div className="mt-6">
-                <WhatsAppButton href={waLink(`Review for ${p.name}: `)} size="sm">
+                <WhatsAppButton href={waMsg("review", { product: p.name })} size="sm">
                   Write a review
                 </WhatsAppButton>
               </div>

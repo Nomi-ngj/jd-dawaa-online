@@ -1,13 +1,15 @@
+import { getSettings } from "@/lib/settings";
 import { ConsultForm } from "@/components/forms";
 import { FaqList } from "@/components/FaqList";
 import { Icon } from "@/components/Icon";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Breadcrumb, ButtonLink, LeafDecor, SectionHeader, WhatsAppButton } from "@/components/ui";
-import { waLink } from "@/lib/catalog";
+import { S, waMsg } from "@/lib/catalog";
 
 export const metadata = { title: "Consult a Hakeem", description: "Free, private guidance from our hakeem on WhatsApp or a call." };
 
-export default function ConsultPage() {
+export default async function ConsultPage() {
+  await getSettings();
   return (
     <>
       <section className="relative overflow-hidden bg-white">
@@ -21,7 +23,7 @@ export default function ConsultPage() {
               <p className="mt-5 max-w-lg text-lg text-ink-500">Tell us what&apos;s troubling you. Our hakeem will suggest a simple herbal routine suited to you — and tell you honestly when a doctor is the better choice.</p>
             </Reveal>
             <Reveal delay={0.1} className="mt-8 flex flex-wrap gap-3">
-              <WhatsAppButton href={waLink("Assalam o Alaikum, I'd like to consult the hakeem.")} size="lg" />
+              <WhatsAppButton href={waMsg("hakeem")} size="lg" />
               <ButtonLink href="#request" variant="secondary" size="lg">Request a Call</ButtonLink>
             </Reveal>
           </div>
@@ -66,7 +68,7 @@ export default function ConsultPage() {
               <ul className="mt-5 space-y-2 text-sm text-ink-600">
                 <li className="flex items-center gap-2"><Icon name="check" size={16} className="text-herb-500" /> 10+ years of experience</li>
                 <li className="flex items-center gap-2"><Icon name="check" size={16} className="text-herb-500" /> Urdu, Punjabi & English</li>
-                <li className="flex items-center gap-2"><Icon name="clock" size={16} className="text-herb-500" /> Mon–Sat, 10am – 8pm</li>
+                <li className="flex items-center gap-2"><Icon name="clock" size={16} className="text-herb-500" /> {S().contact.hours}</li>
               </ul>
             </Reveal>
             <Reveal delay={0.05} className="flex items-start gap-3 rounded-2xl bg-herb-50 p-5 text-sm text-herb-700">
@@ -87,7 +89,7 @@ export default function ConsultPage() {
           <SectionHeader title="Questions about consultations" />
           <FaqList items={[
             { q: "Is the consultation free?", a: "Yes. Advice from our hakeem is free, whether or not you buy anything." },
-            { q: "How soon will I be contacted?", a: "Usually within a few hours during working hours (Mon–Sat, 10am–8pm)." },
+            { q: "How soon will I be contacted?", a: `Usually within a few hours during working hours (${S().contact.hours}).` },
             { q: "Can I consult for a family member?", a: "Yes — just share their age and concern in the form." },
             { q: "Will you replace my doctor's treatment?", a: "No. Herbal remedies can support your wellbeing, but they don't replace medical treatment. Please continue any prescribed medicines." },
           ]} />

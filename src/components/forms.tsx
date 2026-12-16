@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { CITIES, CONCERNS } from "@/lib/catalog";
+import { CITIES, CONCERNS, S } from "@/lib/catalog";
 import { Icon } from "./Icon";
 import { btnClass } from "./ui";
 
@@ -74,6 +74,18 @@ export function NewsletterForm({ dark }: { dark?: boolean }) {
       </button>
       {err ? <p className="text-sm text-danger">{err}</p> : null}
     </form>
+  );
+}
+
+/** "Our hakeem or a representative will contact you…" — text set in Admin → Settings → WhatsApp. */
+export function FormNote() {
+  const note = S().whatsapp.formNote;
+  if (!note) return null;
+  return (
+    <p className="mb-6 flex gap-3 rounded-[calc(var(--radius-card)*0.6)] border border-gold-500/40 bg-gold-100/60 p-4 text-[14.5px] leading-relaxed text-ink-700">
+      <Icon name="chat" size={18} className="mt-0.5 shrink-0 text-gold-700" />
+      {note}
+    </p>
   );
 }
 

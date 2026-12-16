@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import type { Order } from "@/lib/types";
-import { formatPrice, waLink } from "@/lib/catalog";
+import { formatPrice, waMsg } from "@/lib/catalog";
 import { Icon, WhatsAppIcon } from "./Icon";
 import { btnClass } from "./ui";
 
@@ -110,7 +110,7 @@ export function TrackForm({ initialNo = "" }: { initialNo?: string }) {
             <p className="text-sm text-ink-500">
               {res.order.items.length} item(s) • Total <strong className="text-ink-800">{formatPrice(res.order.total)}</strong>
             </p>
-            <a href={waLink(`Assalam o Alaikum, I need help with order ${res.order.orderNo}.`)} target="_blank" rel="noopener noreferrer" className={btnClass("whatsapp", "sm")}>
+            <a href={waMsg("orderHelp", { order: res.order.orderNo })} target="_blank" rel="noopener noreferrer" className={btnClass("whatsapp", "sm")}>
               <WhatsAppIcon size={16} /> Need help?
             </a>
           </div>

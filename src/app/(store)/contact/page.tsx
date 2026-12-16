@@ -1,16 +1,18 @@
+import { getSettings } from "@/lib/settings";
 import { ContactForm } from "@/components/forms";
 import { Icon, WhatsAppIcon } from "@/components/Icon";
 import { Reveal } from "@/components/motion";
 import { Breadcrumb } from "@/components/ui";
-import { S, waLink } from "@/lib/catalog";
+import { S, waMsg } from "@/lib/catalog";
 
 export const metadata = { title: "Contact Us" };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  await getSettings();
   const items = [
-    { icon: <WhatsAppIcon size={22} />, t: "WhatsApp", v: S().contact.phoneDisplay, href: waLink("Assalam o Alaikum") },
+    { icon: <WhatsAppIcon size={22} />, t: "WhatsApp", v: S().contact.phoneDisplay, href: waMsg("general") },
     { icon: <Icon name="phone" size={22} />, t: "Phone", v: S().contact.phoneDisplay, href: `tel:+${S().contact.whatsapp}` },
-    { icon: <Icon name="clock" size={22} />, t: "Hours", v: "Mon–Sat, 10am – 8pm" },
+    { icon: <Icon name="clock" size={22} />, t: "Hours", v: S().contact.hours },
     { icon: <Icon name="pin" size={22} />, t: "Delivery", v: "All over Pakistan" },
   ];
   return (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONCERNS, S, waLink } from "@/lib/catalog";
+import { CONCERNS, S, waMsg } from "@/lib/catalog";
 import { Icon, WhatsAppIcon } from "./Icon";
 
 export function Footer() {
@@ -23,7 +23,7 @@ export function Footer() {
           <Link href="/consult" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] bg-gold-500 px-8 text-[15px] tracking-[0.03em] text-on-accent transition-colors hover:bg-gold-300">
             <Icon name="leaf" size={18} /> Book a hakeem
           </Link>
-          <a href={waLink("Assalam o Alaikum, I'd like advice from the hakeem.")} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] border border-ink-0/25 px-7 text-[15px] text-ink-0 transition-colors hover:border-ink-0">
+          <a href={waMsg("hakeem")} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] border border-ink-0/25 px-7 text-[15px] text-ink-0 transition-colors hover:border-ink-0">
             <WhatsAppIcon size={18} className="text-whatsapp" /> {c.phoneDisplay}
           </a>
         </div>
@@ -47,7 +47,7 @@ export function Footer() {
           <p className="mb-5 font-display text-[18px] text-gold-300">Talk to us</p>
           <ul className="space-y-3 text-[15px] text-ink-0/85">
             <li>
-              <a href={waLink("Assalam o Alaikum")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-ink-0">
+              <a href={waMsg("general")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-ink-0">
                 <WhatsAppIcon size={18} className="text-whatsapp" /> {c.phoneDisplay}
               </a>
             </li>

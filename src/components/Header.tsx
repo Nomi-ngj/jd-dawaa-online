@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useEffect, useState } from "react";
-import { S, formatPrice, waLink } from "@/lib/catalog";
+import { S, formatPrice, waMsg } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { Icon, WhatsAppIcon } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
@@ -282,7 +282,7 @@ export function Header() {
                 </motion.li>
               </motion.ul>
               <div className="p-6">
-                <a href={waLink("Assalam o Alaikum, I have a question.")} target="_blank" rel="noopener noreferrer" className="flex h-14 items-center justify-center gap-2 rounded-full bg-whatsapp font-medium text-whatsapp-ink">
+                <a href={waMsg("general")} target="_blank" rel="noopener noreferrer" className="flex h-14 items-center justify-center gap-2 rounded-full bg-whatsapp font-medium text-whatsapp-ink">
                   <WhatsAppIcon /> WhatsApp {S().contact.phoneDisplay}
                 </a>
               </div>

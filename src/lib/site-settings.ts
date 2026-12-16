@@ -53,6 +53,20 @@ export type SiteSettings = {
     youtube: string;
     tiktok: string;
   };
+  whatsapp: {
+    general: string; // contact page, footer number, mobile menu, FAQ
+    hakeem: string; // "Book a hakeem" / consult buttons
+    floating: string; // round button in the corner
+    showFloating: boolean;
+    mens: string; // Men's Vitality: confidential guidance
+    showMens: boolean;
+    motherhood: string; // Motherhood: private guidance
+    showMotherhood: boolean;
+    stage: string; // Motherhood stage box — {stage} is replaced
+    orderHelp: string; // Track order help — {order} is replaced
+    review: string; // Product review — {product} is replaced
+    formNote: string; // shown above the private consultation forms
+  };
   store: { freeDeliveryOver: number; deliveryFee: number };
   loyalty: { enabled: boolean; pointsPerRupee: number; pointValue: number; minRedeem: number; maxShare: number };
 };
@@ -148,6 +162,20 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   store: { freeDeliveryOver: 2000, deliveryFee: 200 },
   loyalty: { enabled: true, pointsPerRupee: 1, pointValue: 0.1, minRedeem: 500, maxShare: 0.5 },
+  whatsapp: {
+    general: "Assalam o Alaikum, I have a question.",
+    hakeem: "Assalam o Alaikum, I'd like advice from the hakeem.",
+    floating: "Assalam o Alaikum, I'd like some help choosing a product.",
+    showFloating: true,
+    mens: "Assalam o Alaikum, I'd like a private consultation about men's health.",
+    showMens: true,
+    motherhood: "Assalam o Alaikum, I'd like private guidance about motherhood care.",
+    showMotherhood: true,
+    stage: "Assalam o Alaikum, I'd like help with {stage}.",
+    orderHelp: "Assalam o Alaikum, I need help with order {order}.",
+    review: "Review for {product}: ",
+    formNote: "Our hakeem or a representative will contact you. Write your problem in this form and send it — we reply in the order requests arrive.",
+  },
 };
 
 /** Deep-merge saved settings over the defaults so new fields always have a value. */
@@ -163,6 +191,7 @@ export function mergeSettings(saved: Partial<SiteSettings> | null | undefined): 
     contact: { ...DEFAULT_SETTINGS.contact, ...(s.contact ?? {}) },
     store: { ...DEFAULT_SETTINGS.store, ...(s.store ?? {}) },
     loyalty: { ...DEFAULT_SETTINGS.loyalty, ...(s.loyalty ?? {}) },
+    whatsapp: { ...DEFAULT_SETTINGS.whatsapp, ...(s.whatsapp ?? {}) },
   };
 }
 

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ProductCard, type CardProduct } from "./ProductCard";
 import { Icon } from "./Icon";
 import { WhatsAppButton } from "./ui";
-import { waLink } from "@/lib/catalog";
+import { waMsg } from "@/lib/catalog";
 
 type Stage = {
   id: "fertility" | "pregnancy";
@@ -72,7 +72,7 @@ export function MotherhoodJourney({ stages }: { stages: Stage[] }) {
                   <p className="font-display text-2xl tracking-[-0.02em]">Not sure which products are right for you?</p>
                   <p className="mt-2 max-w-lg text-ink-500">Tell us where you are in your journey and our hakeem will suggest the right products and routine.</p>
                 </div>
-                <WhatsAppButton href={waLink(`Assalam o Alaikum, I'd like help with ${st.label.toLowerCase()}.`)} size="lg">Ask our hakeem</WhatsAppButton>
+                <WhatsAppButton href={waMsg("stage", { stage: st.label.toLowerCase() })} size="lg">Ask our hakeem</WhatsAppButton>
               </div>
             )}
           </div>
