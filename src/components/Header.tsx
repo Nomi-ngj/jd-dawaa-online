@@ -19,15 +19,15 @@ const NAV = [
   { href: "/motherhood", label: "Motherhood" },
 ];
 
-export function Logo({ light }: { light?: boolean }) {
+export function Logo({ light, compact }: { light?: boolean; compact?: boolean }) {
   return (
     <Link href="/" className="group flex items-center gap-3" aria-label="JD Dawaa Online home">
-      <span className={`grid h-11 w-11 place-items-center rounded-full border font-display text-[17px] italic transition-colors ${light ? "border-ink-0/40 text-ink-0" : "border-gold-500/70 text-ink-800"}`}>
+      <span className={`grid place-items-center rounded-full border transition-[width,height] duration-300 ${compact ? "h-9 w-9" : "h-11 w-11"} font-display text-[17px] italic transition-colors ${light ? "border-ink-0/40 text-ink-0" : "border-gold-500/70 text-ink-800"}`}>
         JD
       </span>
       <span className="flex flex-col leading-none">
         <span className={`font-display text-[21px] tracking-[0.01em] ${light ? "text-ink-0" : "text-ink-800"}`}>JD Dawaa</span>
-        <span className={`mt-1 hidden text-[11px] tracking-[0.14em] sm:block ${light ? "text-ink-0/60" : "text-ink-500"}`}>Herbal &amp; Unani remedies</span>
+        <span className={`mt-1 hidden overflow-hidden text-[11px] tracking-[0.14em] transition-[max-height,opacity] duration-300 sm:block ${compact ? "max-h-0 opacity-0" : "max-h-4 opacity-100"} ${light ? "text-ink-0/60" : "text-ink-500"}`}>Herbal &amp; Unani remedies</span>
       </span>
     </Link>
   );
@@ -168,28 +168,17 @@ export function Header() {
   const pathname = usePathname();
   const account = useAccount(pathname);
   const { scrollY } = useScroll();
-  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
 
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 10);
-    if (drawer) return;
-    if (y > 320 && y > prev + 6) setHidden(true);
-    else if (y < prev - 6) setHidden(false);
-  });
+  // The header always stays on screen (cart, search and menu within reach) and gets slimmer once the page scrolls.
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 40));
 
   useEffect(() => {
     setDrawer(false);
     setSearch(false);
   }, [pathname]);
-  // bring the header back when something is added, so the visitor sees the cart icon fill up
-  const { bump } = useStore();
-  useEffect(() => {
-    if (bump) setHidden(false);
-  }, [bump]);
   useEffect(() => {
     document.body.style.overflow = drawer || search ? "hidden" : "";
   }, [drawer, search]);
@@ -204,19 +193,17 @@ export function Header() {
           <p className="container-site py-2 text-center text-[12.5px] tracking-[0.04em]">{announcement}</p>
         </div>
       ) : null}
-      <motion.header
-        animate={{ y: hidden ? "-110%" : "0%" }}
-        transition={{ duration: 0.35, ease: [0.2, 0, 0, 1] }}
+      <header
         className={`sticky top-0 z-[200] transition-[background-color,box-shadow,backdrop-filter] duration-300 ${scrolled ? "bg-ink-50/85 shadow-[0_1px_0_var(--color-ink-200)] backdrop-blur-xl" : "bg-ink-50"}`}
       >
-        <div className="container-site grid h-[84px] grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <div className={`container-site grid grid-cols-[1fr_auto_1fr] items-center gap-4 transition-[height] duration-300 ease-[var(--ease-standard)] ${scrolled ? "h-16" : "h-[84px]"}`}>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setDrawer(true)} className="-ml-2 grid h-11 w-11 place-items-center rounded-full hover:bg-ink-100 lg:hidden" aria-label="Open menu">
               <Icon name="menu" size={22} />
             </button>
-            <div className="hidden lg:block"><Logo /></div>
+            <div className="hidden lg:block"><Logo compact={scrolled} /></div>
           </div>
-          <div className="lg:hidden"><Logo /></div>
+          <div className="lg:hidden"><Logo compact={scrolled} /></div>
           <nav className="hidden lg:block" aria-label="Main">
             <ul className="flex items-center gap-10">
               {NAV.map((n) => {
@@ -248,7 +235,7 @@ export function Header() {
             <CartButton />
           </div>
         </div>
-      </motion.header>
+      </header>
 
       <SearchOverlay open={search} onClose={() => setSearch(false)} />
 
