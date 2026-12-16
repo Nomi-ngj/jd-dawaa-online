@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
-import { FREE_DELIVERY_THRESHOLD, formatPrice } from "@/lib/catalog";
+import { S, formatPrice } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { Icon } from "./Icon";
 import { RollingNumber } from "./motion";
@@ -31,8 +31,8 @@ export function QtyStepper({ value, onChange, size = "md" }: { value: number; on
 }
 
 export function FreeDeliveryBar({ subtotal }: { subtotal: number }) {
-  const left = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
-  const pct = Math.min(100, (subtotal / FREE_DELIVERY_THRESHOLD) * 100);
+  const left = Math.max(0, S().store.freeDeliveryOver - subtotal);
+  const pct = Math.min(100, (subtotal / S().store.freeDeliveryOver) * 100);
   return (
     <div className="rounded-2xl bg-herb-50 p-3">
       <p className="mb-2 text-sm text-herb-700">

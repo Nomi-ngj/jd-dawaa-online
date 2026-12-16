@@ -177,3 +177,31 @@ export async function adjustPointsAction(form: FormData) {
   await addLedger({ customerId, points, type: "adjust", status: "available", note: String(form.get("note") || "Adjusted by admin").slice(0, 120) });
   revalidatePath("/admin/customers");
 }
+
+export async function saveSettingsAction(json: string) {
+  await requireAdmin();
+  const { mergeSettings } = await import("@/lib/site-settings");
+  const { saveSettings } = await import("@/lib/settings");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return { error: "Invalid settings" };
+  }
+  const s = mergeSettings(parsed as never);
+  const hex = /^#[0-9a-fA-F]{6}$/;
+  for (const k of ["bg", "surface", "ink", "primary", "action", "accent"] as const) {
+    if (!hex.test(s.theme[k])) return { error: `Colour "${k}" must look like #1A2B3C` };
+  }
+  const num = (v: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(v) || 0));
+  s.store.freeDeliveryOver = num(s.store.freeDeliveryOver, 0, 1_000_000);
+  s.store.deliveryFee = num(s.store.deliveryFee, 0, 100_000);
+  s.loyalty.pointsPerRupee = num(s.loyalty.pointsPerRupee, 0, 100);
+  s.loyalty.pointValue = num(s.loyalty.pointValue, 0, 100);
+  s.loyalty.minRedeem = num(s.loyalty.minRedeem, 0, 10_000_000);
+  s.loyalty.maxShare = num(s.loyalty.maxShare, 0, 1);
+  s.contact.whatsapp = s.contact.whatsapp.replace(/\D/g, "");
+  await saveSettings(s);
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

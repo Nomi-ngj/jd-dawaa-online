@@ -4,6 +4,7 @@ import { getDb } from "./db";
 import type { Consultation, Order, OrderItem, OrderStatus, Product, Variant } from "./types";
 import { deliveryFor, maxRedeemable, pointsFor, pointsValue } from "./catalog";
 import { addLedger, getBalance, onOrderStatusChange } from "./customer";
+import { getSettings } from "./settings";
 
 const j = <T,>(v: unknown, fallback: T): T => {
   try {
@@ -212,6 +213,7 @@ export type NewOrder = {
 
 export async function createOrder(input: NewOrder) {
   const db = await getDb();
+  await getSettings();
   const products = await getProducts({ slugs: input.items.map((i) => i.slug) });
   const items: OrderItem[] = [];
   for (const line of input.items) {

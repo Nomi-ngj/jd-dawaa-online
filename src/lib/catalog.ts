@@ -1,10 +1,9 @@
-export const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP || "923458942580";
-export const WHATSAPP_DISPLAY = "0345-8942580";
-export const FREE_DELIVERY_THRESHOLD = 2000;
-export const DELIVERY_FEE = 200;
+import { S } from "./site-settings";
+
+export { S };
 
 export function waLink(text: string) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${S().contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 }
 
 export function formatPrice(n: number) {
@@ -12,7 +11,8 @@ export function formatPrice(n: number) {
 }
 
 export function deliveryFor(subtotal: number) {
-  return subtotal >= FREE_DELIVERY_THRESHOLD || subtotal === 0 ? 0 : DELIVERY_FEE;
+  const { freeDeliveryOver, deliveryFee } = S().store;
+  return subtotal >= freeDeliveryOver || subtotal === 0 ? 0 : deliveryFee;
 }
 
 export type Category = {
@@ -232,25 +232,20 @@ export const NAV_LINKS = [
   { href: "/blog", label: "Herbal Wisdom" },
 ];
 
-/* ---------------- Loyalty points ----------------
- * Change these to adjust the programme.
- * Earn: 1 point for every Rs. 1 spent on products (delivery not counted) → Rs. 2,000 = 2,000 points.
- * Value: each point is worth Rs. 0.10 when redeemed → 2,000 points = Rs. 200 off.
- */
-export const POINTS_PER_RUPEE = 1;
-export const POINT_VALUE_RS = 0.1;
-export const MIN_REDEEM_POINTS = 500;
-export const MAX_REDEEM_SHARE = 0.5; // points can pay for at most 50% of the products subtotal
+/* ---------------- Loyalty points (rules come from Admin → Settings) ---------------- */
 
 export function pointsFor(amount: number) {
-  return Math.floor(Math.max(0, amount) * POINTS_PER_RUPEE);
+  const l = S().loyalty;
+  return l.enabled ? Math.floor(Math.max(0, amount) * l.pointsPerRupee) : 0;
 }
 export function pointsValue(points: number) {
-  return Math.floor(points * POINT_VALUE_RS);
+  return Math.floor(points * S().loyalty.pointValue);
 }
 /** most points a customer can use on this subtotal */
 export function maxRedeemable(balance: number, subtotal: number) {
-  const capByOrder = Math.floor((subtotal * MAX_REDEEM_SHARE) / POINT_VALUE_RS);
+  const l = S().loyalty;
+  if (!l.enabled || l.pointValue <= 0) return 0;
+  const capByOrder = Math.floor((subtotal * l.maxShare) / l.pointValue);
   const usable = Math.min(balance, capByOrder);
-  return usable >= MIN_REDEEM_POINTS ? usable : 0;
+  return usable >= l.minRedeem ? usable : 0;
 }

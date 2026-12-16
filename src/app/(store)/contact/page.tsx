@@ -2,14 +2,14 @@ import { ContactForm } from "@/components/forms";
 import { Icon, WhatsAppIcon } from "@/components/Icon";
 import { Reveal } from "@/components/motion";
 import { Breadcrumb } from "@/components/ui";
-import { WHATSAPP_DISPLAY, waLink } from "@/lib/catalog";
+import { S, waLink } from "@/lib/catalog";
 
 export const metadata = { title: "Contact Us" };
 
 export default function ContactPage() {
   const items = [
-    { icon: <WhatsAppIcon size={22} />, t: "WhatsApp", v: WHATSAPP_DISPLAY, href: waLink("Assalam o Alaikum") },
-    { icon: <Icon name="phone" size={22} />, t: "Phone", v: WHATSAPP_DISPLAY, href: "tel:+923458942580" },
+    { icon: <WhatsAppIcon size={22} />, t: "WhatsApp", v: S().contact.phoneDisplay, href: waLink("Assalam o Alaikum") },
+    { icon: <Icon name="phone" size={22} />, t: "Phone", v: S().contact.phoneDisplay, href: `tel:+${S().contact.whatsapp}` },
     { icon: <Icon name="clock" size={22} />, t: "Hours", v: "Mon–Sat, 10am – 8pm" },
     { icon: <Icon name="pin" size={22} />, t: "Delivery", v: "All over Pakistan" },
   ];

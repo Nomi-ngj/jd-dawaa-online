@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { CartDrawer } from "@/components/CartDrawer";
-import { RouteProgress } from "@/components/RouteProgress";
+import { PageTransition } from "@/components/PageTransition";
 import { getProducts } from "@/lib/queries";
 import { currentCustomer, getBalance } from "@/lib/customer";
 
@@ -18,7 +18,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <StoreProvider>
         <Suspense>
-          <RouteProgress />
+          <PageTransition />
         </Suspense>
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[800] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
           Skip to content

@@ -7,15 +7,15 @@ type BtnSize = "sm" | "md" | "lg";
 
 export function btnClass(variant: BtnVariant = "primary", size: BtnSize = "md", extra = "") {
   const base =
-    "group/btn relative inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap select-none transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-[var(--ease-standard)] hover:-translate-y-px hover:shadow-[var(--shadow-soft)] active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60";
-  const sizes = { sm: "h-9 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-7 text-base" }[size];
+    "group/btn relative inline-flex items-center justify-center gap-2.5 rounded-full font-medium tracking-[-0.005em] whitespace-nowrap select-none transition-[background-color,color,box-shadow,transform,border-color] duration-200 ease-[var(--ease-standard)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50";
+  const sizes = { sm: "h-10 px-5 text-sm", md: "h-12 px-6 text-[15px]", lg: "h-14 px-8 text-base" }[size];
   const variants = {
-    primary: "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700",
-    secondary: "border border-herb-500 text-herb-600 bg-transparent hover:bg-herb-50",
-    ghost: "text-ink-800 hover:bg-ink-100",
+    primary: "bg-brand-500 text-ink-0 hover:bg-brand-600 shadow-[0_10px_30px_-12px_var(--t-action)]",
+    secondary: "border border-ink-300 text-ink-800 bg-transparent hover:border-ink-800",
+    ghost: "text-ink-700 hover:bg-ink-100",
     whatsapp: "bg-whatsapp text-whatsapp-ink hover:brightness-95",
-    dark: "bg-ink-800 text-ink-50 hover:bg-ink-900",
-    gold: "border border-gold-500 text-gold-300 hover:bg-gold-500/10",
+    dark: "bg-ink-800 text-ink-0 hover:bg-ink-900",
+    gold: "border border-ink-0/30 text-ink-0 hover:bg-ink-0/10 backdrop-blur",
   }[variant];
   return `${base} ${sizes} ${variants} ${extra}`;
 }
@@ -45,13 +45,13 @@ export function WhatsAppButton({ href, children = "Chat on WhatsApp", size = "md
 
 export function Badge({ children, tone = "pure", className = "" }: { children: React.ReactNode; tone?: "pure" | "sale" | "new" | "dark" | "neutral"; className?: string }) {
   const t = {
-    pure: "bg-herb-50 text-herb-600",
-    sale: "bg-brand-50 text-brand-600",
-    new: "bg-gold-100 text-gold-700",
-    dark: "bg-ink-900/70 text-gold-300 border border-gold-700/40",
+    pure: "bg-ink-0/85 text-herb-700 backdrop-blur",
+    sale: "bg-gold-500 text-ink-900",
+    new: "bg-ink-800 text-ink-0",
+    dark: "bg-ink-0/10 text-gold-300 backdrop-blur",
     neutral: "bg-ink-100 text-ink-600",
   }[tone];
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${t} ${className}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-medium ${t} ${className}`}>{children}</span>;
 }
 
 export function badgeTone(b: string): "sale" | "new" | "pure" {
@@ -73,7 +73,7 @@ export function Stars({ rating, size = 14, className = "" }: { rating: number; s
 export function Price({ price, oldPrice, className = "", dark }: { price: number; oldPrice?: number | null; className?: string; dark?: boolean }) {
   return (
     <span className={`inline-flex items-baseline gap-2 ${className}`}>
-      <span className={`text-lg font-bold tabular-nums ${dark ? "text-ink-50" : "text-brand-500"}`}>{formatPrice(price)}</span>
+      <span className={`text-[17px] font-semibold tabular-nums ${dark ? "text-ink-0" : "text-ink-800"}`}>{formatPrice(price)}</span>
       {oldPrice && oldPrice > price ? <span className="text-sm tabular-nums text-ink-400 line-through">{formatPrice(oldPrice)}</span> : null}
     </span>
   );
@@ -81,14 +81,25 @@ export function Price({ price, oldPrice, className = "", dark }: { price: number
 
 export function SectionHeader({ overline, title, sub, action, dark, center }: { overline?: string; title: string; sub?: string; action?: React.ReactNode; dark?: boolean; center?: boolean }) {
   return (
-    <div className={`mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10 ${center ? "flex-col items-center text-center" : ""}`}>
-      <div className={`max-w-2xl ${center ? "mx-auto" : ""}`}>
-        {overline ? <p className={`text-overline mb-2 ${dark ? "text-gold-500" : "text-herb-500"}`}>{overline}</p> : null}
-        <h2 className={`text-h2 ${dark ? "text-gold-300" : "text-ink-800"}`}>{title}</h2>
-        {sub ? <p className={`mt-3 text-base leading-relaxed ${dark ? "text-ink-200" : "text-ink-500"}`}>{sub}</p> : null}
+    <div className={`mb-12 flex flex-wrap items-end justify-between gap-6 md:mb-16 ${center ? "flex-col items-center text-center" : ""}`}>
+      <div className={`max-w-3xl ${center ? "mx-auto" : ""}`}>
+        {overline ? <p className={`text-overline mb-4 ${dark ? "text-gold-300" : "text-herb-600"}`}>{overline}</p> : null}
+        <h2 className={`text-h2 ${dark ? "text-ink-0" : "text-ink-800"}`}>{title}</h2>
+        {sub ? <p className={`text-lead mt-5 max-w-2xl ${dark ? "text-ink-0/70" : "text-ink-500"}`}>{sub}</p> : null}
       </div>
       {action}
     </div>
+  );
+}
+
+export function ArrowLink({ href, children, dark }: { href: string; children: React.ReactNode; dark?: boolean }) {
+  return (
+    <Link href={href} className={`group inline-flex items-center gap-2 text-[15px] font-medium ${dark ? "text-ink-0" : "text-ink-800"}`}>
+      <span className="link-underline">{children}</span>
+      <span className={`grid h-8 w-8 place-items-center rounded-full border transition-all duration-300 group-hover:translate-x-1 ${dark ? "border-ink-0/30" : "border-ink-300 group-hover:border-ink-800"}`}>
+        <Icon name="arrowRight" size={15} />
+      </span>
+    </Link>
   );
 }
 
@@ -115,16 +126,6 @@ export function Breadcrumb({ items, dark }: { items: { href?: string; label: str
   );
 }
 
-export function LeafDecor({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 200 200" className={`pointer-events-none ${className}`} fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
-      <path d="M20 180C60 120 110 80 180 20" />
-      <path d="M60 128c-18-4-30-18-32-36 18 2 30 14 32 36Z" />
-      <path d="M60 128c4-18 18-30 36-32-2 18-14 30-36 32Z" />
-      <path d="M100 92c-18-4-30-18-32-36 18 2 30 14 32 36Z" />
-      <path d="M100 92c4-18 18-30 36-32-2 18-14 30-36 32Z" />
-      <path d="M140 56c-16-4-26-16-28-32 16 2 26 12 28 32Z" />
-      <path d="M140 56c4-16 16-26 32-28-2 16-12 26-32 28Z" />
-    </svg>
-  );
+export function LeafDecor(_: { className?: string }) {
+  return null;
 }

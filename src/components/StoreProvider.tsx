@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import type { CartLine } from "@/lib/types";
+import { S } from "@/lib/site-settings";
 import { Icon } from "./Icon";
 
 type Toast = { id: number; text: string; tone?: "success" | "info" | "error" };
@@ -139,7 +140,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={value}>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <MotionConfig reducedMotion={S().theme.motion === "off" ? "always" : "user"}>{children}</MotionConfig>
       {/* Flying thumbnails */}
       <div className="pointer-events-none fixed inset-0 z-[600]">
         {flyers.map((f) => (

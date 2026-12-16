@@ -125,6 +125,11 @@ const SCHEMA = [
     error TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
+  `CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_products_category ON products(category)`,
   `CREATE INDEX IF NOT EXISTS idx_ledger_customer ON points_ledger(customer_id)`,
   `CREATE INDEX IF NOT EXISTS idx_codes_email ON verification_codes(email, purpose)`,

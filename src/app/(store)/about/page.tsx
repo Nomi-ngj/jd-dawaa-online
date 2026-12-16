@@ -84,7 +84,7 @@ export default function AboutPage() {
         </div>
       </section>
       <Reviews />
-      <ConsultBand dark={false} />
+      <div className="section"><ConsultBand /></div>
     </>
   );
 }

@@ -161,7 +161,7 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <QtyStepper value={qty} onChange={(n) => setQty(Math.max(1, Math.min(20, n)))} />
-        <AddToCartButton line={line} qty={qty} size="lg" className="min-w-[200px] flex-1" disabled={out} />
+        <AddToCartButton line={line} qty={qty} size="lg" className={`min-w-[200px] flex-1 ${dark ? "!bg-gold-500 !text-ink-900" : ""}`} disabled={out} />
         <WishButton slug={p.slug} dark={dark} className="!h-[52px] !w-[52px] border border-ink-200" />
       </div>
       <button

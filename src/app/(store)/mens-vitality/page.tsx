@@ -22,12 +22,12 @@ export default async function MensPage() {
           <div>
             <Breadcrumb dark items={[{ href: "/", label: "Home" }, { label: "Men's Vitality" }]} />
             <Reveal>
-              <p className="text-overline mb-3 mt-6 text-gold-500">Men&apos;s Vitality • Private & discreet</p>
+              <p className="text-overline mb-3 mt-6 text-gold-500">Private and discreet</p>
               <h1 className="text-display text-gold-300">Natural Strength & Vitality for Men</h1>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-200">Time-tested Unani formulas made with shilajit, honey, nuts and select herbs — delivered in plain packaging with complete privacy.</p>
             </Reveal>
             <Reveal delay={0.1} className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="#products" size="lg">Shop Now</ButtonLink>
+              <ButtonLink href="#products" size="lg" className="!bg-gold-500 !text-ink-900 hover:!bg-gold-300 !shadow-none">Shop the range</ButtonLink>
               <ButtonLink href="#private-consult" variant="gold" size="lg">Private Consultation</ButtonLink>
             </Reveal>
           </div>
@@ -122,7 +122,7 @@ export default async function MensPage() {
               </div>
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <span className="font-display text-3xl font-bold text-gold-300">{formatPrice(spotlight.price)}</span>
-                <ButtonLink href={`/product/${spotlight.slug}`} size="lg">View product</ButtonLink>
+                <ButtonLink href={`/product/${spotlight.slug}`} size="lg" className="!bg-gold-500 !text-ink-900 hover:!bg-gold-300 !shadow-none">View product</ButtonLink>
               </div>
             </Reveal>
           </div>
@@ -143,7 +143,7 @@ export default async function MensPage() {
                   <p className="font-display text-3xl font-bold text-gold-300">{formatPrice(kit.price)}</p>
                   {kit.oldPrice ? <p className="text-ink-400 line-through">{formatPrice(kit.oldPrice)}</p> : null}
                 </div>
-                <ButtonLink href={`/product/${kit.slug}`} size="lg">Get the Kit</ButtonLink>
+                <ButtonLink href={`/product/${kit.slug}`} size="lg" className="!bg-gold-500 !text-ink-900 hover:!bg-gold-300 !shadow-none">Get the kit</ButtonLink>
               </div>
             </Reveal>
           </div>

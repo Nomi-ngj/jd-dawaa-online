@@ -6,7 +6,8 @@ import { useRef, useState } from "react";
 import type { Product } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 import { Icon } from "./Icon";
-import { Badge, Price, Stars, badgeTone } from "./ui";
+import { Badge, Price, badgeTone } from "./ui";
+import { formatPrice } from "@/lib/catalog";
 
 export type CardProduct = Pick<Product, "slug" | "name" | "short" | "size" | "price" | "oldPrice" | "images" | "badge" | "rating" | "reviews" | "stock" | "category">;
 
@@ -120,62 +121,87 @@ export function AddToCartButton({
   );
 }
 
-export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: boolean; priority?: boolean }) {
-  const img2 = p.images[1];
+function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
+  const { add, toast } = useStore();
+  const [done, setDone] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
   const out = p.stock <= 0;
   return (
-    <motion.article
-      layout
-      className={`group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border transition-[box-shadow,transform] duration-200 ease-[var(--ease-standard)] hover:-translate-y-0.5 ${
-        dark ? "border-gold-700/30 bg-ink-800 hover:shadow-[0_12px_32px_rgba(0,0,0,0.35)]" : "border-ink-200 bg-white hover:shadow-[var(--shadow-card)]"
+    <button
+      ref={ref}
+      type="button"
+      disabled={out}
+      aria-label={out ? "Out of stock" : `Add ${p.name} to cart`}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        add({ slug: p.slug, name: p.name, size: p.size, price: p.price, image: p.images[0] }, 1, ref.current);
+        toast(`${p.name} added to cart`);
+        setDone(true);
+        setTimeout(() => setDone(false), 1400);
+      }}
+      className={`group/add flex h-11 items-center overflow-hidden rounded-full pl-3 pr-3 shadow-[var(--shadow-card)] transition-[background-color,width,padding] duration-300 ease-[var(--ease-enter)] disabled:opacity-60 ${
+        done ? "bg-herb-500 text-ink-0" : dark ? "bg-ink-0 text-ink-900 hover:bg-gold-300" : "bg-ink-0 text-ink-800 hover:bg-brand-500 hover:text-ink-0"
       }`}
     >
-      <Link href={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden bg-ink-100" aria-label={p.name}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={p.images[0]}
-          alt={p.name}
-          loading={priority ? "eager" : "lazy"}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-enter)] group-hover:scale-[1.04]"
-          style={{ viewTransitionName: `p-${p.slug}` } as React.CSSProperties}
-        />
-        {img2 ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={img2} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        ) : null}
-        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-          {p.badge ? <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge> : null}
-          {!dark && p.category !== "mens-vitality" && p.category !== "syrups" ? (
-            <Badge tone="pure">
-              <Icon name="leaf" size={12} /> 100% Pure
-            </Badge>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={done ? "d" : "a"} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ duration: 0.18 }} className="grid h-5 w-5 place-items-center">
+          <Icon name={done ? "check" : "plus"} size={19} strokeWidth={2} />
+        </motion.span>
+      </AnimatePresence>
+      <span className="max-w-0 whitespace-nowrap text-sm font-medium opacity-0 transition-all duration-300 group-hover/add:ml-2 group-hover/add:max-w-[120px] group-hover/add:opacity-100">
+        {out ? "Sold out" : done ? "Added" : "Add to cart"}
+      </span>
+    </button>
+  );
+}
+
+export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: boolean; priority?: boolean }) {
+  const img2 = p.images[1];
+  const shortName = p.name.replace(/^JD /, "");
+  return (
+    <motion.article layout className="group relative flex h-full flex-col">
+      <div className={`relative aspect-[4/5] overflow-hidden rounded-[var(--radius-img)] ${dark ? "bg-ink-800" : "bg-ink-100"}`}>
+        <Link href={`/product/${p.slug}`} className="absolute inset-0 block" aria-label={p.name}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={p.images[0]}
+            alt={p.name}
+            loading={priority ? "eager" : "lazy"}
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-enter)] group-hover:scale-[1.05]"
+            style={{ viewTransitionName: `p-${p.slug}` } as React.CSSProperties}
+          />
+          {img2 ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={img2} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
           ) : null}
-        </div>
-      </Link>
-      {/* quick add on hover (desktop) — sits over the image, outside the link */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 hidden aspect-square items-end px-3 pb-3 lg:flex">
-        <div className="pointer-events-auto w-full translate-y-3 opacity-0 transition-all duration-200 ease-[var(--ease-enter)] group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100">
-          <AddToCartButton line={{ slug: p.slug, name: p.name, size: p.size, price: p.price, image: p.images[0] }} full size="sm" label="Quick add" disabled={out} />
-        </div>
-      </div>
-      <div className="absolute right-3 top-3">
-        <WishButton slug={p.slug} dark={dark} />
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-4 md:p-5">
-        <div className="flex items-center justify-between gap-2">
-          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${dark ? "bg-ink-700 text-ink-200" : "bg-ink-100 text-ink-600"}`}>{p.size}</span>
-          <span className={`flex items-center gap-1 text-xs ${dark ? "text-ink-300" : "text-ink-500"}`}>
-            <Stars rating={p.rating} size={12} /> ({p.reviews})
-          </span>
-        </div>
-        <Link href={`/product/${p.slug}`} className={`font-display text-[17px] font-semibold leading-snug ${dark ? "text-ink-50 hover:text-gold-300" : "text-ink-800 hover:text-brand-600"} transition-colors`}>
-          {p.name}
         </Link>
-        <p className={`line-clamp-2 text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>{p.short}</p>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
-          <Price price={p.price} oldPrice={p.oldPrice} dark={dark} />
+        {p.badge ? (
+          <div className="pointer-events-none absolute left-3 top-3">
+            <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge>
+          </div>
+        ) : null}
+        <div className="absolute right-3 top-3 opacity-100 transition-opacity duration-300 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
+          <WishButton slug={p.slug} dark={dark} />
         </div>
-        <AddToCartButton line={{ slug: p.slug, name: p.name, size: p.size, price: p.price, image: p.images[0] }} full size="sm" disabled={out} className="lg:hidden" />
+        <div className="absolute bottom-3 right-3">
+          <QuickAdd p={p} dark={dark} />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5 px-1 pt-4">
+        <div className="flex items-start justify-between gap-4">
+          <Link href={`/product/${p.slug}`} className={`font-display text-[18px] leading-snug tracking-[-0.015em] ${dark ? "text-ink-0" : "text-ink-800"}`}>
+            {shortName}
+          </Link>
+          <Price price={p.price} oldPrice={null} dark={dark} className="shrink-0 pt-0.5" />
+        </div>
+        <p className={`line-clamp-1 text-sm ${dark ? "text-ink-0/60" : "text-ink-500"}`}>{p.short}</p>
+        <p className={`flex items-center gap-2 text-[13px] ${dark ? "text-ink-0/50" : "text-ink-400"}`}>
+          <span>{p.size}</span>
+          <span aria-hidden className="h-1 w-1 rounded-full bg-current opacity-50" />
+          <span className="flex items-center gap-1"><Icon name="star" size={12} fill="currentColor" className="text-gold-500" /> {p.rating.toFixed(1)}</span>
+          {p.oldPrice && p.oldPrice > p.price ? <span className="line-through">{formatPrice(p.oldPrice)}</span> : null}
+        </p>
       </div>
     </motion.article>
   );

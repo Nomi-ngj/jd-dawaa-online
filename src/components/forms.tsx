@@ -68,8 +68,8 @@ export function NewsletterForm({ dark }: { dark?: boolean }) {
         }
       }}
     >
-      <input name="phone" type="tel" required placeholder="Your WhatsApp number" aria-label="WhatsApp number" className="input flex-1 rounded-full" />
-      <button className={btnClass("primary", "md", "h-12")} disabled={state === "loading"}>
+      <input name="phone" type="tel" required placeholder="Your WhatsApp number" aria-label="WhatsApp number" className={`input flex-1 !rounded-full ${dark ? "!border-ink-0/20 !bg-ink-0/10 !text-ink-0 placeholder:!text-ink-0/50" : ""}`} />
+      <button className={btnClass("primary", "md", dark ? "!bg-ink-0 !text-ink-900 hover:!bg-gold-300 !shadow-none" : "")} disabled={state === "loading"}>
         {state === "loading" ? "Joining…" : "Get Updates"}
       </button>
       {err ? <p className="text-sm text-danger">{err}</p> : null}

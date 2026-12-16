@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { CITIES, MIN_REDEEM_POINTS, PAYMENT_METHODS, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
+import { S, CITIES, PAYMENT_METHODS, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
 import { Field } from "./forms";
@@ -225,7 +225,7 @@ export function CheckoutView() {
             <div className="min-w-[180px] flex-1">
               <p className="font-semibold text-ink-800">Hi {me.customer.firstName}, you have {available.toLocaleString("en-PK")} points</p>
               <p className="text-sm text-ink-500">
-                {redeemable ? `Use ${redeemable.toLocaleString("en-PK")} points to save ${formatPrice(pointsValue(redeemable))} on this order.` : available < MIN_REDEEM_POINTS ? `You can redeem once you have ${MIN_REDEEM_POINTS} points.` : "Add more items to use your points."}
+                {redeemable ? `Use ${redeemable.toLocaleString("en-PK")} points to save ${formatPrice(pointsValue(redeemable))} on this order.` : available < S().loyalty.minRedeem ? `You can redeem once you have ${S().loyalty.minRedeem} points.` : "Add more items to use your points."}
                 {me.balance?.pending ? ` (${me.balance.pending.toLocaleString("en-PK")} more pending delivery)` : ""}
               </p>
             </div>

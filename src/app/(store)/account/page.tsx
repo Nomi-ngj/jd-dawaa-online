@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentCustomer, customerOrders, getBalance, getLedger } from "@/lib/customer";
-import { MIN_REDEEM_POINTS, POINTS_PER_RUPEE, POINT_VALUE_RS, formatPrice, pointsValue } from "@/lib/catalog";
+import { S, formatPrice, pointsValue } from "@/lib/catalog";
 import { CountUp, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { LogoutButton, ProfileForm } from "@/components/AccountClient";
 import { Icon } from "@/components/Icon";
@@ -40,13 +40,13 @@ export default async function AccountPage() {
             <p className="mt-1 text-ink-200">available • worth {formatPrice(pointsValue(bal.available))}</p>
             {bal.pending ? <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink-700 px-3 py-1.5 text-sm text-ink-100"><Icon name="clock" size={16} className="text-gold-500" /> {bal.pending.toLocaleString("en-PK")} points pending — unlock when your order is delivered</p> : null}
             <div className="mt-6">
-              <ButtonLink href="/shop" size="lg">{bal.available >= MIN_REDEEM_POINTS ? "Shop & redeem" : "Shop & earn more"}</ButtonLink>
+              <ButtonLink href="/shop" size="lg">{bal.available >= S().loyalty.minRedeem ? "Shop & redeem" : "Shop & earn more"}</ButtonLink>
             </div>
           </div>
           <ul className="space-y-3 rounded-2xl bg-ink-900/60 p-5 text-sm text-ink-100">
-            <li className="flex gap-3"><Icon name="star" size={18} className="shrink-0 text-gold-500" fill="currentColor" /> Earn {POINTS_PER_RUPEE} point for every Rs. 1 spent (Rs. 2,000 = {(2000 * POINTS_PER_RUPEE).toLocaleString("en-PK")} points)</li>
-            <li className="flex gap-3"><Icon name="cash" size={18} className="shrink-0 text-gold-500" /> Each point = Rs. {POINT_VALUE_RS.toFixed(2)} off — 1,000 points = {formatPrice(pointsValue(1000))}</li>
-            <li className="flex gap-3"><Icon name="check" size={18} className="shrink-0 text-gold-500" /> Redeem from {MIN_REDEEM_POINTS} points at checkout (up to 50% of your order)</li>
+            <li className="flex gap-3"><Icon name="star" size={18} className="shrink-0 text-gold-500" fill="currentColor" /> Earn {S().loyalty.pointsPerRupee} point for every Rs. 1 spent (Rs. 2,000 = {(2000 * S().loyalty.pointsPerRupee).toLocaleString("en-PK")} points)</li>
+            <li className="flex gap-3"><Icon name="cash" size={18} className="shrink-0 text-gold-500" /> Each point = Rs. {S().loyalty.pointValue.toFixed(2)} off — 1,000 points = {formatPrice(pointsValue(1000))}</li>
+            <li className="flex gap-3"><Icon name="check" size={18} className="shrink-0 text-gold-500" /> Redeem from {S().loyalty.minRedeem} points at checkout (up to 50% of your order)</li>
             <li className="flex gap-3"><Icon name="truck" size={18} className="shrink-0 text-gold-500" /> Points unlock once your order is delivered</li>
           </ul>
         </div>

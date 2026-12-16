@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { getSettings } from "@/lib/settings";
+import { googleFontsUrl, themeCss } from "@/lib/site-settings";
+import { SettingsProvider } from "@/components/SettingsProvider";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -8,18 +13,25 @@ export const metadata: Metadata = {
   openGraph: { siteName: "JD Dawaa Online", type: "website", images: ["/images/jd-hero-oils-lineup.jpg"] },
 };
 
-export const viewport: Viewport = { themeColor: "#FBF7EF" };
+export async function generateViewport(): Promise<Viewport> {
+  const s = await getSettings();
+  return { themeColor: s.theme.bg };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSettings();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning data-motion={settings.theme.motion}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+        <link href={googleFontsUrl(settings.theme)} rel="stylesheet" />
+        <style id="jd-theme" dangerouslySetInnerHTML={{ __html: themeCss(settings.theme) }} />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <SettingsProvider settings={settings}>{children}</SettingsProvider>
+      </body>
     </html>
   );
 }

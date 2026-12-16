@@ -12,7 +12,8 @@ const items = [
   { href: "/admin/customers", label: "Customers & Points", icon: "user" },
   { href: "/admin/consultations", label: "Consultations", icon: "chat" },
   { href: "/admin/messages", label: "Messages", icon: "mail" },
-  { href: "/admin/emails", label: "Email log", icon: "sparkle" },
+  { href: "/admin/emails", label: "Email log", icon: "mail" },
+  { href: "/admin/settings", label: "Appearance & Settings", icon: "sparkle" },
 ];
 
 export function AdminNav() {
