@@ -52,7 +52,7 @@ export function FreeDeliveryBar({ subtotal }: { subtotal: number }) {
 }
 
 export function CartDrawer() {
-  const { cart, cartOpen, setCartOpen, subtotal, setQty, remove, lastChanged } = useStore();
+  const { cart, cartOpen, setCartOpen, subtotal, setQty, remove, lastChanged, toast } = useStore();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setCartOpen(false);
     window.addEventListener("keydown", onKey);
@@ -67,9 +67,12 @@ export function CartDrawer() {
     prevCount.current = cart.length;
     if (!(cartOpen && was > 0 && cart.length === 0)) return;
     setEmptied(true);
-    const t = setTimeout(() => setCartOpen(false), 450);
+    const t = setTimeout(() => {
+      setCartOpen(false);
+      setTimeout(() => toast("Your cart is empty. Keep exploring and add the remedies you need.", "info"), 320);
+    }, 450);
     return () => clearTimeout(t);
-  }, [cart.length, cartOpen, setCartOpen]);
+  }, [cart.length, cartOpen, setCartOpen, toast]);
   useEffect(() => {
     if (cartOpen) setEmptied(false);
   }, [cartOpen]);
