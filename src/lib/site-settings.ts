@@ -57,6 +57,20 @@ export type SiteSettings = {
   loyalty: { enabled: boolean; pointsPerRupee: number; pointValue: number; minRedeem: number; maxShare: number };
 };
 
+/** "0345-8942580" → "923458942580" (the format WhatsApp links need). */
+export function toWhatsApp(phone: string) {
+  const d = phone.replace(/\D/g, "");
+  if (d.startsWith("0092")) return d.slice(2);
+  if (d.startsWith("0")) return "92" + d.slice(1);
+  if (d.length === 10 && d.startsWith("3")) return "92" + d;
+  return d;
+}
+
+/** True for a Pakistani mobile number written any common way. */
+export function isPkMobile(phone: string) {
+  return /^923\d{9}$/.test(toWhatsApp(phone));
+}
+
 export const HEADING_FONTS = ["Bodoni Moda", "Bricolage Grotesque", "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Outfit", "Syne", "Lora"];
 export const BODY_FONTS = ["Jost", "Figtree", "DM Sans", "Manrope", "Plus Jakarta Sans", "Nunito Sans", "Work Sans", "Lato"];
 

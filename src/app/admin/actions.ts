@@ -196,6 +196,7 @@ export async function saveSettingsAction(json: string) {
   }
   if (!["light", "dark", "system"].includes(s.theme.defaultMode)) s.theme.defaultMode = "light";
   s.theme.allowToggle = Boolean(s.theme.allowToggle);
+  s.theme.allowPalettes = s.theme.allowPalettes !== false;
   const num = (v: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(v) || 0));
   s.store.freeDeliveryOver = num(s.store.freeDeliveryOver, 0, 1_000_000);
   s.store.deliveryFee = num(s.store.deliveryFee, 0, 100_000);
@@ -203,7 +204,10 @@ export async function saveSettingsAction(json: string) {
   s.loyalty.pointValue = num(s.loyalty.pointValue, 0, 100);
   s.loyalty.minRedeem = num(s.loyalty.minRedeem, 0, 10_000_000);
   s.loyalty.maxShare = num(s.loyalty.maxShare, 0, 1);
-  s.contact.whatsapp = s.contact.whatsapp.replace(/\D/g, "");
+  const { toWhatsApp } = await import("@/lib/site-settings");
+  s.contact.phoneDisplay = String(s.contact.phoneDisplay || "").trim();
+  if (!s.contact.phoneDisplay) return { error: "Please enter the contact number" };
+  s.contact.whatsapp = toWhatsApp(s.contact.phoneDisplay);
   await saveSettings(s);
   revalidatePath("/", "layout");
   return { ok: true };

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState, useTransition } from "react";
-import { BODY_FONTS, DEFAULT_SETTINGS, HEADING_FONTS, THEME_PRESETS, fontStack, googleFontsUrl, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
+import { BODY_FONTS, DEFAULT_SETTINGS, HEADING_FONTS, THEME_PRESETS, fontStack, googleFontsUrl, isPkMobile, toWhatsApp, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
 import { saveSettingsAction } from "./actions";
 import { btnClass } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -279,10 +279,16 @@ export function SettingsForm({ initial, products = [] }: { initial: SiteSettings
 
           {tab === "contact" ? (
             <div className="space-y-6">
-              <Section title="Contact details" sub="Used in the header, footer, contact page and every WhatsApp button.">
+              <Section title="Contact details" sub="Shown in the footer, contact page, mobile menu and every WhatsApp button. Changes show on the website as soon as you save.">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Text label="WhatsApp number" value={s.contact.whatsapp} onChange={(v) => set("contact", { whatsapp: v })} hint="International format without + : 923458942580" />
-                  <Text label="Phone as shown to customers" value={s.contact.phoneDisplay} onChange={(v) => set("contact", { phoneDisplay: v })} hint="e.g. 0345-8942580" />
+                  <div className="md:col-span-2">
+                    <Text label="Contact & WhatsApp number" value={s.contact.phoneDisplay} onChange={(v) => set("contact", { phoneDisplay: v, whatsapp: toWhatsApp(v) })} hint="Write it the way customers should see it, e.g. 0345-8942580. Every call and WhatsApp button on the website uses this number." />
+                    {s.contact.phoneDisplay && !isPkMobile(s.contact.phoneDisplay) ? (
+                      <p className="mt-1.5 text-xs font-medium text-danger">This doesn&apos;t look like a mobile number (03XX-XXXXXXX). WhatsApp buttons may not open.</p>
+                    ) : s.contact.phoneDisplay ? (
+                      <p className="mt-1.5 text-xs text-herb-600">WhatsApp buttons will open a chat with +{toWhatsApp(s.contact.phoneDisplay)}</p>
+                    ) : null}
+                  </div>
                   <Text label="Email" value={s.contact.email} onChange={(v) => set("contact", { email: v })} />
                   <Text label="Opening hours" value={s.contact.hours} onChange={(v) => set("contact", { hours: v })} />
                   <div className="md:col-span-2"><Text label="Address" value={s.contact.address} onChange={(v) => set("contact", { address: v })} /></div>
