@@ -67,7 +67,7 @@ export function CartDrawer() {
     prevCount.current = cart.length;
     if (!(cartOpen && was > 0 && cart.length === 0)) return;
     setEmptied(true);
-    const t = setTimeout(() => setCartOpen(false), 1100);
+    const t = setTimeout(() => setCartOpen(false), 450);
     return () => clearTimeout(t);
   }, [cart.length, cartOpen, setCartOpen]);
   useEffect(() => {
@@ -78,14 +78,14 @@ export function CartDrawer() {
     <AnimatePresence>
       {cartOpen ? (
         <>
-          <motion.div className="fixed inset-0 z-[300] bg-ink-900/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: emptied ? 0.5 : 0.2 } }} onClick={() => setCartOpen(false)} />
+          <motion.div className="fixed inset-0 z-[300] bg-ink-900/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: emptied ? 0.28 : 0.2 } }} onClick={() => setCartOpen(false)} />
           <motion.aside
             role="dialog"
             aria-label="Shopping cart"
             className="fixed inset-y-0 right-0 z-[310] flex w-full max-w-[420px] flex-col bg-ink-25 shadow-[var(--shadow-lift)]"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
-            exit={emptied ? { x: "100%", opacity: 0.6, transition: { duration: 0.55, ease: [0.65, 0, 0.35, 1] } } : { x: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
+            exit={emptied ? { x: "100%", opacity: 0.6, transition: { duration: 0.3, ease: [0.65, 0, 0.35, 1] } } : { x: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="flex items-center justify-between border-b border-ink-200 px-5 py-4">
