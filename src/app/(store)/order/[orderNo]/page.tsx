@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { PAYMENT_METHODS, formatPrice, waLink } from "@/lib/catalog";
+import { PAYMENT_METHODS, formatPrice } from "@/lib/catalog";
 import { getOrderByNo, getOrderEvents } from "@/lib/queries";
 import { Timeline } from "@/components/Tracking";
 import { Reveal } from "@/components/motion";
-import { ButtonLink, WhatsAppButton } from "@/components/ui";
+import { ButtonLink } from "@/components/ui";
 import { ClaimPoints } from "@/components/ClaimPoints";
 import { currentCustomer } from "@/lib/customer";
 import { Icon } from "@/components/Icon";
@@ -21,7 +21,6 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
   const events = await getOrderEvents(o.id);
   const me = await currentCustomer();
   const pay = PAYMENT_METHODS.find((m) => m.id === o.payment)?.name ?? o.payment;
-  const msg = `Assalam o Alaikum! I just placed order ${o.orderNo}.\n\n${o.items.map((i) => `• ${i.name} (${i.size}) × ${i.qty} = ${formatPrice(i.price * i.qty)}`).join("\n")}\n\nTotal: ${formatPrice(o.total)}\nPayment: ${pay}\nName: ${o.name}\nCity: ${o.city}\nAddress: ${o.address}`;
   return (
     <div className="container-site section max-w-4xl pt-10">
       <Reveal className="flex flex-col items-center gap-4 text-center">
@@ -35,10 +34,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
           Order <strong className="text-ink-800">{o.orderNo}</strong> has been received. Our team will call or WhatsApp you shortly to confirm delivery. Estimated delivery: <strong>2–5 working days</strong>.
         </p>
         <div className="mt-2 flex flex-wrap justify-center gap-3">
-          <WhatsAppButton href={waLink(msg)} size="lg">
-            Send order on WhatsApp
-          </WhatsAppButton>
-          <ButtonLink href={`/track-order?no=${o.orderNo}`} variant="secondary" size="lg">
+          <ButtonLink href={`/track-order?no=${o.orderNo}`} size="lg">
             Track Order
           </ButtonLink>
         </div>

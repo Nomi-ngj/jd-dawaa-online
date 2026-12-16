@@ -99,7 +99,7 @@ export const FAQS: { group: string; items: { q: string; a: string }[] }[] = [
   {
     group: "Orders",
     items: [
-      { q: "How do I place an order?", a: "Add products to your cart and check out with your name, phone and address. You can also order directly on WhatsApp." },
+      { q: "How do I place an order?", a: "Add products to your cart and check out with your name, phone and address." },
       { q: "Can I change or cancel my order?", a: "Yes — message us on WhatsApp with your order number before it is shipped." },
     ],
   },

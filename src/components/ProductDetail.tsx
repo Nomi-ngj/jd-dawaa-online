@@ -4,11 +4,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { Product } from "@/lib/types";
-import { formatPrice, waLink } from "@/lib/catalog";
+import { formatPrice } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { AddToCartButton, WishButton } from "./ProductCard";
 import { QtyStepper } from "./CartDrawer";
-import { Icon, WhatsAppIcon } from "./Icon";
+import { Icon } from "./Icon";
 import { RollingNumber } from "./motion";
 import { Badge, Stars, badgeTone, btnClass } from "./ui";
 
@@ -175,9 +175,6 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
       >
         Buy Now
       </button>
-      <a href={waLink(`Assalam o Alaikum, I'd like to order:\n${p.name} (${v.size}) × ${qty}\nPrice: ${formatPrice(v.price * qty)}`)} target="_blank" rel="noopener noreferrer" className={btnClass("whatsapp", "lg", "w-full")}>
-        <WhatsAppIcon size={20} /> Order on WhatsApp
-      </a>
       <ul className={`grid gap-3 rounded-2xl p-4 text-sm sm:grid-cols-3 ${dark ? "bg-ink-800 text-ink-200" : "bg-white text-ink-600"} border ${dark ? "border-gold-700/30" : "border-ink-200"}`}>
         <li className="flex items-center gap-2">
           <Icon name="cash" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> Cash on Delivery

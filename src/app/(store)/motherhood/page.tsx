@@ -5,6 +5,7 @@ import { ConsultForm } from "@/components/forms";
 import { FaqList } from "@/components/FaqList";
 import { Icon } from "@/components/Icon";
 import { MotherhoodJourney } from "@/components/MotherhoodJourney";
+import { AddPackageButton } from "@/components/AddPackageButton";
 import { Parallax, Reveal } from "@/components/motion";
 import { Breadcrumb, ButtonLink, SectionHeader, WhatsAppButton } from "@/components/ui";
 
@@ -106,7 +107,7 @@ export default async function MotherhoodPage() {
               </div>
               <div className="flex flex-wrap gap-3">
                 <ButtonLink href={`/product/${showPkg.slug}`} size="lg">See the package</ButtonLink>
-                <WhatsAppButton href={waLink(`Assalam o Alaikum, I'd like to order the ${showPkg.name}.`)} size="lg">Order on WhatsApp</WhatsAppButton>
+                <AddPackageButton line={{ slug: showPkg.slug, name: showPkg.name, size: showPkg.size, price: showPkg.price, image: showPkg.images[0] }} />
               </div>
             </div>
           </Reveal>
@@ -118,7 +119,7 @@ export default async function MotherhoodPage() {
               <h2 className="text-h2">The complete motherhood package</h2>
               <p className="text-lead mt-4 max-w-xl text-ink-600">All the products for your course, a written routine, and a private consultation with our hakeem — in one discreet box.</p>
             </div>
-            <WhatsAppButton href={waLink("Assalam o Alaikum, I'd like to order the complete motherhood package.")} size="lg">Order on WhatsApp</WhatsAppButton>
+            <ButtonLink href="/consult" size="lg">Ask our hakeem about it</ButtonLink>
           </Reveal>
         </section>
       )}

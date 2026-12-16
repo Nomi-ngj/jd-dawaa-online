@@ -69,10 +69,10 @@ export function MotherhoodJourney({ stages }: { stages: Stage[] }) {
             ) : (
               <div className="flex flex-col items-start gap-5 rounded-[var(--radius-card)] bg-ink-0 p-8 md:flex-row md:items-center md:justify-between md:p-10">
                 <div>
-                  <p className="font-display text-2xl tracking-[-0.02em]">Order this stage on WhatsApp</p>
+                  <p className="font-display text-2xl tracking-[-0.02em]">Not sure which products are right for you?</p>
                   <p className="mt-2 max-w-lg text-ink-500">Tell us where you are in your journey and our hakeem will suggest the right products and routine.</p>
                 </div>
-                <WhatsAppButton href={waLink(`Assalam o Alaikum, I'd like help with ${st.label.toLowerCase()}.`)} size="lg">Ask on WhatsApp</WhatsAppButton>
+                <WhatsAppButton href={waLink(`Assalam o Alaikum, I'd like help with ${st.label.toLowerCase()}.`)} size="lg">Ask our hakeem</WhatsAppButton>
               </div>
             )}
           </div>
