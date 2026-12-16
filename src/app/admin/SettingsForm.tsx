@@ -297,7 +297,6 @@ export function SettingsForm({ initial, products = [] }: { initial: SiteSettings
                   <Text label="General questions" area value={s.whatsapp.general} onChange={(v) => set("whatsapp", { general: v })} hint="Talk to us in the footer, contact page, mobile menu and questions page" />
                   <Text label="Hakeem advice" area value={s.whatsapp.hakeem} onChange={(v) => set("whatsapp", { hakeem: v })} hint="Book a hakeem button in the footer and on the consultation page" />
                   <Text label="Track order help" area value={s.whatsapp.orderHelp} onChange={(v) => set("whatsapp", { orderHelp: v })} hint="{order} becomes the order number, e.g. JD-AB12CD" />
-                  <Text label="Motherhood stage box" area value={s.whatsapp.stage} onChange={(v) => set("whatsapp", { stage: v })} hint="{stage} becomes trying to conceive or during pregnancy" />
                   <Text label="Product review" area value={s.whatsapp.review} onChange={(v) => set("whatsapp", { review: v })} hint="{product} becomes the product name" />
                 </div>
               </Section>
@@ -309,8 +308,8 @@ export function SettingsForm({ initial, products = [] }: { initial: SiteSettings
                 <Switch label="Show the WhatsApp button" checked={s.whatsapp.showMens} onChange={(v) => set("whatsapp", { showMens: v })} />
                 <div className="mt-4"><Text label="Message" area value={s.whatsapp.mens} onChange={(v) => set("whatsapp", { mens: v })} /></div>
               </Section>
-              <Section title="Motherhood: private guidance" sub="The “Talk privately” WhatsApp buttons on the Motherhood page. When hidden, customers use the form instead.">
-                <Switch label="Show the WhatsApp buttons" checked={s.whatsapp.showMotherhood} onChange={(v) => set("whatsapp", { showMotherhood: v })} />
+              <Section title="Motherhood: private guidance" sub="The WhatsApp button under “Talk to our hakeem, privately” on the Motherhood page. When hidden, customers use the form beside it instead.">
+                <Switch label="Show the WhatsApp button" checked={s.whatsapp.showMotherhood} onChange={(v) => set("whatsapp", { showMotherhood: v })} />
                 <div className="mt-4"><Text label="Message" area value={s.whatsapp.motherhood} onChange={(v) => set("whatsapp", { motherhood: v })} /></div>
               </Section>
               <Section title="Note above the consultation forms" sub="Shown above the private forms on the Men's Vitality and Motherhood pages. Requests arrive in Admin → Consultations.">

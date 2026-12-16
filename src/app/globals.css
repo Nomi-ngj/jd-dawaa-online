@@ -131,7 +131,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: var(-
 .skeleton {
     position: relative;
     overflow: hidden;
-    background: var(--color-ink-100);
+    background: color-mix(in oklab, var(--t-ink) 5%, var(--t-bg));
     isolation: isolate;
   }
   .skeleton::after {
@@ -157,14 +157,14 @@ h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: var(-
 .prose-jd li { margin-bottom: 0.4rem; }
 
 .input {
-  height: 52px; width: 100%; border-radius: 14px; border: 1px solid var(--color-ink-200);
+  height: 52px; width: 100%; border-radius: min(14px, var(--radius-img)); border: 1px solid color-mix(in oklab, var(--t-ink) 11%, var(--t-bg));
   background: var(--t-surface); padding-inline: 18px; font-size: 1rem; color: var(--t-ink);
   transition: border-color 150ms, box-shadow 150ms;
 }
-.input::placeholder { color: var(--color-ink-400); }
-.input:focus { border-color: var(--color-herb-400); box-shadow: 0 0 0 4px var(--color-herb-50); outline: none; }
+.input::placeholder { color: color-mix(in oklab, var(--t-ink) 42%, var(--t-bg)); }
+.input:focus { border-color: color-mix(in oklab, var(--t-primary) 78%, var(--t-surface)); box-shadow: 0 0 0 4px color-mix(in oklab, var(--t-primary) 9%, var(--t-surface)); outline: none; }
 textarea.input { height: auto; padding-block: 14px; min-height: 120px; }
-.label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; color: var(--color-ink-600); }
+.label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; color: color-mix(in oklab, var(--t-ink) 76%, var(--t-bg)); }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
