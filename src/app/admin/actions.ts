@@ -167,3 +167,13 @@ export async function toggleProductAction(form: FormData) {
   await saveProduct(rest, p.id);
   revalidatePath("/admin/products");
 }
+
+export async function adjustPointsAction(form: FormData) {
+  await requireAdmin();
+  const { addLedger } = await import("@/lib/customer");
+  const customerId = Number(form.get("customerId"));
+  const points = Math.trunc(Number(form.get("points")));
+  if (!customerId || !points) return;
+  await addLedger({ customerId, points, type: "adjust", status: "available", note: String(form.get("note") || "Adjusted by admin").slice(0, 120) });
+  revalidatePath("/admin/customers");
+}

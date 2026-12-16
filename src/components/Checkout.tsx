@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
-import { CITIES, PAYMENT_METHODS, deliveryFor, formatPrice } from "@/lib/catalog";
+import { useEffect, useState } from "react";
+import { CITIES, MIN_REDEEM_POINTS, PAYMENT_METHODS, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
 import { Field } from "./forms";
@@ -12,9 +12,10 @@ import { Icon } from "./Icon";
 import { RollingNumber } from "./motion";
 import { btnClass } from "./ui";
 
-function Summary({ compact }: { compact?: boolean }) {
+function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: number }) {
   const { cart, subtotal } = useStore();
   const delivery = deliveryFor(subtotal);
+  const earn = pointsFor(subtotal - discount);
   return (
     <div className="space-y-4">
       {!compact ? (
@@ -42,6 +43,14 @@ function Summary({ compact }: { compact?: boolean }) {
             <RollingNumber value={subtotal} format={formatPrice} />
           </dd>
         </div>
+        <AnimatePresence initial={false}>
+          {discount ? (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="flex justify-between text-herb-600">
+              <dt>Points discount</dt>
+              <dd className="font-medium">− {formatPrice(discount)}</dd>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
         <div className="flex justify-between">
           <dt className="text-ink-500">Delivery</dt>
           <dd className="font-medium">{delivery === 0 ? <span className="text-herb-600">Free</span> : formatPrice(delivery)}</dd>
@@ -49,10 +58,15 @@ function Summary({ compact }: { compact?: boolean }) {
         <div className="flex justify-between border-t border-ink-200 pt-3 text-lg">
           <dt className="font-semibold">Total</dt>
           <dd className="font-bold text-brand-500">
-            <RollingNumber value={subtotal + delivery} format={formatPrice} />
+            <RollingNumber value={subtotal - discount + delivery} format={formatPrice} />
           </dd>
         </div>
       </dl>
+      {earn > 0 ? (
+        <p className="flex items-center gap-2 rounded-xl bg-gold-100 px-3 py-2 text-sm text-gold-700">
+          <Icon name="star" size={16} fill="currentColor" /> You&apos;ll earn <strong><RollingNumber value={earn} /></strong> loyalty points
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -130,8 +144,17 @@ export function CheckoutView() {
   const [submitting, setSubmitting] = useState(false);
   const [serverErr, setServerErr] = useState("");
   const [showSummary, setShowSummary] = useState(false);
+  const [me, setMe] = useState<{ customer: { firstName: string; lastName: string; email: string; phone: string | null } | null; balance?: { available: number; pending: number } } | null>(null);
+  const [usePoints, setUsePoints] = useState(false);
+  useEffect(() => {
+    fetch("/api/account/me").then((r) => r.json()).then(setMe).catch(() => setMe({ customer: null }));
+  }, []);
+  const available = me?.balance?.available ?? 0;
+  const redeemable = maxRedeemable(available, subtotal);
+  const redeem = usePoints ? redeemable : 0;
+  const discount = pointsValue(redeem);
 
-  if (!hydrated) return <div className="skeleton h-96 rounded-2xl" />;
+  if (!hydrated || !me) return <div className="skeleton h-96 rounded-2xl" />;
   if (!cart.length)
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
@@ -146,7 +169,8 @@ export function CheckoutView() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
     const errs: Record<string, string> = {};
-    if (!d.name || d.name.trim().length < 2) errs.name = "Please enter your full name";
+    if (!d.firstName || !d.firstName.trim()) errs.firstName = "Please enter your first name";
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) errs.email = "Please enter a valid email";
     if (!/^(\+?92|0)?3\d{2}[-\s]?\d{7}$/.test((d.phone || "").replace(/\s/g, ""))) errs.phone = "Enter a valid mobile number, e.g. 0300-1234567";
     if (!d.city) errs.city = "Please select your city";
     if (!d.address || d.address.trim().length < 8) errs.address = "Please enter your full address";
@@ -161,7 +185,7 @@ export function CheckoutView() {
       const r = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, payment, items: cart.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })) }),
+        body: JSON.stringify({ ...d, payment, redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })) }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error || "Could not place order");
@@ -181,13 +205,13 @@ export function CheckoutView() {
           <span className="flex items-center gap-2">
             <Icon name="cart" size={18} /> {showSummary ? "Hide" : "Show"} order summary
           </span>
-          <span className="text-brand-500">{formatPrice(subtotal + deliveryFor(subtotal))}</span>
+          <span className="text-brand-500">{formatPrice(subtotal - discount + deliveryFor(subtotal))}</span>
         </button>
         <AnimatePresence initial={false}>
           {showSummary ? (
             <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
               <div className="p-4 pt-0">
-                <Summary />
+                <Summary discount={discount} />
               </div>
             </motion.div>
           ) : null}
@@ -195,14 +219,39 @@ export function CheckoutView() {
       </div>
 
       <div className="space-y-8">
+        {me.customer ? (
+          <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-gold-300 bg-gradient-to-r from-gold-100 to-white p-5">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold-500 text-ink-900"><Icon name="star" size={22} fill="currentColor" /></span>
+            <div className="min-w-[180px] flex-1">
+              <p className="font-semibold text-ink-800">Hi {me.customer.firstName}, you have {available.toLocaleString("en-PK")} points</p>
+              <p className="text-sm text-ink-500">
+                {redeemable ? `Use ${redeemable.toLocaleString("en-PK")} points to save ${formatPrice(pointsValue(redeemable))} on this order.` : available < MIN_REDEEM_POINTS ? `You can redeem once you have ${MIN_REDEEM_POINTS} points.` : "Add more items to use your points."}
+                {me.balance?.pending ? ` (${me.balance.pending.toLocaleString("en-PK")} more pending delivery)` : ""}
+              </p>
+            </div>
+            {redeemable ? (
+              <button type="button" role="switch" aria-checked={usePoints} onClick={() => setUsePoints(!usePoints)} className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${usePoints ? "bg-herb-500" : "bg-ink-300"}`} aria-label="Use points">
+                <motion.span layout transition={{ type: "spring", stiffness: 500, damping: 35 }} className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow ${usePoints ? "right-1" : "left-1"}`} />
+              </button>
+            ) : null}
+          </section>
+        ) : (
+          <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink-200 bg-white p-4 text-sm">
+            <Icon name="star" size={18} className="text-gold-500" fill="currentColor" />
+            <span className="flex-1 text-ink-600">Earn {pointsFor(subtotal).toLocaleString("en-PK")} points on this order. Have an account?</span>
+            <Link href="/account/login?next=/checkout" className="font-semibold text-herb-600 hover:underline">Sign in</Link>
+          </section>
+        )}
         <section className="rounded-2xl border border-ink-200 bg-white p-6">
           <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">1</span> Contact
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Full name" name="name" required autoComplete="name" error={errors.name} />
-            <Field label="Mobile number" name="phone" type="tel" required autoComplete="tel" placeholder="03XX-XXXXXXX" error={errors.phone} />
-            <Field label="Email" name="email" type="email" autoComplete="email" className="sm:col-span-2" />
+            <Field label="First name" name="firstName" required autoComplete="given-name" error={errors.firstName} defaultValue={me.customer?.firstName} />
+            <Field label="Last name" name="lastName" autoComplete="family-name" defaultValue={me.customer?.lastName} />
+            <Field label="Mobile number" name="phone" type="tel" required autoComplete="tel" placeholder="03XX-XXXXXXX" error={errors.phone} defaultValue={me.customer?.phone ?? undefined} />
+            <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} defaultValue={me.customer?.email} />
+            {!me.customer ? <p className="text-xs text-ink-500 sm:col-span-2">Add your email to save the loyalty points from this order after checkout.</p> : null}
           </div>
         </section>
         <section className="rounded-2xl border border-ink-200 bg-white p-6">
@@ -257,7 +306,7 @@ export function CheckoutView() {
       <aside className="h-fit space-y-5 rounded-2xl border border-ink-200 bg-white p-6 lg:sticky lg:top-32">
         <h2 className="hidden font-display text-xl font-semibold lg:block">Your order</h2>
         <div className="hidden lg:block">
-          <Summary />
+          <Summary discount={discount} />
         </div>
         {serverErr ? <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{serverErr}</p> : null}
         <button disabled={submitting} className={btnClass("primary", "lg", "w-full")}>

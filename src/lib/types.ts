@@ -68,6 +68,13 @@ export type Order = {
   trackingNo: string | null;
   createdAt: string;
   updatedAt: string;
+  customerId: number | null;
+  firstName: string;
+  lastName: string;
+  discount: number;
+  pointsEarned: number;
+  pointsRedeemed: number;
+  pointsStatus: "none" | "unclaimed" | "claimed" | "forfeited";
 };
 
 export type Consultation = {

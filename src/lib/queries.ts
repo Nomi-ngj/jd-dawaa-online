@@ -2,7 +2,8 @@ import "server-only";
 import type { Row } from "@libsql/client";
 import { getDb } from "./db";
 import type { Consultation, Order, OrderItem, OrderStatus, Product, Variant } from "./types";
-import { deliveryFor } from "./catalog";
+import { deliveryFor, maxRedeemable, pointsFor, pointsValue } from "./catalog";
+import { addLedger, getBalance, onOrderStatusChange } from "./customer";
 
 const j = <T,>(v: unknown, fallback: T): T => {
   try {
@@ -63,6 +64,13 @@ function toOrder(r: Row): Order {
     trackingNo: r.tracking_no ? String(r.tracking_no) : null,
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
+    customerId: r.customer_id == null ? null : Number(r.customer_id),
+    firstName: r.first_name ? String(r.first_name) : String(r.name).split(" ")[0],
+    lastName: r.last_name ? String(r.last_name) : String(r.name).split(" ").slice(1).join(" "),
+    discount: Number(r.discount ?? 0),
+    pointsEarned: Number(r.points_earned ?? 0),
+    pointsRedeemed: Number(r.points_redeemed ?? 0),
+    pointsStatus: (String(r.points_status ?? "none") as Order["pointsStatus"]),
   };
 }
 
@@ -187,7 +195,10 @@ function makeOrderNo() {
 }
 
 export type NewOrder = {
-  name: string;
+  firstName: string;
+  lastName: string;
+  customerId?: number | null;
+  redeemPoints?: number;
   phone: string;
   email?: string | null;
   city: string;
@@ -214,8 +225,22 @@ export async function createOrder(input: NewOrder) {
   }
   if (!items.length) throw new Error("Cart is empty");
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+  // loyalty points: spend (members only) and earn
+  let redeemed = 0;
+  if (input.customerId && input.redeemPoints && input.redeemPoints > 0) {
+    const bal = await getBalance(input.customerId);
+    const max = maxRedeemable(bal.available, subtotal);
+    if (input.redeemPoints > max) throw new Error("You can't use that many points on this order.");
+    redeemed = Math.floor(input.redeemPoints);
+  }
+  const discount = pointsValue(redeemed);
   const delivery = deliveryFor(subtotal);
-  const total = subtotal + delivery;
+  const total = subtotal - discount + delivery;
+  const earned = pointsFor(subtotal - discount);
+  const pointsStatus = input.customerId ? "claimed" : earned > 0 ? "unclaimed" : "none";
+  const name = `${input.firstName} ${input.lastName}`.trim();
+
   let orderNo = makeOrderNo();
   for (let tries = 0; tries < 5; tries++) {
     const exists = await db.execute({ sql: "SELECT 1 FROM orders WHERE order_no = ?", args: [orderNo] });
@@ -223,14 +248,19 @@ export async function createOrder(input: NewOrder) {
     orderNo = makeOrderNo();
   }
   const r = await db.execute({
-    sql: `INSERT INTO orders (order_no,name,phone,email,city,area,address,landmark,payment,items,subtotal,delivery,total,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    args: [orderNo, input.name, input.phone, input.email || null, input.city, input.area, input.address, input.landmark || null, input.payment, JSON.stringify(items), subtotal, delivery, total, input.notes || null],
+    sql: `INSERT INTO orders (order_no,name,first_name,last_name,phone,email,city,area,address,landmark,payment,items,subtotal,delivery,total,notes,customer_id,discount,points_earned,points_redeemed,points_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    args: [orderNo, name, input.firstName, input.lastName, input.phone, input.email || null, input.city, input.area, input.address, input.landmark || null, input.payment, JSON.stringify(items), subtotal, delivery, total, input.notes || null, input.customerId ?? null, discount, earned, redeemed, pointsStatus],
   });
-  await db.execute({ sql: "INSERT INTO order_events (order_id,status) VALUES (?, 'Pending')", args: [Number(r.lastInsertRowid)] });
+  const orderId = Number(r.lastInsertRowid);
+  await db.execute({ sql: "INSERT INTO order_events (order_id,status) VALUES (?, 'Pending')", args: [orderId] });
   for (const i of items) {
     await db.execute({ sql: "UPDATE products SET stock = MAX(0, stock - ?) WHERE slug = ?", args: [i.qty, i.slug] });
   }
-  return { orderNo, total };
+  if (input.customerId) {
+    if (redeemed) await addLedger({ customerId: input.customerId, orderId, points: -redeemed, type: "redeem", status: "available", note: `Used on order ${orderNo}` });
+    if (earned) await addLedger({ customerId: input.customerId, orderId, points: earned, type: "earn", status: "pending", note: `Order ${orderNo}` });
+  }
+  return { orderNo, total, orderId, earned };
 }
 
 export async function getOrderByNo(orderNo: string) {
@@ -287,6 +317,7 @@ export async function updateOrder(id: number, data: { status: OrderStatus; couri
   });
   if (current.status !== data.status) {
     await db.execute({ sql: "INSERT INTO order_events (order_id,status) VALUES (?,?)", args: [id, data.status] });
+    await onOrderStatusChange(id, data.status);
   }
 }
 

@@ -231,3 +231,26 @@ export const NAV_LINKS = [
   { href: "/consult", label: "Consult a Hakeem" },
   { href: "/blog", label: "Herbal Wisdom" },
 ];
+
+/* ---------------- Loyalty points ----------------
+ * Change these to adjust the programme.
+ * Earn: 1 point for every Rs. 1 spent on products (delivery not counted) → Rs. 2,000 = 2,000 points.
+ * Value: each point is worth Rs. 0.10 when redeemed → 2,000 points = Rs. 200 off.
+ */
+export const POINTS_PER_RUPEE = 1;
+export const POINT_VALUE_RS = 0.1;
+export const MIN_REDEEM_POINTS = 500;
+export const MAX_REDEEM_SHARE = 0.5; // points can pay for at most 50% of the products subtotal
+
+export function pointsFor(amount: number) {
+  return Math.floor(Math.max(0, amount) * POINTS_PER_RUPEE);
+}
+export function pointsValue(points: number) {
+  return Math.floor(points * POINT_VALUE_RS);
+}
+/** most points a customer can use on this subtotal */
+export function maxRedeemable(balance: number, subtotal: number) {
+  const capByOrder = Math.floor((subtotal * MAX_REDEEM_SHARE) / POINT_VALUE_RS);
+  const usable = Math.min(balance, capByOrder);
+  return usable >= MIN_REDEEM_POINTS ? usable : 0;
+}

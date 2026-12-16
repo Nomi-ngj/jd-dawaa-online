@@ -10,7 +10,9 @@ const str = (min: number, max: number, msg?: string) => z.string().trim().min(mi
 const opt = (max: number) => z.string().trim().max(max).optional().nullable().transform((v) => (v ? v : null));
 
 export const orderSchema = z.object({
-  name: str(2, 80, "Please enter your name"),
+  firstName: str(1, 40, "Please enter your first name"),
+  lastName: z.string().trim().max(40).optional().default(""),
+  redeemPoints: z.number().int().min(0).max(10_000_000).optional().default(0),
   phone,
   email: z.union([z.literal(""), z.email()]).optional().nullable().transform((v) => v || null),
   city: str(2, 60, "Please select your city"),
@@ -48,3 +50,29 @@ export const messageSchema = z.object({
 export function firstError(e: z.ZodError) {
   return e.issues[0]?.message ?? "Invalid input";
 }
+
+export const password = z.string().min(8, "Password must be at least 8 characters").max(100);
+export const emailField = z.email("Please enter a valid email").transform((e) => e.trim().toLowerCase());
+
+export const registerSchema = z.object({
+  firstName: str(1, 40, "Please enter your first name"),
+  lastName: z.string().trim().max(40).optional().default(""),
+  email: emailField,
+  phone: z.string().trim().max(20).optional().default(""),
+  password,
+});
+
+export const claimSchema = z.object({
+  orderNo: z.string().trim().min(3).max(20),
+  firstName: str(1, 40, "Please enter your first name"),
+  lastName: z.string().trim().max(40).optional().default(""),
+  email: emailField,
+  password,
+});
+
+export const verifySchema = z.object({
+  email: emailField,
+  purpose: z.enum(["register", "claim", "reset"]),
+  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  newPassword: password.optional(),
+});

@@ -85,12 +85,69 @@ const SCHEMA = [
     kind TEXT NOT NULL DEFAULT 'contact',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
+  `CREATE TABLE IF NOT EXISTS customers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    first_name TEXT NOT NULL,
+    last_name TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL UNIQUE,
+    phone TEXT,
+    password_hash TEXT NOT NULL,
+    verified INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS verification_codes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    purpose TEXT NOT NULL,
+    code_hash TEXT NOT NULL,
+    payload TEXT NOT NULL DEFAULT '{}',
+    attempts INTEGER NOT NULL DEFAULT 0,
+    used INTEGER NOT NULL DEFAULT 0,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS points_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL,
+    order_id INTEGER,
+    points INTEGER NOT NULL,
+    type TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'available',
+    note TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS email_outbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    to_email TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    body TEXT NOT NULL,
+    status TEXT NOT NULL,
+    error TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_products_category ON products(category)`,
+  `CREATE INDEX IF NOT EXISTS idx_ledger_customer ON points_ledger(customer_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_codes_email ON verification_codes(email, purpose)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status)`,
+];
+
+// columns added after the first release — added in place on existing databases
+const MIGRATIONS: { table: string; column: string; def: string }[] = [
+  { table: "orders", column: "customer_id", def: "INTEGER" },
+  { table: "orders", column: "first_name", def: "TEXT" },
+  { table: "orders", column: "last_name", def: "TEXT" },
+  { table: "orders", column: "discount", def: "INTEGER NOT NULL DEFAULT 0" },
+  { table: "orders", column: "points_earned", def: "INTEGER NOT NULL DEFAULT 0" },
+  { table: "orders", column: "points_redeemed", def: "INTEGER NOT NULL DEFAULT 0" },
+  { table: "orders", column: "points_status", def: "TEXT NOT NULL DEFAULT 'none'" },
 ];
 
 async function init(client: Client) {
   for (const sql of SCHEMA) await client.execute(sql);
+  for (const m of MIGRATIONS) {
+    const cols = await client.execute(`PRAGMA table_info(${m.table})`);
+    if (!cols.rows.some((r) => r.name === m.column)) await client.execute(`ALTER TABLE ${m.table} ADD COLUMN ${m.column} ${m.def}`);
+  }
   const r = await client.execute("SELECT COUNT(*) AS n FROM products");
   if (Number(r.rows[0].n) === 0) {
     const stmts = SEED_PRODUCTS.map((p) => ({

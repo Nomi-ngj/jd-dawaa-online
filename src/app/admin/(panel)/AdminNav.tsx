@@ -9,8 +9,10 @@ const items = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/orders", label: "Orders", icon: "box" },
   { href: "/admin/products", label: "Products", icon: "grid" },
+  { href: "/admin/customers", label: "Customers & Points", icon: "user" },
   { href: "/admin/consultations", label: "Consultations", icon: "chat" },
   { href: "/admin/messages", label: "Messages", icon: "mail" },
+  { href: "/admin/emails", label: "Email log", icon: "sparkle" },
 ];
 
 export function AdminNav() {

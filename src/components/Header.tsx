@@ -157,7 +157,9 @@ function CartButton() {
   );
 }
 
-export function Header({ products }: { products: NavProduct[] }) {
+export type HeaderAccount = { firstName: string; points: number } | null;
+
+export function Header({ products, account }: { products: NavProduct[]; account: HeaderAccount }) {
   const pathname = usePathname();
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
@@ -228,6 +230,17 @@ export function Header({ products }: { products: NavProduct[] }) {
             </a>
             <Link href="/track-order" className="hidden h-11 w-11 place-items-center rounded-full hover:bg-ink-100 sm:grid" aria-label="Track order">
               <Icon name="truck" size={22} />
+            </Link>
+            <Link href={account ? "/account" : "/account/login"} className="hidden h-11 items-center gap-2 rounded-full px-2.5 hover:bg-ink-100 sm:flex" aria-label={account ? "My account" : "Sign in"}>
+              <Icon name="user" size={22} />
+              {account ? (
+                <span className="hidden flex-col leading-tight lg:flex">
+                  <span className="text-xs text-ink-500">Hi, {account.firstName}</span>
+                  <span className="flex items-center gap-1 text-[13px] font-semibold text-gold-700"><Icon name="star" size={12} fill="currentColor" /> {account.points.toLocaleString("en-PK")} pts</span>
+                </span>
+              ) : (
+                <span className="hidden text-sm font-medium lg:inline">Sign in</span>
+              )}
             </Link>
             <Link href="/wishlist" className="relative hidden h-11 w-11 place-items-center rounded-full hover:bg-ink-100 sm:grid" aria-label="Wishlist">
               <Icon name="heart" size={22} />
@@ -333,7 +346,7 @@ export function Header({ products }: { products: NavProduct[] }) {
                 </button>
               </div>
               <motion.ul className="flex-1 overflow-y-auto p-4" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } } }}>
-                {[{ href: "/shop", label: "Shop All" }, ...CATEGORIES.map((c) => ({ href: c.slug === "mens-vitality" ? "/mens-vitality" : `/shop/${c.slug}`, label: c.name })), { href: "/concern/hair-fall", label: "Remedies by Concern" }, { href: "/consult", label: "Consult a Hakeem" }, { href: "/blog", label: "Herbal Wisdom" }, { href: "/about", label: "About Us" }, { href: "/track-order", label: "Track Order" }, { href: "/wishlist", label: "Wishlist" }, { href: "/contact", label: "Contact" }].map((l) => (
+                {[{ href: "/shop", label: "Shop All" }, ...CATEGORIES.map((c) => ({ href: c.slug === "mens-vitality" ? "/mens-vitality" : `/shop/${c.slug}`, label: c.name })), { href: "/concern/hair-fall", label: "Remedies by Concern" }, { href: "/consult", label: "Consult a Hakeem" }, { href: "/blog", label: "Herbal Wisdom" }, { href: "/about", label: "About Us" }, account ? { href: "/account", label: `My Account • ${account.points.toLocaleString("en-PK")} pts` } : { href: "/account/login", label: "Sign in / Register" }, { href: "/track-order", label: "Track Order" }, { href: "/wishlist", label: "Wishlist" }, { href: "/contact", label: "Contact" }].map((l) => (
                   <motion.li key={l.href + l.label} variants={{ h: { opacity: 0, x: -12 }, s: { opacity: 1, x: 0 } }}>
                     <Link href={l.href} className="flex items-center justify-between rounded-xl px-3 py-3 text-[16px] font-medium text-ink-800 hover:bg-ink-50">
                       {l.label}

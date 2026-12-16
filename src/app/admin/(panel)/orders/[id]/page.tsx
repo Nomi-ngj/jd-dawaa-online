@@ -35,6 +35,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             </ul>
             <dl className="mt-4 space-y-1 border-t border-ink-200 pt-4 text-sm">
               <div className="flex justify-between"><dt className="text-ink-500">Subtotal</dt><dd>{formatPrice(o.subtotal)}</dd></div>
+              {o.discount ? <div className="flex justify-between text-herb-600"><dt>Points discount ({o.pointsRedeemed} pts)</dt><dd>− {formatPrice(o.discount)}</dd></div> : null}
               <div className="flex justify-between"><dt className="text-ink-500">Delivery</dt><dd>{o.delivery ? formatPrice(o.delivery) : "Free"}</dd></div>
               <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatPrice(o.total)}</dd></div>
             </dl>
@@ -78,7 +79,8 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <p className="pt-2 text-ink-600">{o.address}{o.area ? `, ${o.area}` : ""}</p>
             <p className="text-ink-600">{o.city}</p>
             {o.landmark ? <p className="text-ink-500">Landmark: {o.landmark}</p> : null}
-            <p className="pt-2">Payment: <strong>{PAYMENT_METHODS.find((m) => m.id === o.payment)?.name ?? o.payment}</strong></p>
+            <p className="pt-2">Loyalty: <strong>{o.pointsEarned} pts</strong> — {o.pointsStatus === "claimed" ? (o.customerId ? "member" : "claimed") : o.pointsStatus === "unclaimed" ? "guest, not saved yet" : o.pointsStatus === "forfeited" ? "guest skipped" : "—"}</p>
+            <p className="pt-1">Payment: <strong>{PAYMENT_METHODS.find((m) => m.id === o.payment)?.name ?? o.payment}</strong></p>
             {o.notes ? <p className="mt-3 rounded-lg bg-gold-100 p-3 text-gold-700">Note: {o.notes}</p> : null}
             <div className="flex flex-wrap gap-2 pt-4">
               <a href={`https://wa.me/${intl}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className={btnClass("whatsapp", "sm")}><WhatsAppIcon size={16} /> WhatsApp customer</a>

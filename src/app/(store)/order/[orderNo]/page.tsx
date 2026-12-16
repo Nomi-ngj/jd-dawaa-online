@@ -6,6 +6,9 @@ import { getOrderByNo, getOrderEvents } from "@/lib/queries";
 import { Timeline } from "@/components/Tracking";
 import { Reveal } from "@/components/motion";
 import { ButtonLink, WhatsAppButton } from "@/components/ui";
+import { ClaimPoints } from "@/components/ClaimPoints";
+import { currentCustomer } from "@/lib/customer";
+import { Icon } from "@/components/Icon";
 
 export const metadata = { title: "Order Confirmed", robots: { index: false } };
 
@@ -16,6 +19,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
   const mine = (await cookies()).get("jd_order")?.value === o.orderNo;
   if (!mine) redirect(`/track-order?no=${o.orderNo}`);
   const events = await getOrderEvents(o.id);
+  const me = await currentCustomer();
   const pay = PAYMENT_METHODS.find((m) => m.id === o.payment)?.name ?? o.payment;
   const msg = `Assalam o Alaikum! I just placed order ${o.orderNo}.\n\n${o.items.map((i) => `• ${i.name} (${i.size}) × ${i.qty} = ${formatPrice(i.price * i.qty)}`).join("\n")}\n\nTotal: ${formatPrice(o.total)}\nPayment: ${pay}\nName: ${o.name}\nCity: ${o.city}\nAddress: ${o.address}`;
   return (
@@ -41,7 +45,19 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
         {o.payment !== "cod" ? <p className="rounded-xl bg-gold-100 px-4 py-3 text-sm text-gold-700">You chose {pay}. Please message us on WhatsApp and we&apos;ll share payment details.</p> : null}
       </Reveal>
 
-      <Reveal delay={0.1} className="mt-12 rounded-2xl border border-ink-200 bg-white p-6">
+      {o.pointsStatus === "unclaimed" && o.pointsEarned > 0 ? (
+        <Reveal delay={0.05} className="mt-12">
+          <ClaimPoints orderNo={o.orderNo} points={o.pointsEarned} firstName={o.firstName} lastName={o.lastName} email={o.email} signedInAs={me ? `${me.firstName} (${me.email})` : null} />
+        </Reveal>
+      ) : o.pointsStatus === "claimed" && o.pointsEarned > 0 ? (
+        <Reveal delay={0.05} className="mt-12 flex flex-wrap items-center gap-4 rounded-2xl border border-gold-300 bg-gold-100/60 p-5">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-gold-500 text-ink-900"><Icon name="star" size={22} fill="currentColor" /></span>
+          <p className="flex-1 text-sm text-ink-700"><strong className="text-base text-ink-800">{o.pointsEarned.toLocaleString("en-PK")} points</strong> added to your account — usable once this order is delivered.</p>
+          <ButtonLink href="/account" variant="secondary" size="sm">My points</ButtonLink>
+        </Reveal>
+      ) : null}
+
+      <Reveal delay={0.1} className="mt-6 rounded-2xl border border-ink-200 bg-white p-6">
         <Timeline status={o.status} events={events} />
       </Reveal>
 
@@ -65,6 +81,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
           </ul>
           <dl className="mt-4 space-y-1.5 border-t border-ink-200 pt-4 text-sm">
             <div className="flex justify-between"><dt className="text-ink-500">Subtotal</dt><dd>{formatPrice(o.subtotal)}</dd></div>
+            {o.discount ? <div className="flex justify-between text-herb-600"><dt>Points discount ({o.pointsRedeemed.toLocaleString("en-PK")} pts)</dt><dd>− {formatPrice(o.discount)}</dd></div> : null}
             <div className="flex justify-between"><dt className="text-ink-500">Delivery</dt><dd>{o.delivery ? formatPrice(o.delivery) : "Free"}</dd></div>
             <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd className="text-brand-500">{formatPrice(o.total)}</dd></div>
           </dl>
