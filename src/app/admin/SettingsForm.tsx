@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState, useTransition } from "react";
-import { BODY_FONTS, DEFAULT_SETTINGS, HEADING_FONTS, THEME_PRESETS, googleFontsUrl, themeCss, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
+import { BODY_FONTS, DEFAULT_SETTINGS, HEADING_FONTS, THEME_PRESETS, fontStack, googleFontsUrl, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
 import { saveSettingsAction } from "./actions";
 import { btnClass } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -15,7 +15,7 @@ const TABS = [
   { id: "store", label: "Delivery & points" },
 ] as const;
 
-const COLOR_FIELDS: { k: keyof ThemeSettings; label: string; hint: string }[] = [
+const COLOR_FIELDS: { k: keyof Palette; label: string; hint: string }[] = [
   { k: "bg", label: "Page background", hint: "Behind everything" },
   { k: "surface", label: "Surface", hint: "Header, panels, inputs" },
   { k: "ink", label: "Text & dark sections", hint: "Main text, footer, hero" },
@@ -57,38 +57,37 @@ function Segmented<T extends string>({ value, options, onChange }: { value: T; o
   );
 }
 
-function Preview({ theme }: { theme: ThemeSettings }) {
-  const vars = useMemo(() => {
-    const css = themeCss(theme).replace(":root{", "").replace(/}$/, "");
-    const o: Record<string, string> = {};
-    css.split(";").forEach((d) => {
-      const i = d.indexOf(":");
-      if (i > 0) o[d.slice(0, i)] = d.slice(i + 1);
-    });
-    return o as React.CSSProperties;
-  }, [theme]);
+const RAD = { sharp: ["6px", "10px", "8px"], soft: ["16px", "24px", "14px"], round: ["28px", "40px", "20px"] } as const;
+const SERIF = ["Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Lora"];
+
+function Preview({ theme, palette, label }: { theme: ThemeSettings; palette: Palette; label: string }) {
+  const [card, , img] = RAD[theme.radius];
+  const style = {
+    "--t-bg": palette.bg,
+    "--t-surface": palette.surface,
+    "--t-ink": palette.ink,
+    "--t-primary": palette.primary,
+    "--t-action": palette.action,
+    "--t-accent": palette.accent,
+    "--t-font-display": fontStack(theme.headingFont, SERIF.includes(theme.headingFont)),
+    "--t-font-sans": fontStack(theme.bodyFont, false),
+    "--radius-card": card,
+    "--radius-img": img,
+  } as React.CSSProperties;
   return (
-    <div style={vars} className="overflow-hidden rounded-[var(--radius-card)] border border-ink-200 bg-ink-50 font-sans text-ink-800">
+    <div style={style} className="overflow-hidden rounded-[var(--radius-card)] border border-ink-200 bg-ink-50 font-sans text-ink-800">
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href={googleFontsUrl(theme)} />
-      <div className="relative isolate overflow-hidden p-6 text-ink-0">
-        <div className="aurora -z-10"><span className="a1" /><span className="a2" /><span className="a3" /></div>
-        <p className="font-display text-3xl leading-tight tracking-[-0.03em]" style={{ fontWeight: "var(--heading-weight)" as unknown as number }}>Pure oils, old remedies</p>
-        <p className="mt-2 text-sm text-ink-0/75">This is how headings and text will look.</p>
-        <div className="mt-4 flex gap-2">
-          <span className="rounded-full bg-ink-0 px-4 py-2 text-sm text-ink-900">Shop the oils</span>
-          <span className="rounded-full border border-ink-0/30 px-4 py-2 text-sm">Ask our hakeem</span>
-        </div>
-      </div>
+      <p className="px-5 pt-4 text-xs text-ink-500">{label}</p>
       <div className="grid grid-cols-2 gap-4 p-5">
         {["/images/jd-almond-oil-60ml.jpg", "/images/jd-amla-hair-oil-120ml.jpg"].map((src, i) => (
           <div key={src}>
             <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-img)] bg-ink-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="h-full w-full object-cover" />
-              {i === 0 ? <span className="absolute left-2 top-2 rounded-full bg-gold-500 px-2 py-0.5 text-[11px] text-ink-900">Save 18%</span> : null}
+              {i === 0 ? <span className="absolute left-2 top-2 rounded-full bg-gold-500 px-2 py-0.5 text-[11px] text-on-accent">Save 18%</span> : null}
             </div>
-            <p className="mt-2 font-display text-sm">{i ? "Amla Oil" : "Almond Oil"}</p>
+            <p className="mt-2 font-display text-[15px]">{i ? "Amla Oil" : "Almond Oil"}</p>
             <p className="text-xs text-ink-500">60ml • <span className="text-gold-500">★</span> 4.8</p>
           </div>
         ))}
@@ -111,6 +110,9 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
 
   const set = <K extends keyof SiteSettings>(group: K, patch: Partial<SiteSettings[K]>) => setS((x) => ({ ...x, [group]: { ...x[group], ...patch } }));
   const setTheme = (patch: Partial<ThemeSettings>) => set("theme", { ...patch, preset: patch.preset ?? "custom" });
+  const [palMode, setPalMode] = useState<"light" | "dark">("light");
+  const pal: Palette = palMode === "light" ? s.theme : s.theme.dark;
+  const setColor = (k: keyof Palette, v: string) => (palMode === "light" ? setTheme({ [k]: v } as Partial<ThemeSettings>) : setTheme({ dark: { ...s.theme.dark, [k]: v } }));
 
   const save = () =>
     start(async () => {
@@ -147,12 +149,16 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
                         <button
                           key={p.id}
                           type="button"
-                          onClick={() => set("theme", { ...p.theme, preset: p.id })}
+                          onClick={() => set("theme", { ...p.theme, dark: { ...p.theme.dark }, preset: p.id })}
                           className={`rounded-2xl border p-4 text-left transition-colors ${on ? "border-ink-800 ring-2 ring-ink-800" : "border-ink-200 hover:border-ink-400"}`}
                         >
-                          <span className="flex gap-1.5">
-                            {[p.theme.bg, p.theme.ink, p.theme.action, p.theme.primary, p.theme.accent].map((c) => (
-                              <span key={c} className="h-7 w-7 rounded-full border border-black/10" style={{ background: c }} />
+                          <span className="flex items-center gap-1.5">
+                            {[p.theme.bg, p.theme.ink, p.theme.action, p.theme.accent].map((c) => (
+                              <span key={c} className="h-6 w-6 rounded-full border border-black/10" style={{ background: c }} />
+                            ))}
+                            <span className="mx-1 h-5 w-px bg-ink-200" />
+                            {[p.theme.dark.bg, p.theme.dark.ink, p.theme.dark.action, p.theme.dark.accent].map((c) => (
+                              <span key={"d" + c} className="h-6 w-6 rounded-full border border-white/10" style={{ background: c }} />
                             ))}
                           </span>
                           <span className="mt-3 flex items-center justify-between font-medium">
@@ -165,16 +171,19 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
                     })}
                   </div>
                 </Section>
-                <Section title="Colours">
+                <Section title="Colours" sub="Every theme has a light and a dark set of colours.">
+                  <div className="mb-5">
+                    <Segmented value={palMode} onChange={setPalMode} options={[{ v: "light", label: "Light mode colours" }, { v: "dark", label: "Dark mode colours" }]} />
+                  </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {COLOR_FIELDS.map((f) => (
                       <label key={f.k} className="flex items-center gap-3 rounded-xl border border-ink-200 p-3">
-                        <input type="color" value={String(s.theme[f.k])} onChange={(e) => setTheme({ [f.k]: e.target.value.toUpperCase() } as Partial<ThemeSettings>)} className="h-11 w-11 cursor-pointer rounded-lg border-0 bg-transparent p-0" aria-label={f.label} />
+                        <input type="color" value={pal[f.k]} onChange={(e) => setColor(f.k, e.target.value.toUpperCase())} className="h-11 w-11 cursor-pointer rounded-lg border-0 bg-transparent p-0" aria-label={f.label} />
                         <span className="flex-1">
                           <span className="block text-sm font-medium">{f.label}</span>
                           <span className="block text-xs text-ink-500">{f.hint}</span>
                         </span>
-                        <input value={String(s.theme[f.k])} onChange={(e) => setTheme({ [f.k]: e.target.value } as Partial<ThemeSettings>)} className="w-24 rounded-lg border border-ink-200 px-2 py-1.5 font-mono text-xs" aria-label={`${f.label} hex`} />
+                        <input value={pal[f.k]} onChange={(e) => setColor(f.k, e.target.value)} className="w-24 rounded-lg border border-ink-200 px-2 py-1.5 font-mono text-xs" aria-label={`${f.label} hex`} />
                       </label>
                     ))}
                   </div>
@@ -202,6 +211,14 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
                       <Segmented value={s.theme.radius} onChange={(v) => setTheme({ radius: v })} options={[{ v: "sharp", label: "Sharp" }, { v: "soft", label: "Soft" }, { v: "round", label: "Round" }]} />
                     </div>
                     <div>
+                      <p className="label">Light or dark for new visitors</p>
+                      <Segmented value={s.theme.defaultMode} onChange={(v) => set("theme", { defaultMode: v })} options={[{ v: "light", label: "Light" }, { v: "dark", label: "Dark" }, { v: "system", label: "Follow their phone" }]} />
+                      <label className="mt-3 flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={s.theme.allowToggle} onChange={(e) => set("theme", { allowToggle: e.target.checked })} className="h-4 w-4" />
+                        Show the sun/moon switch so visitors can change it
+                      </label>
+                    </div>
+                    <div>
                       <p className="label">Animations</p>
                       <Segmented value={s.theme.motion} onChange={(v) => set("theme", { motion: v })} options={[{ v: "full", label: "Full" }, { v: "subtle", label: "Subtle" }, { v: "off", label: "Off" }]} />
                       <p className="mt-2 text-xs text-ink-500">Full: page curtain transitions with moving background. Subtle: slower background, simple page fade. Off: no animation.</p>
@@ -211,7 +228,10 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
               </div>
               <div className="xl:sticky xl:top-8 xl:self-start">
                 <p className="label">Live preview</p>
-                <Preview theme={s.theme} />
+                <div className="space-y-4">
+                  <Preview theme={s.theme} palette={s.theme} label="Light mode" />
+                  <Preview theme={s.theme} palette={s.theme.dark} label="Dark mode" />
+                </div>
               </div>
             </div>
           ) : null}

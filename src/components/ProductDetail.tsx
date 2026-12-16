@@ -151,7 +151,7 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
               type="button"
               aria-pressed={i === vi}
               onClick={() => setVi(i)}
-              className={`relative h-11 overflow-hidden rounded-full border px-5 text-sm font-semibold transition-colors ${i === vi ? (dark ? "border-gold-500 text-ink-900" : "border-herb-500 text-white") : dark ? "border-ink-600 text-ink-200 hover:border-gold-700" : "border-ink-200 bg-white text-ink-700 hover:border-herb-300"}`}
+              className={`relative h-11 overflow-hidden rounded-full border px-5 text-sm font-semibold transition-colors ${i === vi ? (dark ? "border-gold-500 text-on-accent" : "border-herb-500 text-white") : dark ? "border-ink-600 text-ink-200 hover:border-gold-700" : "border-ink-200 bg-white text-ink-700 hover:border-herb-300"}`}
             >
               {i === vi ? <motion.span layoutId={`size-${p.slug}`} className={`absolute inset-0 ${dark ? "bg-gold-500" : "bg-herb-500"}`} transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}
               <span className="relative">{x.size}</span>
@@ -161,7 +161,7 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <QtyStepper value={qty} onChange={(n) => setQty(Math.max(1, Math.min(20, n)))} />
-        <AddToCartButton line={line} qty={qty} size="lg" className={`min-w-[200px] flex-1 ${dark ? "!bg-gold-500 !text-ink-900" : ""}`} disabled={out} />
+        <AddToCartButton line={line} qty={qty} size="lg" className={`min-w-[200px] flex-1 ${dark ? "!bg-gold-500 !text-on-accent" : ""}`} disabled={out} />
         <WishButton slug={p.slug} dark={dark} className="!h-[52px] !w-[52px] border border-ink-200" />
       </div>
       <button
@@ -213,7 +213,7 @@ export function ProductTabs({ p, dark }: { p: Product; dark?: boolean }) {
         <ul className="space-y-2">
           {p.benefits.map((b) => (
             <li key={b} className="flex items-start gap-2">
-              <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${dark ? "bg-gold-500 text-ink-900" : "bg-herb-500 text-white"}`}>
+              <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${dark ? "bg-gold-500 text-on-accent" : "bg-herb-500 text-white"}`}>
                 <Icon name="check" size={12} strokeWidth={2.6} />
               </span>
               {b}

@@ -45,8 +45,8 @@ export function WhatsAppButton({ href, children = "Chat on WhatsApp", size = "md
 
 export function Badge({ children, tone = "pure", className = "" }: { children: React.ReactNode; tone?: "pure" | "sale" | "new" | "dark" | "neutral"; className?: string }) {
   const t = {
-    pure: "bg-ink-0/85 text-herb-700 backdrop-blur",
-    sale: "bg-gold-500 text-ink-900",
+    pure: "bg-ink-0/85 text-herb-500 backdrop-blur",
+    sale: "bg-gold-500 text-on-accent",
     new: "bg-ink-800 text-ink-0",
     dark: "bg-ink-0/10 text-gold-300 backdrop-blur",
     neutral: "bg-ink-100 text-ink-600",

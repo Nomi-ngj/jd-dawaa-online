@@ -96,7 +96,7 @@ export function PageTransition() {
         {phase === "cover" ? (
           <motion.div
             key="curtain"
-            className="pointer-events-auto fixed inset-0 z-[650] overflow-hidden"
+            className="tone-fixed pointer-events-auto fixed inset-0 z-[650] overflow-hidden"
             initial={{ clipPath: "inset(100% 0% 0% 0% round 48px 48px 0 0)" }}
             animate={{ clipPath: "inset(0% 0% 0% 0% round 0px 0px 0 0)" }}
             exit={{ clipPath: "inset(0% 0% 100% 0% round 0 0 48px 48px)" }}

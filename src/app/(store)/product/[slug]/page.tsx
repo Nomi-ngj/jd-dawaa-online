@@ -38,7 +38,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   };
 
   return (
-    <div className={dark ? "bg-ink-900 text-ink-50" : ""}>
+    <div className={dark ? "tone-fixed bg-ink-900 text-ink-50" : ""}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="container-site pb-24 pt-8 md:pb-16">
         <Breadcrumb dark={dark} items={[{ href: "/", label: "Home" }, dark ? { href: "/mens-vitality", label: "Men's Vitality" } : { href: `/shop/${p.category}`, label: cat?.name ?? "Shop" }, { label: p.name }]} />

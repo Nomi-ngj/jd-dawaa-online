@@ -17,7 +17,7 @@ export function Footer() {
     { title: "JD", links: [{ href: "/about", label: "Our story" }, { href: "/consult", label: "Ask a hakeem" }, { href: "/concern/hair-fall", label: "Remedies" }, { href: "/blog", label: "Journal" }] },
   ];
   return (
-    <footer className="bg-ink-800 text-ink-0">
+    <footer className="tone-fixed bg-ink-800 text-ink-0">
       <div className="container-site grid gap-12 border-b border-ink-0/10 py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
         <div>
           <p className="max-w-xl font-display text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-[1.05] tracking-[-0.03em]">Pure oils and honest advice, delivered across Pakistan.</p>

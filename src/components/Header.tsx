@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CATEGORIES, CONCERNS, S, formatPrice, waLink, categoryHref } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { Icon, WhatsAppIcon } from "./Icon";
+import { ThemeToggle } from "./ThemeToggle";
 
 export type NavProduct = { slug: string; name: string; category: string; image: string; price: number };
 export type HeaderAccount = { firstName: string; points: number } | null;
@@ -141,7 +142,7 @@ function CartButton() {
             initial={{ scale: 0.6 }}
             animate={{ scale: [1, 1.3, 1] }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold-500 px-1 text-[10px] font-bold text-ink-900"
+            className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold-500 px-1 text-[10px] font-bold text-on-accent"
           >
             {count}
           </motion.span>
@@ -193,7 +194,7 @@ export function Header({ products, account }: { products: NavProduct[]; account:
   return (
     <>
       {announcement ? (
-        <div className="bg-ink-800 text-ink-0/85">
+        <div className="tone-fixed bg-ink-800 text-ink-0/85">
           <p className="container-site py-2.5 text-center text-[13px]">{announcement}</p>
         </div>
       ) : null}
@@ -223,6 +224,7 @@ export function Header({ products, account }: { products: NavProduct[]; account:
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-0.5 lg:ml-0">
+            <ThemeToggle />
             <button type="button" onClick={() => setSearch(true)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink-100" aria-label="Search">
               <Icon name="search" size={21} />
             </button>

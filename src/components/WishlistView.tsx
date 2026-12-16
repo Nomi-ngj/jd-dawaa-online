@@ -7,10 +7,11 @@ import { ProductCard } from "./ProductCard";
 import type { ShopProduct } from "./ShopView";
 import { Icon } from "./Icon";
 import { btnClass } from "./ui";
+import { GridSkeleton } from "./Skeletons";
 
 export function WishlistView({ products }: { products: ShopProduct[] }) {
   const { wishlist, hydrated } = useStore();
-  if (!hydrated) return <div className="skeleton h-64 rounded-2xl" />;
+  if (!hydrated) return <GridSkeleton count={4} />;
   const list = products.filter((p) => wishlist.includes(p.slug));
   if (!list.length)
     return (

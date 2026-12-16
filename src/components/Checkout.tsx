@@ -11,6 +11,7 @@ import { Field } from "./forms";
 import { Icon } from "./Icon";
 import { RollingNumber } from "./motion";
 import { btnClass } from "./ui";
+import { CartSkeleton, FormSkeleton } from "./Skeletons";
 
 function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: number }) {
   const { cart, subtotal } = useStore();
@@ -73,7 +74,7 @@ function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: numb
 
 export function CartPageView() {
   const { cart, subtotal, setQty, remove, hydrated } = useStore();
-  if (!hydrated) return <div className="skeleton h-64 rounded-2xl" />;
+  if (!hydrated) return <CartSkeleton />;
   if (!cart.length)
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
@@ -154,7 +155,7 @@ export function CheckoutView() {
   const redeem = usePoints ? redeemable : 0;
   const discount = pointsValue(redeem);
 
-  if (!hydrated || !me) return <div className="skeleton h-96 rounded-2xl" />;
+  if (!hydrated || !me) return <FormSkeleton />;
   if (!cart.length)
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
@@ -221,7 +222,7 @@ export function CheckoutView() {
       <div className="space-y-8">
         {me.customer ? (
           <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-gold-300 bg-gradient-to-r from-gold-100 to-white p-5">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold-500 text-ink-900"><Icon name="star" size={22} fill="currentColor" /></span>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold-500 text-on-accent"><Icon name="star" size={22} fill="currentColor" /></span>
             <div className="min-w-[180px] flex-1">
               <p className="font-semibold text-ink-800">Hi {me.customer.firstName}, you have {available.toLocaleString("en-PK")} points</p>
               <p className="text-sm text-ink-500">

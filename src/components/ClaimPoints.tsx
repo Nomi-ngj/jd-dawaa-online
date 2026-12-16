@@ -17,7 +17,7 @@ function PointsBadge({ points }: { points: number }) {
         initial={{ scale: 0.6, rotate: -20 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 260, damping: 16 }}
-        className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-gold-300 to-gold-500 text-ink-900 shadow-[0_8px_24px_rgba(201,162,74,0.45)]"
+        className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-gold-300 to-gold-500 text-on-accent shadow-[0_8px_24px_rgba(201,162,74,0.45)]"
       >
         <Icon name="star" size={30} fill="currentColor" strokeWidth={1.2} />
       </motion.span>

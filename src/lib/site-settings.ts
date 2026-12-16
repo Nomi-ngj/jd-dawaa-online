@@ -1,7 +1,12 @@
 /** Site-wide settings editable from Admin → Appearance & Settings. Shared by server and browser. */
 
+export type Palette = { bg: string; surface: string; ink: string; primary: string; action: string; accent: string };
+
 export type ThemeSettings = {
   preset: string;
+  dark: Palette; // colours used in dark mode
+  defaultMode: "light" | "dark" | "system"; // what visitors see first
+  allowToggle: boolean; // show the sun/moon switch in the header
   bg: string; // page background
   surface: string; // cards, header
   ink: string; // main text + dark sections
@@ -48,41 +53,41 @@ export type SiteSettings = {
 export const HEADING_FONTS = ["Bricolage Grotesque", "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Outfit", "Syne", "Lora"];
 export const BODY_FONTS = ["Figtree", "DM Sans", "Manrope", "Plus Jakarta Sans", "Nunito Sans", "Work Sans", "Lato"];
 
-export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omit<ThemeSettings, "preset" | "motion"> }[] = [
+export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omit<ThemeSettings, "preset" | "motion" | "defaultMode" | "allowToggle"> }[] = [
   {
     id: "bottle-glass",
     name: "Bottle Glass",
     note: "Deep bottle green with warm oil-amber light",
-    theme: { bg: "#EEF0E9", surface: "#F9FAF6", ink: "#15201A", primary: "#3E7B54", action: "#17352A", accent: "#C98A2E", headingFont: "Bricolage Grotesque", bodyFont: "Figtree", radius: "round" },
+    theme: { bg: "#EEF0E9", surface: "#F9FAF6", ink: "#15201A", primary: "#3E7B54", action: "#17352A", accent: "#C98A2E", headingFont: "Bricolage Grotesque", bodyFont: "Figtree", radius: "round", dark: { bg: "#0E1511", surface: "#152019", ink: "#E6EBE4", primary: "#86C29A", action: "#CFE5D4", accent: "#E2AE58" } },
   },
   {
     id: "classic-apothecary",
     name: "Classic Apothecary",
     note: "The original cream, JD red and gold",
-    theme: { bg: "#FBF7EF", surface: "#FFFFFF", ink: "#1F2A1F", primary: "#2F7D32", action: "#C8202B", accent: "#C9A24A", headingFont: "Fraunces", bodyFont: "DM Sans", radius: "soft" },
+    theme: { bg: "#FBF7EF", surface: "#FFFFFF", ink: "#1F2A1F", primary: "#2F7D32", action: "#C8202B", accent: "#C9A24A", headingFont: "Fraunces", bodyFont: "DM Sans", radius: "soft", dark: { bg: "#14110E", surface: "#1E1A15", ink: "#F2EBDD", primary: "#7CC07F", action: "#EF5A60", accent: "#D9B860" } },
   },
   {
     id: "midnight-oud",
     name: "Midnight Oud",
     note: "Plum and smoked brass, quiet luxury",
-    theme: { bg: "#F2EFEA", surface: "#FBFAF7", ink: "#1C1720", primary: "#5D7A5B", action: "#3B1F3A", accent: "#B8935A", headingFont: "Playfair Display", bodyFont: "Manrope", radius: "soft" },
+    theme: { bg: "#F2EFEA", surface: "#FBFAF7", ink: "#1C1720", primary: "#5D7A5B", action: "#3B1F3A", accent: "#B8935A", headingFont: "Playfair Display", bodyFont: "Manrope", radius: "soft", dark: { bg: "#120F14", surface: "#1C171F", ink: "#ECE6EE", primary: "#93B391", action: "#DCC08F", accent: "#C9A26B" } },
   },
   {
     id: "rose-water",
     name: "Rose Water",
     note: "Soft rose clay with sage — gentle and fresh",
-    theme: { bg: "#F6EFEC", surface: "#FFFBF9", ink: "#2A1F1E", primary: "#6E8B6A", action: "#8E3B46", accent: "#C9966B", headingFont: "Cormorant Garamond", bodyFont: "Nunito Sans", radius: "round" },
+    theme: { bg: "#F6EFEC", surface: "#FFFBF9", ink: "#2A1F1E", primary: "#6E8B6A", action: "#8E3B46", accent: "#C9966B", headingFont: "Cormorant Garamond", bodyFont: "Nunito Sans", radius: "round", dark: { bg: "#171112", surface: "#22191A", ink: "#F3E8E6", primary: "#9DB89A", action: "#EBB0B8", accent: "#D9A97C" } },
   },
   {
     id: "saffron-clay",
     name: "Saffron Clay",
     note: "Terracotta earth and saffron — warm and bold",
-    theme: { bg: "#F3EEE6", surface: "#FCFAF6", ink: "#231A14", primary: "#5F7B4A", action: "#9A4A21", accent: "#E0A030", headingFont: "Syne", bodyFont: "Work Sans", radius: "sharp" },
+    theme: { bg: "#F3EEE6", surface: "#FCFAF6", ink: "#231A14", primary: "#5F7B4A", action: "#9A4A21", accent: "#E0A030", headingFont: "Syne", bodyFont: "Work Sans", radius: "sharp", dark: { bg: "#16110C", surface: "#211A13", ink: "#F1E7DB", primary: "#97B585", action: "#EB9462", accent: "#F0B544" } },
   },
 ];
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  theme: { preset: "bottle-glass", ...THEME_PRESETS[0].theme, motion: "full" },
+  theme: { preset: "bottle-glass", ...THEME_PRESETS[0].theme, motion: "full", defaultMode: "light", allowToggle: true },
   content: {
     announcement: "Free delivery on orders above Rs. 2,000 — Cash on Delivery all over Pakistan",
     heroTitle: "Pure oils and old remedies, made for today",
@@ -116,7 +121,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
 export function mergeSettings(saved: Partial<SiteSettings> | null | undefined): SiteSettings {
   const s = saved ?? {};
   return {
-    theme: { ...DEFAULT_SETTINGS.theme, ...(s.theme ?? {}) },
+    theme: {
+      ...DEFAULT_SETTINGS.theme,
+      ...(s.theme ?? {}),
+      dark: { ...(THEME_PRESETS.find((p) => p.id === s.theme?.preset)?.theme.dark ?? DEFAULT_SETTINGS.theme.dark), ...(s.theme?.dark ?? {}) },
+    },
     content: { ...DEFAULT_SETTINGS.content, ...(s.content ?? {}) },
     contact: { ...DEFAULT_SETTINGS.contact, ...(s.contact ?? {}) },
     store: { ...DEFAULT_SETTINGS.store, ...(s.store ?? {}) },
@@ -144,9 +153,27 @@ export function fontStack(name: string, serifFallback: boolean) {
 }
 const SERIFS = new Set(["Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Lora"]);
 
+function vars(p: Palette) {
+  return `--t-bg:${p.bg};--t-surface:${p.surface};--t-ink:${p.ink};--t-primary:${p.primary};--t-action:${p.action};--t-accent:${p.accent};`;
+}
+const lightPalette = (t: ThemeSettings): Palette => ({ bg: t.bg, surface: t.surface, ink: t.ink, primary: t.primary, action: t.action, accent: t.accent });
+
 export function themeCss(t: ThemeSettings) {
   const [card, banner, img] = RADII[t.radius] ?? RADII.round;
-  return `:root{--t-bg:${t.bg};--t-surface:${t.surface};--t-ink:${t.ink};--t-primary:${t.primary};--t-action:${t.action};--t-accent:${t.accent};--t-font-display:${fontStack(t.headingFont, SERIFS.has(t.headingFont))};--t-font-sans:${fontStack(t.bodyFont, false)};--radius-card:${card};--radius-banner:${banner};--radius-img:${img};--heading-weight:${SERIFS.has(t.headingFont) ? 500 : 600};}`;
+  const base = `--t-font-display:${fontStack(t.headingFont, SERIFS.has(t.headingFont))};--t-font-sans:${fontStack(t.bodyFont, false)};--radius-card:${card};--radius-banner:${banner};--radius-img:${img};--heading-weight:${SERIFS.has(t.headingFont) ? 500 : 600};`;
+  const light = vars(lightPalette(t));
+  const dark = vars(t.dark);
+  let css = `:root{${base}${light}color-scheme:light;}`;
+  css += `html[data-theme="dark"]{${dark}color-scheme:dark;}`;
+  if (t.defaultMode === "system") css += `@media (prefers-color-scheme: dark){html:not([data-theme="light"]){${dark}color-scheme:dark;}}`;
+  // regions that are always dark-on-light-text (hero, footer, men's section) keep their light-mode colours
+  css += `.tone-fixed{${light}color-scheme:dark;}`;
+  return css;
+}
+
+/** Runs before the page paints so there's no flash of the wrong mode. */
+export function modeScript(t: ThemeSettings) {
+  return `(function(){try{var d=${JSON.stringify(t.defaultMode)},a=${t.allowToggle ? "true" : "false"},m=a?localStorage.getItem("jd-mode"):null;if(m!=="light"&&m!=="dark")m=d;if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",m);}catch(e){}})();`;
 }
 
 export function googleFontsUrl(t: ThemeSettings) {

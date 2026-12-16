@@ -191,8 +191,11 @@ export async function saveSettingsAction(json: string) {
   const s = mergeSettings(parsed as never);
   const hex = /^#[0-9a-fA-F]{6}$/;
   for (const k of ["bg", "surface", "ink", "primary", "action", "accent"] as const) {
-    if (!hex.test(s.theme[k])) return { error: `Colour "${k}" must look like #1A2B3C` };
+    if (!hex.test(s.theme[k])) return { error: `Light colour "${k}" must look like #1A2B3C` };
+    if (!hex.test(s.theme.dark[k])) return { error: `Dark colour "${k}" must look like #1A2B3C` };
   }
+  if (!["light", "dark", "system"].includes(s.theme.defaultMode)) s.theme.defaultMode = "light";
+  s.theme.allowToggle = Boolean(s.theme.allowToggle);
   const num = (v: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(v) || 0));
   s.store.freeDeliveryOver = num(s.store.freeDeliveryOver, 0, 1_000_000);
   s.store.deliveryFee = num(s.store.deliveryFee, 0, 100_000);

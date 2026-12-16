@@ -141,7 +141,7 @@ function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
         setTimeout(() => setDone(false), 1400);
       }}
       className={`group/add flex h-11 items-center overflow-hidden rounded-full pl-3 pr-3 shadow-[var(--shadow-card)] transition-[background-color,width,padding] duration-300 ease-[var(--ease-enter)] disabled:opacity-60 ${
-        done ? "bg-herb-500 text-ink-0" : dark ? "bg-ink-0 text-ink-900 hover:bg-gold-300" : "bg-ink-0 text-ink-800 hover:bg-brand-500 hover:text-ink-0"
+        done ? "bg-herb-500 text-ink-0" : dark ? "bg-ink-0 text-on-accent hover:bg-gold-300" : "bg-ink-0 text-ink-800 hover:bg-brand-500 hover:text-ink-0"
       }`}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -160,7 +160,7 @@ export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: bool
   const img2 = p.images[1];
   const shortName = p.name.replace(/^JD /, "");
   return (
-    <motion.article layout className="group relative flex h-full flex-col">
+    <motion.article layout className={`group relative flex h-full flex-col ${dark ? "tone-fixed" : ""}`}>
       <div className={`relative aspect-[4/5] overflow-hidden rounded-[var(--radius-img)] ${dark ? "bg-ink-800" : "bg-ink-100"}`}>
         <Link href={`/product/${p.slug}`} className="absolute inset-0 block" aria-label={p.name}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

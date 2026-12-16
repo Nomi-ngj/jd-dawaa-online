@@ -65,6 +65,7 @@
   --color-ink-900: color-mix(in oklab, var(--t-ink) 82%, black);
 
   --color-white: var(--t-surface);
+  --color-on-accent: color-mix(in oklab, var(--t-accent) 14%, black);
   --color-whatsapp: #25d366;
   --color-whatsapp-ink: #002109;
   --color-danger: #b3261e;
@@ -127,12 +128,26 @@ h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: var(-
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--color-ink-100) 0%, var(--color-ink-50) 45%, var(--color-ink-100) 90%);
-  background-size: 1200px 100%;
-  animation: var(--animate-shimmer);
-}
+    position: relative;
+    overflow: hidden;
+    background: var(--color-ink-100);
+    isolation: isolate;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--t-surface) 75%, transparent) 50%, transparent 80%);
+    animation: shimmer-sweep 1.5s var(--ease-standard) infinite;
+  }
+  html[data-theme="dark"] .skeleton { background: color-mix(in oklab, var(--t-ink) 7%, var(--t-bg)); }
+  html[data-theme="dark"] .skeleton::after { background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--t-ink) 9%, transparent) 50%, transparent 80%); }
+  .tone-fixed .skeleton, html[data-theme="dark"] .tone-fixed .skeleton { background: color-mix(in oklab, var(--t-bg) 10%, var(--t-ink)); }
+  .tone-fixed .skeleton::after, html[data-theme="dark"] .tone-fixed .skeleton::after { background: linear-gradient(100deg, transparent 20%, color-mix(in oklab, var(--t-bg) 12%, transparent) 50%, transparent 80%); }
+  @keyframes shimmer-sweep { to { transform: translateX(100%); } }
 
-.link-underline { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-repeat: no-repeat; background-position: left 100%; transition: background-size 300ms var(--ease-enter); }
+  .link-underline { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-repeat: no-repeat; background-position: left 100%; transition: background-size 300ms var(--ease-enter); }
 .link-underline:hover { background-size: 100% 1px; }
 
 .prose-jd p { margin-block: 0 1.15rem; line-height: 1.8; }
@@ -176,3 +191,8 @@ html[data-motion="subtle"] .aurora span { animation-duration: 60s; }
 /* Marquee for promises strip */
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee { animation: marquee 40s linear infinite; }
+
+/* Smooth colour change when switching light/dark */
+html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+  transition: background-color 400ms var(--ease-standard), color 400ms var(--ease-standard), border-color 400ms var(--ease-standard), fill 400ms, stroke 400ms !important;
+}

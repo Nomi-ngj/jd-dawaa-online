@@ -25,7 +25,7 @@ export function TrustStrip({ className = "", dark }: { className?: string; dark?
 export function ConsultBand() {
   return (
     <section className="container-site">
-      <div className="relative isolate overflow-hidden rounded-[var(--radius-banner)] [clip-path:inset(0_round_var(--radius-banner))] px-6 py-20 text-center text-ink-0 md:py-28">
+      <div className="tone-fixed relative isolate overflow-hidden rounded-[var(--radius-banner)] [clip-path:inset(0_round_var(--radius-banner))] px-6 py-20 text-center text-ink-0 md:py-28">
         <Aurora className="-z-10" />
         <Reveal className="mx-auto max-w-3xl">
           <h2 className="text-h2 text-ink-0">Not sure which oil is right for you?</h2>

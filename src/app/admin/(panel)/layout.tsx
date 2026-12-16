@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="lg:grid lg:min-h-screen lg:grid-cols-[240px_1fr]">
-      <aside className="flex flex-col bg-ink-800 text-ink-100 lg:sticky lg:top-0 lg:h-screen">
+      <aside className="tone-fixed flex flex-col bg-ink-800 text-ink-100 lg:sticky lg:top-0 lg:h-screen">
         <div className="flex items-center justify-between gap-3 p-5">
           <Link href="/admin" className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-500 font-display font-bold text-white">JD</span>

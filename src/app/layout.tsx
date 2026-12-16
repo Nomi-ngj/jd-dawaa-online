@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getSettings } from "@/lib/settings";
-import { googleFontsUrl, themeCss } from "@/lib/site-settings";
+import { googleFontsUrl, modeScript, themeCss } from "@/lib/site-settings";
 import { SettingsProvider } from "@/components/SettingsProvider";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,12 @@ export const metadata: Metadata = {
 
 export async function generateViewport(): Promise<Viewport> {
   const s = await getSettings();
-  return { themeColor: s.theme.bg };
+  return {
+    themeColor: [
+      { media: "(prefers-color-scheme: light)", color: s.theme.bg },
+      { media: "(prefers-color-scheme: dark)", color: s.theme.dark.bg },
+    ],
+  };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -28,6 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link href={googleFontsUrl(settings.theme)} rel="stylesheet" />
         <style id="jd-theme" dangerouslySetInnerHTML={{ __html: themeCss(settings.theme) }} />
+        <script dangerouslySetInnerHTML={{ __html: modeScript(settings.theme) }} />
       </head>
       <body suppressHydrationWarning>
         <SettingsProvider settings={settings}>{children}</SettingsProvider>

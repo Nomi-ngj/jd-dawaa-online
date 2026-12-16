@@ -19,7 +19,7 @@ export default async function HomePage() {
     <>
       {/* HERO — the one loud moment on the page */}
       <section className="container-site pt-2">
-        <div className="relative isolate overflow-hidden rounded-[var(--radius-banner)] text-ink-0 [clip-path:inset(0_round_var(--radius-banner))]">
+        <div className="tone-fixed relative isolate overflow-hidden rounded-[var(--radius-banner)] text-ink-0 [clip-path:inset(0_round_var(--radius-banner))]">
           <Aurora className="-z-10" />
           <div className="grid min-h-[min(860px,calc(100svh-140px))] items-center gap-12 px-6 py-16 sm:px-12 lg:grid-cols-[1.15fr_1fr] lg:px-16 lg:py-20">
             <div className="max-w-2xl">
@@ -31,7 +31,7 @@ export default async function HomePage() {
               </Reveal>
               <Reveal delay={0.55} className="mt-10 flex flex-wrap gap-3">
                 {c.heroPrimaryLabel ? (
-                  <ButtonLink href={c.heroPrimaryHref || "/shop"} size="lg" className="!bg-ink-0 !text-ink-900 hover:!bg-gold-300 !shadow-none">
+                  <ButtonLink href={c.heroPrimaryHref || "/shop"} size="lg" className="!bg-ink-0 !text-on-accent hover:!bg-gold-300 !shadow-none">
                     {c.heroPrimaryLabel}
                     <Icon name="arrowRight" size={18} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
                   </ButtonLink>

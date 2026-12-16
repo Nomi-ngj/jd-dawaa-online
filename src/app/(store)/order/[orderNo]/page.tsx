@@ -51,7 +51,7 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNo:
         </Reveal>
       ) : o.pointsStatus === "claimed" && o.pointsEarned > 0 ? (
         <Reveal delay={0.05} className="mt-12 flex flex-wrap items-center gap-4 rounded-2xl border border-gold-300 bg-gold-100/60 p-5">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-gold-500 text-ink-900"><Icon name="star" size={22} fill="currentColor" /></span>
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-gold-500 text-on-accent"><Icon name="star" size={22} fill="currentColor" /></span>
           <p className="flex-1 text-sm text-ink-700"><strong className="text-base text-ink-800">{o.pointsEarned.toLocaleString("en-PK")} points</strong> added to your account — usable once this order is delivered.</p>
           <ButtonLink href="/account" variant="secondary" size="sm">My points</ButtonLink>
         </Reveal>
