@@ -221,7 +221,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
                     <div>
                       <p className="label">Animations</p>
                       <Segmented value={s.theme.motion} onChange={(v) => set("theme", { motion: v })} options={[{ v: "full", label: "Full" }, { v: "subtle", label: "Subtle" }, { v: "off", label: "Off" }]} />
-                      <p className="mt-2 text-xs text-ink-500">Full: page curtain transitions with moving background. Subtle: slower background, simple page fade. Off: no animation.</p>
+                      <p className="mt-2 text-xs text-ink-500">Full: moving backgrounds and smooth animations. Subtle: slower, calmer motion. Off: no animation. Pages always open instantly with a shimmer while loading.</p>
                     </div>
                   </div>
                 </Section>

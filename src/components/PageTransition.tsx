@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { S } from "@/lib/site-settings";
+import { AccountSkeleton, CartSkeleton, FormSkeleton, HomeSkeleton, PageSkeleton, ProductSkeleton, ShopSkeleton } from "./Skeletons";
 
 export function Aurora({ className = "", fast }: { className?: string; fast?: boolean }) {
   return (
@@ -15,37 +15,65 @@ export function Aurora({ className = "", fast }: { className?: string; fast?: bo
   );
 }
 
+type Kind = "home" | "product" | "shop" | "account" | "checkout" | "cart" | "dark" | "page";
+
+function kindFor(path: string): Kind {
+  if (path === "/") return "home";
+  if (path.startsWith("/product/")) return "product";
+  if (path.startsWith("/shop") || path.startsWith("/search") || path.startsWith("/wishlist")) return "shop";
+  if (path === "/account") return "account";
+  if (path.startsWith("/checkout")) return "checkout";
+  if (path.startsWith("/cart")) return "cart";
+  if (path.startsWith("/mens-vitality")) return "dark";
+  return "page";
+}
+
+function SkeletonFor({ kind }: { kind: Kind }) {
+  switch (kind) {
+    case "home":
+      return <HomeSkeleton />;
+    case "product":
+      return <ProductSkeleton />;
+    case "shop":
+      return <ShopSkeleton />;
+    case "account":
+      return <AccountSkeleton />;
+    case "checkout":
+      return (
+        <div className="container-site section pt-8">
+          <FormSkeleton />
+        </div>
+      );
+    case "cart":
+      return (
+        <div className="container-site section pt-8">
+          <CartSkeleton />
+        </div>
+      );
+    case "dark":
+      return (
+        <div className="tone-fixed min-h-full bg-ink-900 pb-10">
+          <PageSkeleton />
+        </div>
+      );
+    default:
+      return <PageSkeleton />;
+  }
+}
+
 /**
- * Page transition: on an internal link click a curtain of moving light rises over the page,
- * the route changes behind it, then the curtain lifts away. Falls back to a thin progress bar
- * when motion is set to "subtle"/"off" in Admin or the visitor prefers reduced motion.
+ * Instant navigation: the moment a link is clicked, the next screen appears as a shimmer
+ * skeleton shaped like that page. It stays until the new page has arrived, then fades away.
  */
 export function PageTransition() {
   const pathname = usePathname();
   const search = useSearchParams();
-  const [phase, setPhase] = useState<"idle" | "cover" | "reveal">("idle");
-  const covered = useRef(false);
-  const routeChanged = useRef(false);
-  const startPath = useRef("");
-  const [bar, setBar] = useState(false);
+  const [pending, setPending] = useState<{ kind: Kind; top: number } | null>(null);
+  const target = useRef("");
 
-  const full = () => S().theme.motion === "full" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const maybeReveal = () => {
-    if (covered.current && routeChanged.current) {
-      setPhase("reveal");
-      covered.current = false;
-      routeChanged.current = false;
-    }
-  };
-
+  // route arrived → remove the placeholder
   useEffect(() => {
-    setBar(false);
-    if (phase === "cover" && location.pathname + location.search !== startPath.current) {
-      routeChanged.current = true;
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-      maybeReveal();
-    }
+    if (pending && location.pathname + location.search === target.current) setPending(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, search]);
 
@@ -57,71 +85,46 @@ export function PageTransition() {
       const href = a.getAttribute("href");
       if (!href || href.startsWith("#") || /^(https?:|mailto:|tel:)/.test(href)) return;
       const url = new URL(href, location.href);
-      if (url.origin !== location.origin || url.pathname.startsWith("/admin")) return;
+      if (url.origin !== location.origin || url.pathname.startsWith("/admin") || url.pathname.startsWith("/uploads")) return;
       if (url.pathname === location.pathname && url.search === location.search) return;
       if (url.pathname === location.pathname && url.hash) return;
-      startPath.current = location.pathname + location.search;
-      if (full()) {
-        covered.current = false;
-        routeChanged.current = false;
-        setPhase("cover");
-      } else setBar(true);
+      target.current = url.pathname + url.search;
+      const header = document.querySelector("header");
+      const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      setPending({ kind: kindFor(url.pathname), top });
     };
-    // capture phase: runs before next/link calls preventDefault()
+    // capture phase so this runs before next/link handles the click
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const onPop = () => setPending(null);
+    window.addEventListener("popstate", onPop);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onPop);
+    };
   }, []);
 
-  // safety: never leave the curtain stuck
+  // safety: never leave the placeholder up if navigation was cancelled
   useEffect(() => {
-    if (phase !== "cover") return;
-    const t = setTimeout(() => setPhase("reveal"), 6000);
+    if (!pending) return;
+    const t = setTimeout(() => setPending(null), 15000);
     return () => clearTimeout(t);
-  }, [phase]);
+  }, [pending]);
 
   return (
-    <>
-      <AnimatePresence>
-        {bar ? (
-          <motion.div
-            className="fixed left-0 top-0 z-[700] h-[3px] bg-gold-500"
-            initial={{ width: "0%" }}
-            animate={{ width: "85%", transition: { duration: 2.5, ease: [0.16, 1, 0.3, 1] } }}
-            exit={{ width: "100%", opacity: 0, transition: { duration: 0.25 } }}
-          />
-        ) : null}
-      </AnimatePresence>
-      <AnimatePresence onExitComplete={() => setPhase("idle")}>
-        {phase === "cover" ? (
-          <motion.div
-            key="curtain"
-            className="tone-fixed pointer-events-auto fixed inset-0 z-[650] overflow-hidden"
-            initial={{ clipPath: "inset(100% 0% 0% 0% round 48px 48px 0 0)" }}
-            animate={{ clipPath: "inset(0% 0% 0% 0% round 0px 0px 0 0)" }}
-            exit={{ clipPath: "inset(0% 0% 100% 0% round 0 0 48px 48px)" }}
-            transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
-            onAnimationComplete={(def) => {
-              if (typeof def === "object" && def && "clipPath" in def && String((def as { clipPath: string }).clipPath).startsWith("inset(0%")) {
-                covered.current = true;
-                maybeReveal();
-              }
-            }}
-          >
-            <Aurora fast />
-            <motion.div
-              className="absolute inset-0 grid place-items-center"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0, transition: { delay: 0.2, duration: 0.4 } }}
-              exit={{ opacity: 0, y: -24, transition: { duration: 0.2 } }}
-            >
-              <span className="flex items-center gap-3 text-white">
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/10 font-display text-2xl backdrop-blur">JD</span>
-              </span>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </>
+    <AnimatePresence>
+      {pending ? (
+        <motion.div
+          key="next-screen"
+          className="fixed inset-x-0 bottom-0 z-[190] overflow-hidden bg-ink-50"
+          style={{ top: pending.top }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          transition={{ duration: 0.12 }}
+        >
+          <SkeletonFor kind={pending.kind} />
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }
