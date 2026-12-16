@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { CATEGORIES, S, waLink, categoryHref } from "@/lib/catalog";
+import { CONCERNS, S, waLink } from "@/lib/catalog";
 import { Icon, WhatsAppIcon } from "./Icon";
-import { NewsletterForm } from "./forms";
 
 export function Footer() {
   const c = S().contact;
@@ -12,25 +11,27 @@ export function Footer() {
     { k: "TikTok", url: c.tiktok },
   ].filter((s) => s.url);
   const cols = [
-    { title: "Shop", links: [{ href: "/shop", label: "All products" }, ...CATEGORIES.map((x) => ({ href: (x.slug ? categoryHref(x.slug) : "/shop"), label: x.name }))] },
-    { title: "Help", links: [{ href: "/track-order", label: "Track an order" }, { href: "/shipping-returns", label: "Shipping & returns" }, { href: "/faq", label: "Questions" }, { href: "/contact", label: "Contact us" }, { href: "/account", label: "My account" }] },
-    { title: "JD", links: [{ href: "/about", label: "Our story" }, { href: "/consult", label: "Ask a hakeem" }, { href: "/concern/hair-fall", label: "Remedies" }, { href: "/blog", label: "Journal" }] },
+    { title: "Shop", links: [{ href: "/shop", label: "All products" }, { href: "/mens-vitality", label: "Men's Vitality" }, { href: "/motherhood", label: "Motherhood Care" }, { href: "/shop/bundles", label: "Packages & kits" }, { href: "/wishlist", label: "Wishlist" }] },
+    { title: "Hakeem", links: [{ href: "/consult", label: "Book a hakeem" }, ...CONCERNS.slice(0, 4).map((x) => ({ href: `/concern/${x.slug}`, label: x.name })), { href: "/blog", label: "Journal" }] },
+    { title: "Help", links: [{ href: "/track-order", label: "Track an order" }, { href: "/shipping-returns", label: "Shipping & returns" }, { href: "/faq", label: "Questions" }, { href: "/about", label: "Our story" }, { href: "/contact", label: "Contact us" }, { href: "/account", label: "My account" }] },
   ];
   return (
-    <footer className="tone-fixed bg-ink-800 text-ink-0">
-      <div className="container-site grid gap-12 border-b border-ink-0/10 py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-        <div>
-          <p className="max-w-xl font-display text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-[1.05] tracking-[-0.03em]">Pure oils and honest advice, delivered across Pakistan.</p>
-        </div>
-        <div>
-          <p className="mb-4 text-ink-0/70">Get herbal tips and early offers on WhatsApp — one or two messages a month.</p>
-          <NewsletterForm dark />
+    <footer className="tone-fixed bg-[color-mix(in_oklab,var(--t-ink)_92%,var(--t-action))] text-ink-0">
+      <div className="container-site grid gap-10 border-b border-ink-0/10 py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <p className="max-w-xl font-display text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-[1.05] tracking-[-0.015em]">Not sure what you need? Ask our hakeem first.</p>
+        <div className="flex flex-wrap gap-3 lg:justify-end">
+          <Link href="/consult" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] bg-gold-500 px-8 text-[15px] tracking-[0.03em] text-on-accent transition-colors hover:bg-gold-300">
+            <Icon name="leaf" size={18} /> Book a hakeem
+          </Link>
+          <a href={waLink("Assalam o Alaikum, I'd like advice from the hakeem.")} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] border border-ink-0/25 px-7 text-[15px] text-ink-0 transition-colors hover:border-ink-0">
+            <WhatsAppIcon size={18} className="text-whatsapp" /> {c.phoneDisplay}
+          </a>
         </div>
       </div>
       <div className="container-site grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
         {cols.map((col) => (
           <div key={col.title}>
-            <p className="mb-5 text-sm text-ink-0/50">{col.title}</p>
+            <p className="mb-5 font-display text-[18px] text-gold-300">{col.title}</p>
             <ul className="space-y-3">
               {col.links.map((l) => (
                 <li key={l.href + l.label}>
@@ -43,7 +44,7 @@ export function Footer() {
           </div>
         ))}
         <div>
-          <p className="mb-5 text-sm text-ink-0/50">Talk to us</p>
+          <p className="mb-5 font-display text-[18px] text-gold-300">Talk to us</p>
           <ul className="space-y-3 text-[15px] text-ink-0/85">
             <li>
               <a href={waLink("Assalam o Alaikum")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-ink-0">

@@ -100,7 +100,7 @@ function Preview({ theme, palette, label }: { theme: ThemeSettings; palette: Pal
   );
 }
 
-export function SettingsForm({ initial }: { initial: SiteSettings }) {
+export function SettingsForm({ initial, products = [] }: { initial: SiteSettings; products?: { slug: string; name: string; active: boolean }[] }) {
   const router = useRouter();
   const [s, setS] = useState<SiteSettings>(initial);
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("look");
@@ -241,27 +241,33 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
               <Section title="Announcement bar" sub="The thin line at the very top of every page. Leave empty to hide it.">
                 <Text label="Text" value={s.content.announcement} onChange={(v) => set("content", { announcement: v })} />
               </Section>
-              <Section title="Hero" sub="The first thing visitors see on the home page.">
+              <Section title="Package banner" sub="The big banner at the top of the Home and Products pages. Pick the package or kit to show — its photo, price and saving come from the product.">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="md:col-span-2"><Text label="Headline" value={s.content.heroTitle} onChange={(v) => set("content", { heroTitle: v })} hint="Keep it under 8 words" /></div>
-                  <div className="md:col-span-2"><Text label="Sub-headline" area value={s.content.heroSubtitle} onChange={(v) => set("content", { heroSubtitle: v })} /></div>
-                  <Text label="Main button text" value={s.content.heroPrimaryLabel} onChange={(v) => set("content", { heroPrimaryLabel: v })} />
-                  <Text label="Main button link" value={s.content.heroPrimaryHref} onChange={(v) => set("content", { heroPrimaryHref: v })} hint="e.g. /shop or /shop/herbal-oils" />
-                  <Text label="Second button text" value={s.content.heroSecondaryLabel} onChange={(v) => set("content", { heroSecondaryLabel: v })} hint="Leave empty to hide" />
-                  <Text label="Second button link" value={s.content.heroSecondaryHref} onChange={(v) => set("content", { heroSecondaryHref: v })} />
-                  <div className="md:col-span-2"><Text label="Hero image" value={s.content.heroImage} onChange={(v) => set("content", { heroImage: v })} hint="Image path, e.g. /images/jd-hero-oils-lineup.jpg — or an image URL" /></div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {s.content.heroImage ? <img src={s.content.heroImage} alt="" className="h-40 w-32 rounded-xl object-cover" /> : null}
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-medium text-ink-700">Package shown</span>
+                    <select value={s.content.packageSlug} onChange={(e) => set("content", { packageSlug: e.target.value })} className="h-11 w-full rounded-xl border border-ink-200 bg-ink-0 px-3 text-[15px]">
+                      {products.map((p) => (
+                        <option key={p.slug} value={p.slug}>{p.name}{p.active ? "" : " (hidden in store)"}</option>
+                      ))}
+                    </select>
+                    <span className="mt-1.5 block text-[13px] text-ink-500">A hidden product is skipped and the first visible kit is shown instead.</span>
+                  </label>
+                  <Text label="Small line above the name" value={s.content.packageLabel} onChange={(v) => set("content", { packageLabel: v })} hint="e.g. The complete package" />
                 </div>
               </Section>
-              <Section title="Promises" sub="Shown under the hero. One per line, 3 or 4 works best.">
+              <Section title="Promises" sub="One quiet line under the banner. One per line, 3 or 4 works best.">
                 <Text label="Promises" area value={s.content.promises} onChange={(v) => set("content", { promises: v })} />
               </Section>
-              <Section title="Our story block">
+              <Section title="Men's Vitality section" sub="The dark section on the home page that opens the Men's Vitality page.">
                 <div className="grid gap-4">
-                  <Text label="Title" value={s.content.storyTitle} onChange={(v) => set("content", { storyTitle: v })} />
-                  <Text label="Text" area value={s.content.storyText} onChange={(v) => set("content", { storyText: v })} />
-                  <Text label="Image" value={s.content.storyImage} onChange={(v) => set("content", { storyImage: v })} />
+                  <Text label="Title" value={s.content.mensTitle} onChange={(v) => set("content", { mensTitle: v })} />
+                  <Text label="Text" area value={s.content.mensText} onChange={(v) => set("content", { mensText: v })} />
+                </div>
+              </Section>
+              <Section title="Motherhood section" sub="The section on the home page that opens the Motherhood Care page.">
+                <div className="grid gap-4">
+                  <Text label="Title" value={s.content.motherTitle} onChange={(v) => set("content", { motherTitle: v })} />
+                  <Text label="Text" area value={s.content.motherText} onChange={(v) => set("content", { motherText: v })} />
                 </div>
               </Section>
             </div>

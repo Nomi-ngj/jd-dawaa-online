@@ -1,151 +1,129 @@
 import Link from "next/link";
-import { CATEGORIES, CONCERNS, S, categoryHref } from "@/lib/catalog";
+import { S, formatPrice } from "@/lib/catalog";
 import { getProducts } from "@/lib/queries";
+import { bannerProduct } from "@/lib/banner";
 import { getSettings } from "@/lib/settings";
-import { toCard } from "@/lib/shop";
-import { ProductCard } from "@/components/ProductCard";
 import { Icon } from "@/components/Icon";
-import { Parallax, Reveal, Stagger, StaggerItem, WordsReveal } from "@/components/motion";
-import { Aurora } from "@/components/PageTransition";
-import { BlogCards, ConsultBand, Reviews, TrustStrip } from "@/components/sections";
-import { ArrowLink, ButtonLink, SectionHeader } from "@/components/ui";
+import { Parallax, Reveal } from "@/components/motion";
+import { PackageBanner } from "@/components/PackageBanner";
 
 export default async function HomePage() {
   await getSettings();
   const c = S().content;
-  const featured = await getProducts({ featured: true, limit: 4 });
+  const pkg = await bannerProduct();
+  const mens = (await getProducts({ category: "mens-vitality", limit: 3 })) ?? [];
+  const promises = c.promises.split("\n").map((x) => x.trim()).filter(Boolean);
 
   return (
     <>
-      {/* HERO — the one loud moment on the page */}
-      <section className="container-site pt-2">
-        <div className="tone-fixed relative isolate overflow-hidden rounded-[var(--radius-banner)] text-ink-0 [clip-path:inset(0_round_var(--radius-banner))]">
-          <Aurora className="-z-10" />
-          <div className="grid min-h-[min(860px,calc(100svh-140px))] items-center gap-12 px-6 py-16 sm:px-12 lg:grid-cols-[1.15fr_1fr] lg:px-16 lg:py-20">
-            <div className="max-w-2xl">
-              <h1 className="text-display text-ink-0">
-                <WordsReveal text={c.heroTitle} />
-              </h1>
-              <Reveal delay={0.45}>
-                <p className="text-lead mt-8 max-w-lg text-ink-0/75">{c.heroSubtitle}</p>
-              </Reveal>
-              <Reveal delay={0.55} className="mt-10 flex flex-wrap gap-3">
-                {c.heroPrimaryLabel ? (
-                  <ButtonLink href={c.heroPrimaryHref || "/shop"} size="lg" className="!bg-ink-0 !text-on-accent hover:!bg-gold-300 !shadow-none">
-                    {c.heroPrimaryLabel}
-                    <Icon name="arrowRight" size={18} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
-                  </ButtonLink>
-                ) : null}
-                {c.heroSecondaryLabel ? (
-                  <ButtonLink href={c.heroSecondaryHref || "/consult"} variant="gold" size="lg">
-                    {c.heroSecondaryLabel}
-                  </ButtonLink>
-                ) : null}
-              </Reveal>
-            </div>
-            <Reveal delay={0.2} className="relative mx-auto w-full max-w-[520px]">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]">
-                <Parallax className="absolute -inset-y-10 inset-x-0" distance={50}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.heroImage} alt="" className="h-full w-full object-cover" />
-                </Parallax>
-              </div>
-            </Reveal>
-          </div>
-          <div className="border-t border-ink-0/10 px-6 py-6 sm:px-12 lg:px-16">
-            <TrustStrip dark />
-          </div>
-        </div>
-      </section>
+      {pkg ? <PackageBanner product={pkg} label={c.packageLabel || "The complete package"} /> : null}
 
-      {/* CATEGORIES */}
+      {/* Promises, one quiet line under the banner */}
+      {promises.length ? (
+        <div className="border-b border-ink-200">
+          <ul className="container-site flex flex-wrap items-center justify-center gap-x-12 gap-y-3 py-6 text-[14px] tracking-[0.03em] text-ink-600">
+            {promises.map((p) => (
+              <li key={p} className="flex items-center gap-2.5">
+                <span className="h-1.5 w-1.5 rotate-45 bg-gold-500" aria-hidden />
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {/* MEN'S VITALITY */}
       <section className="section">
         <div className="container-site">
-          <SectionHeader title="Shop by what you need" action={<ArrowLink href="/shop">All products</ArrowLink>} />
-          <Stagger className="no-scrollbar -mx-[var(--container-x)] flex snap-x gap-5 overflow-x-auto px-[var(--container-x)] lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
-            {CATEGORIES.map((cat) => (
-              <StaggerItem key={cat.slug} className="w-[64vw] shrink-0 snap-start sm:w-[40vw] lg:w-auto">
-                <Link href={(cat.slug ? categoryHref(cat.slug) : "/shop")} className="group block">
-                  <div className="aspect-[3/4] overflow-hidden rounded-[var(--radius-img)] bg-ink-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={cat.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-enter)] group-hover:scale-[1.06]" />
-                  </div>
-                  <p className="mt-4 flex items-center justify-between font-display text-[20px] tracking-[-0.015em] text-ink-800">
-                    {cat.name}
-                    <Icon name="arrowRight" size={18} className="-translate-x-2 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
-                  </p>
+          <div className="tone-fixed relative isolate grid overflow-hidden rounded-[var(--radius-banner)] bg-[color-mix(in_oklab,var(--t-ink)_92%,var(--t-action))] text-ink-0 lg:grid-cols-2">
+            <Link href="/mens-vitality" className="group relative block min-h-[380px] overflow-hidden lg:min-h-[640px]" aria-label="Explore Men's Vitality">
+              <Parallax className="absolute -inset-y-12 inset-x-0" distance={44}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/jd-mens-vitality-jar-roots.jpg" alt="A jar of herbal majoon with roots, almonds and walnuts" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-enter)] group-hover:scale-[1.05]" />
+              </Parallax>
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-black/25" />
+            </Link>
+            <div className="flex flex-col justify-center px-7 py-14 sm:px-12 lg:px-16 lg:py-20">
+              <Reveal>
+                <p className="flex items-center gap-3 text-[14px] tracking-[0.08em] text-gold-300">
+                  <span className="h-px w-10 bg-gold-500" />
+                  Men&apos;s Vitality
+                </p>
+                <h2 className="mt-6 font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] leading-[1.03] tracking-[-0.015em] text-ink-0">{c.mensTitle}</h2>
+                <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-0/70">{c.mensText}</p>
+              </Reveal>
+              {mens.length ? (
+                <Reveal delay={0.1}>
+                  <ul className="mt-10 border-t border-ink-0/12">
+                    {mens.map((p) => (
+                      <li key={p.slug}>
+                        <Link href={`/product/${p.slug}`} className="group flex items-center justify-between gap-6 border-b border-ink-0/12 py-4">
+                          <span className="text-[16px] text-ink-0/90 transition-transform duration-500 ease-[var(--ease-enter)] group-hover:translate-x-1.5">{p.name}</span>
+                          <span className="shrink-0 font-display text-[18px] text-gold-300">{formatPrice(p.price)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              ) : null}
+              <Reveal delay={0.18} className="mt-10 flex flex-wrap items-center gap-6">
+                <Link href="/mens-vitality" className="group/btn inline-flex h-14 items-center gap-3 rounded-[var(--radius-btn)] border border-gold-500/70 px-8 text-[15px] tracking-[0.03em] text-ink-0 transition-colors duration-300 hover:bg-gold-500 hover:text-on-accent">
+                  Explore Men&apos;s Vitality
+                  <Icon name="arrowRight" size={17} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
                 </Link>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* BEST SELLERS */}
-      <section className="section pt-0">
-        <div className="container-site">
-          <SectionHeader title="Most loved this month" action={<ArrowLink href="/shop">See every product</ArrowLink>} />
-          <Stagger className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
-            {featured.map((p, i) => (
-              <StaggerItem key={p.slug}>
-                <ProductCard p={toCard(p)} priority={i < 4} />
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      {/* STORY */}
-      <section className="section pt-0">
-        <div className="container-site grid items-center gap-12 lg:grid-cols-2 lg:gap-24">
-          <Reveal className="relative aspect-[5/6] overflow-hidden rounded-[var(--radius-banner)] lg:aspect-[4/5]">
-            <Parallax className="absolute -inset-y-10 inset-x-0" distance={40}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.storyImage} alt="" className="h-full w-full object-cover" />
-            </Parallax>
-          </Reveal>
-          <Reveal delay={0.1} className="max-w-xl">
-            <h2 className="text-h1">{c.storyTitle}</h2>
-            <p className="text-lead mt-8 text-ink-600">{c.storyText}</p>
-            <div className="mt-10">
-              <ArrowLink href="/about">How we make our oils</ArrowLink>
+                <span className="flex items-center gap-2 text-[14px] text-ink-0/55"><Icon name="lock" size={15} /> Plain, unmarked packaging</span>
+              </Reveal>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* REMEDIES */}
-      <section className="section bg-ink-0">
-        <div className="container-site grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
-          <Reveal>
-            <h2 className="text-h1">Find a remedy for what&apos;s bothering you</h2>
-            <p className="text-lead mt-6 max-w-md text-ink-500">Each page has a simple daily routine from Unani tradition, and only the oils that help.</p>
-          </Reveal>
-          <Stagger>
-            {CONCERNS.map((con) => (
-              <StaggerItem key={con.slug}>
-                <Link href={`/concern/${con.slug}`} className="group flex items-center justify-between gap-6 border-b border-ink-200 py-6 first:border-t">
-                  <span className="font-display text-[clamp(1.5rem,1.2rem+1vw,2.25rem)] tracking-[-0.02em] text-ink-800 transition-transform duration-500 ease-[var(--ease-enter)] group-hover:translate-x-2">{con.name}</span>
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink-200 transition-colors duration-300 group-hover:border-brand-500 group-hover:bg-brand-500 group-hover:text-ink-0">
-                    <Icon name="arrowRight" size={18} />
-                  </span>
-                </Link>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
-
-      <div className="section">
-        <ConsultBand />
-      </div>
-
-      <Reviews />
-
+      {/* MOTHERHOOD */}
       <section className="section pt-0">
-        <div className="container-site">
-          <SectionHeader title="From the journal" action={<ArrowLink href="/blog">All articles</ArrowLink>} />
-          <BlogCards />
+        <div className="container-site grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-24">
+          <div className="order-2 lg:order-1">
+            <Reveal>
+              <p className="flex items-center gap-3 text-[14px] tracking-[0.08em] text-brand-500">
+                <span className="h-px w-10 bg-gold-500" />
+                Motherhood Care
+              </p>
+              <h2 className="mt-6 font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.75rem)] leading-[1.03] tracking-[-0.015em]">{c.motherTitle}</h2>
+              <p className="mt-6 max-w-md text-[17px] leading-relaxed text-ink-600">{c.motherText}</p>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <div className="mt-10 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-ink-200 bg-ink-200 sm:grid-cols-2">
+                {[
+                  { stage: "Trying to conceive", text: "A calm routine to prepare your body, months before.", href: "/motherhood#journey" },
+                  { stage: "During pregnancy", text: "Gentle care for each trimester, with your doctor's approval.", href: "/motherhood#journey" },
+                ].map((s) => (
+                  <Link key={s.stage} href={s.href} className="group block bg-ink-0 p-7 transition-colors duration-300 hover:bg-ink-25">
+                    <p className="flex items-center justify-between font-display text-[22px] text-ink-800">
+                      {s.stage}
+                      <Icon name="arrowRight" size={17} className="text-gold-700 transition-transform duration-300 group-hover:translate-x-1" />
+                    </p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-ink-500">{s.text}</p>
+                  </Link>
+                ))}
+              </div>
+            </Reveal>
+            <Reveal delay={0.18} className="mt-10">
+              <Link href="/motherhood" className="group/btn inline-flex h-14 items-center gap-3 rounded-[var(--radius-btn)] bg-brand-500 px-8 text-[15px] tracking-[0.03em] text-ink-0 transition-colors duration-300 hover:bg-brand-600">
+                Explore Motherhood Care
+                <Icon name="arrowRight" size={17} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
+              </Link>
+            </Reveal>
+          </div>
+          <Reveal className="order-1 lg:order-2">
+            <Link href="/motherhood" className="group relative block" aria-label="Explore Motherhood Care">
+              <div className="absolute -inset-3 border border-gold-500/40 sm:-inset-4" aria-hidden />
+              <div className="relative aspect-[4/5] overflow-hidden">
+                <Parallax className="absolute -inset-y-12 inset-x-0" distance={44}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/jd-rose-oil.jpg" alt="Rose oil in a glass dropper bottle with rose petals" loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-enter)] group-hover:scale-[1.05]" />
+                </Parallax>
+              </div>
+            </Link>
+          </Reveal>
         </div>
       </section>
     </>

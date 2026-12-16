@@ -16,6 +16,7 @@
   --radius-card: 28px;
   --radius-banner: 40px;
   --radius-img: 20px;
+  --radius-btn: 999px;
   --heading-weight: 600;
   --t-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --t-font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
@@ -196,3 +197,23 @@ html[data-motion="subtle"] .aurora span { animation-duration: 60s; }
 html.theme-switching, html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
   transition: background-color 400ms var(--ease-standard), color 400ms var(--ease-standard), border-color 400ms var(--ease-standard), fill 400ms, stroke 400ms !important;
 }
+
+/* ---- Premium package banner: oxblood velvet with a slow brass glow ---- */
+.velvet { background:
+  radial-gradient(120% 90% at 85% 10%, color-mix(in oklab, var(--t-action) 70%, var(--t-accent)) 0%, transparent 55%),
+  linear-gradient(160deg, color-mix(in oklab, var(--t-action) 92%, white) 0%, var(--t-action) 45%, color-mix(in oklab, var(--t-action) 55%, black) 100%); }
+.velvet::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .14; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.velvet-glow { position: absolute; z-index: -1; width: 60vmax; height: 60vmax; right: -18vmax; top: 50%; translate: 0 -50%; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--t-accent) 45%, transparent), transparent 70%); filter: blur(20px); opacity: .55;
+  animation: glowDrift 18s ease-in-out infinite alternate; }
+@keyframes glowDrift { 0% { transform: translate(0, -4vmax) scale(.92); } 100% { transform: translate(-10vmax, 5vmax) scale(1.1); } }
+.seal-ring { animation: sealSpin 36s linear infinite; }
+@keyframes sealSpin { to { transform: rotate(360deg); } }
+.seal { filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }

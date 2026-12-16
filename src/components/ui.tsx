@@ -7,7 +7,7 @@ type BtnSize = "sm" | "md" | "lg";
 
 export function btnClass(variant: BtnVariant = "primary", size: BtnSize = "md", extra = "") {
   const base =
-    "group/btn relative inline-flex items-center justify-center gap-2.5 rounded-full font-medium tracking-[-0.005em] whitespace-nowrap select-none transition-[background-color,color,box-shadow,transform,border-color] duration-200 ease-[var(--ease-standard)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50";
+    "group/btn relative inline-flex items-center justify-center gap-2.5 rounded-[var(--radius-btn)] font-medium tracking-[0.02em] whitespace-nowrap select-none transition-[background-color,color,box-shadow,transform,border-color] duration-200 ease-[var(--ease-standard)] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50";
   const sizes = { sm: "h-10 px-5 text-sm", md: "h-12 px-6 text-[15px]", lg: "h-14 px-8 text-base" }[size];
   const variants = {
     primary: "bg-brand-500 text-ink-0 hover:bg-brand-600 shadow-[0_10px_30px_-12px_var(--t-action)]",

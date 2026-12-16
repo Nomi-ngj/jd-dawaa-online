@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type Client } from "@libsql/client";
 import { MOTHERHOOD_PRODUCTS, SEED_PRODUCTS, STITCH_IMAGES, type SeedProduct } from "./seed-data";
+import { THEME_PRESETS } from "./site-settings";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -174,6 +175,21 @@ async function init(client: Client) {
       await client.execute({ sql: "UPDATE products SET images = ? WHERE id = ?", args: [JSON.stringify(merged.length ? merged : ["/images/jd-hero-oils-lineup.jpg"]), Number(r.id)] });
     }
     await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:stitch-images', '1')");
+  }
+  // one-time: stores still on the old default look move to the new premium default (Shahi Dawakhana)
+  const premium = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:premium-theme'");
+  if (!premium.rows.length) {
+    const site = await client.execute("SELECT value FROM settings WHERE key = 'site'");
+    if (site.rows.length) {
+      try {
+        const saved = JSON.parse(String(site.rows[0].value));
+        if (!saved.theme || saved.theme.preset === "bottle-glass") {
+          saved.theme = { ...(saved.theme ?? {}), preset: THEME_PRESETS[0].id, ...THEME_PRESETS[0].theme };
+          await client.execute({ sql: "UPDATE settings SET value = ? WHERE key = 'site'", args: [JSON.stringify(saved)] });
+        }
+      } catch {}
+    }
+    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:premium-theme', '1')");
   }
 }
 

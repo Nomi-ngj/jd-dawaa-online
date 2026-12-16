@@ -34,6 +34,12 @@ export type SiteSettings = {
     storyTitle: string;
     storyText: string;
     storyImage: string;
+    packageSlug: string; // product shown in the big banner on Home and Products
+    packageLabel: string;
+    mensTitle: string;
+    mensText: string;
+    motherTitle: string;
+    motherText: string;
   };
   contact: {
     whatsapp: string; // international, digits only e.g. 923458942580
@@ -50,10 +56,16 @@ export type SiteSettings = {
   loyalty: { enabled: boolean; pointsPerRupee: number; pointValue: number; minRedeem: number; maxShare: number };
 };
 
-export const HEADING_FONTS = ["Bricolage Grotesque", "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Outfit", "Syne", "Lora"];
-export const BODY_FONTS = ["Figtree", "DM Sans", "Manrope", "Plus Jakarta Sans", "Nunito Sans", "Work Sans", "Lato"];
+export const HEADING_FONTS = ["Bodoni Moda", "Bricolage Grotesque", "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Outfit", "Syne", "Lora"];
+export const BODY_FONTS = ["Jost", "Figtree", "DM Sans", "Manrope", "Plus Jakarta Sans", "Nunito Sans", "Work Sans", "Lato"];
 
 export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omit<ThemeSettings, "preset" | "motion" | "defaultMode" | "allowToggle"> }[] = [
+  {
+    id: "shahi-dawakhana",
+    name: "Shahi Dawakhana",
+    note: "Deep oxblood, aged brass and bone paper — the old royal apothecary",
+    theme: { bg: "#F1ECE3", surface: "#FAF7F1", ink: "#1D1416", primary: "#5B6E4E", action: "#4E1420", accent: "#B48A4E", headingFont: "Bodoni Moda", bodyFont: "Jost", radius: "sharp", dark: { bg: "#120D0E", surface: "#1B1415", ink: "#EEE6DC", primary: "#9CB08C", action: "#E7C9A0", accent: "#CFA466" } },
+  },
   {
     id: "bottle-glass",
     name: "Bottle Glass",
@@ -87,7 +99,7 @@ export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omi
 ];
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  theme: { preset: "bottle-glass", ...THEME_PRESETS[0].theme, motion: "full", defaultMode: "light", allowToggle: true },
+  theme: { preset: "shahi-dawakhana", ...THEME_PRESETS[0].theme, motion: "full", defaultMode: "light", allowToggle: true },
   content: {
     announcement: "Free delivery on orders above Rs. 2,000 — Cash on Delivery all over Pakistan",
     heroTitle: "Pure oils and old remedies, made for today",
@@ -101,6 +113,12 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     storyTitle: "From the dawakhana shelf to your doorstep",
     storyText: "For generations families trusted the local dawakhana for pure oils. We keep that promise: single-ingredient oils with nothing mixed in, formulas made the traditional way, and a hakeem a message away when you're unsure.",
     storyImage: "/images/jd-about-herbs-apothecary.jpg",
+    packageSlug: "pure-oils-collection",
+    packageLabel: "The complete package",
+    mensTitle: "Strength, the way the hakeems made it",
+    mensText: "Syrups and majoon from old Unani recipes, for stamina and energy. Packed in plain boxes, with a private word from our hakeem whenever you need one.",
+    motherTitle: "Care for the months that matter most",
+    motherText: "Gentle herbal support while you try to conceive and through pregnancy, always with our hakeem and your doctor beside you.",
   },
   contact: {
     whatsapp: "923458942580",
@@ -146,12 +164,12 @@ export function setRuntimeSettings(s: SiteSettings) {
 }
 
 /* ---- theme → CSS variables ---- */
-const RADII = { sharp: ["6px", "10px", "8px"], soft: ["16px", "24px", "14px"], round: ["28px", "40px", "20px"] } as const;
+const RADII = { sharp: ["6px", "10px", "8px", "3px"], soft: ["16px", "24px", "14px", "14px"], round: ["28px", "40px", "20px", "999px"] } as const;
 
 export function fontStack(name: string, serifFallback: boolean) {
   return `"${name}", ${serifFallback ? "ui-serif, Georgia, serif" : "ui-sans-serif, system-ui, sans-serif"}`;
 }
-const SERIFS = new Set(["Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Lora"]);
+const SERIFS = new Set(["Bodoni Moda", "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Lora"]);
 
 function vars(p: Palette) {
   return `--t-bg:${p.bg};--t-surface:${p.surface};--t-ink:${p.ink};--t-primary:${p.primary};--t-action:${p.action};--t-accent:${p.accent};`;
@@ -159,8 +177,8 @@ function vars(p: Palette) {
 const lightPalette = (t: ThemeSettings): Palette => ({ bg: t.bg, surface: t.surface, ink: t.ink, primary: t.primary, action: t.action, accent: t.accent });
 
 export function themeCss(t: ThemeSettings) {
-  const [card, banner, img] = RADII[t.radius] ?? RADII.round;
-  const base = `--t-font-display:${fontStack(t.headingFont, SERIFS.has(t.headingFont))};--t-font-sans:${fontStack(t.bodyFont, false)};--radius-card:${card};--radius-banner:${banner};--radius-img:${img};--heading-weight:${SERIFS.has(t.headingFont) ? 500 : 600};`;
+  const [card, banner, img, btn] = RADII[t.radius] ?? RADII.round;
+  const base = `--t-font-display:${fontStack(t.headingFont, SERIFS.has(t.headingFont))};--t-font-sans:${fontStack(t.bodyFont, false)};--radius-card:${card};--radius-banner:${banner};--radius-img:${img};--radius-btn:${btn};--heading-weight:${SERIFS.has(t.headingFont) ? 500 : 600};`;
   const light = vars(lightPalette(t));
   const dark = vars(t.dark);
   let css = `:root{${base}${light}color-scheme:light;}`;
