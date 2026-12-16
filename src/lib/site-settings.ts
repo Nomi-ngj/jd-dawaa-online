@@ -7,6 +7,7 @@ export type ThemeSettings = {
   dark: Palette; // colours used in dark mode
   defaultMode: "light" | "dark" | "system"; // what visitors see first
   allowToggle: boolean; // show the sun/moon switch in the header
+  allowPalettes?: boolean; // let visitors pick one of the theme presets (saved on their device)
   bg: string; // page background
   surface: string; // cards, header
   ink: string; // main text + dark sections
@@ -68,15 +69,15 @@ export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omi
   },
   {
     id: "bottle-glass",
-    name: "Bottle Glass",
+    name: "Emerald Glass",
     note: "Deep bottle green with warm oil-amber light",
-    theme: { bg: "#EEF0E9", surface: "#F9FAF6", ink: "#15201A", primary: "#3E7B54", action: "#17352A", accent: "#C98A2E", headingFont: "Bricolage Grotesque", bodyFont: "Figtree", radius: "round", dark: { bg: "#0E1511", surface: "#152019", ink: "#E6EBE4", primary: "#86C29A", action: "#CFE5D4", accent: "#E2AE58" } },
+    theme: { bg: "#EEEFE8", surface: "#F9FAF5", ink: "#14201A", primary: "#3E7B54", action: "#143326", accent: "#BE8A3A", headingFont: "Fraunces", bodyFont: "Manrope", radius: "soft", dark: { bg: "#0E1511", surface: "#152019", ink: "#E6EBE4", primary: "#86C29A", action: "#CFE5D4", accent: "#E2AE58" } },
   },
   {
     id: "classic-apothecary",
     name: "Classic Apothecary",
     note: "The original cream, JD red and gold",
-    theme: { bg: "#FBF7EF", surface: "#FFFFFF", ink: "#1F2A1F", primary: "#2F7D32", action: "#C8202B", accent: "#C9A24A", headingFont: "Fraunces", bodyFont: "DM Sans", radius: "soft", dark: { bg: "#14110E", surface: "#1E1A15", ink: "#F2EBDD", primary: "#7CC07F", action: "#EF5A60", accent: "#D9B860" } },
+    theme: { bg: "#FBF7EF", surface: "#FFFFFF", ink: "#1F2A1F", primary: "#3F6E3F", action: "#8E1B24", accent: "#BF9B4E", headingFont: "DM Serif Display", bodyFont: "DM Sans", radius: "soft", dark: { bg: "#14110E", surface: "#1E1A15", ink: "#F2EBDD", primary: "#7CC07F", action: "#EF5A60", accent: "#D9B860" } },
   },
   {
     id: "midnight-oud",
@@ -94,12 +95,12 @@ export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omi
     id: "saffron-clay",
     name: "Saffron Clay",
     note: "Terracotta earth and saffron — warm and bold",
-    theme: { bg: "#F3EEE6", surface: "#FCFAF6", ink: "#231A14", primary: "#5F7B4A", action: "#9A4A21", accent: "#E0A030", headingFont: "Syne", bodyFont: "Work Sans", radius: "sharp", dark: { bg: "#16110C", surface: "#211A13", ink: "#F1E7DB", primary: "#97B585", action: "#EB9462", accent: "#F0B544" } },
+    theme: { bg: "#F3EEE6", surface: "#FCFAF6", ink: "#231A14", primary: "#5F7B4A", action: "#7A3517", accent: "#D19A3C", headingFont: "Lora", bodyFont: "Work Sans", radius: "soft", dark: { bg: "#16110C", surface: "#211A13", ink: "#F1E7DB", primary: "#97B585", action: "#EB9462", accent: "#F0B544" } },
   },
 ];
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  theme: { preset: "shahi-dawakhana", ...THEME_PRESETS[0].theme, motion: "full", defaultMode: "light", allowToggle: true },
+  theme: { preset: "shahi-dawakhana", ...THEME_PRESETS[0].theme, motion: "full", defaultMode: "light", allowToggle: true, allowPalettes: true },
   content: {
     announcement: "Free delivery on orders above Rs. 2,000 — Cash on Delivery all over Pakistan",
     heroTitle: "Pure oils and old remedies, made for today",
@@ -186,12 +187,31 @@ export function themeCss(t: ThemeSettings) {
   if (t.defaultMode === "system") css += `@media (prefers-color-scheme: dark){html:not([data-theme="light"]){${dark}color-scheme:dark;}}`;
   // regions that are always dark-on-light-text (hero, footer, men's section) keep their light-mode colours
   css += `.tone-fixed{${light}color-scheme:dark;}`;
+  // visitor-chosen themes: <html data-palette="id">
+  if (t.allowPalettes !== false) {
+    for (const p of THEME_PRESETS) {
+      const pt = p.theme;
+      const [c2, b2, i2, btn2] = RADII[pt.radius] ?? RADII.round;
+      const pBase = `--t-font-display:${fontStack(pt.headingFont, SERIFS.has(pt.headingFont))};--t-font-sans:${fontStack(pt.bodyFont, false)};--radius-card:${c2};--radius-banner:${b2};--radius-img:${i2};--radius-btn:${btn2};--heading-weight:${SERIFS.has(pt.headingFont) ? 500 : 600};`;
+      const pl = vars({ bg: pt.bg, surface: pt.surface, ink: pt.ink, primary: pt.primary, action: pt.action, accent: pt.accent });
+      css += `html[data-palette="${p.id}"]{${pBase}${pl}}`;
+      css += `html[data-palette="${p.id}"][data-theme="dark"]{${vars(pt.dark)}}`;
+      if (t.defaultMode === "system") css += `@media (prefers-color-scheme: dark){html[data-palette="${p.id}"]:not([data-theme="light"]){${vars(pt.dark)}}}`;
+      css += `html[data-palette="${p.id}"] .tone-fixed{${pl}}`;
+    }
+  }
   return css;
+}
+
+/** Google Fonts address for each preset, so a visitor's chosen theme loads only its own fonts. */
+export function paletteFonts(): Record<string, string> {
+  return Object.fromEntries(THEME_PRESETS.map((p) => [p.id, googleFontsUrl({ ...DEFAULT_SETTINGS.theme, ...p.theme })]));
 }
 
 /** Runs before the page paints so there's no flash of the wrong mode. */
 export function modeScript(t: ThemeSettings) {
-  return `(function(){try{var d=${JSON.stringify(t.defaultMode)},a=${t.allowToggle ? "true" : "false"},m=a?localStorage.getItem("jd-mode"):null;if(m!=="light"&&m!=="dark")m=d;if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",m);}catch(e){}})();`;
+  const fonts = t.allowPalettes !== false ? paletteFonts() : {};
+  return `(function(){try{var h=document.documentElement,d=${JSON.stringify(t.defaultMode)},a=${t.allowToggle ? "true" : "false"},m=a?localStorage.getItem("jd-mode"):null;if(m!=="light"&&m!=="dark")m=d;if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";h.setAttribute("data-theme",m);var F=${JSON.stringify(fonts)},p=localStorage.getItem("jd-palette");if(p&&F[p]&&p!==${JSON.stringify(t.preset)}){h.setAttribute("data-palette",p);var l=document.createElement("link");l.rel="stylesheet";l.href=F[p];l.id="jd-palette-font";document.head.appendChild(l);}}catch(e){}})();`;
 }
 
 export function googleFontsUrl(t: ThemeSettings) {

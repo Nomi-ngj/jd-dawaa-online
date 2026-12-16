@@ -215,7 +215,11 @@ export function SettingsForm({ initial, products = [] }: { initial: SiteSettings
                       <Segmented value={s.theme.defaultMode} onChange={(v) => set("theme", { defaultMode: v })} options={[{ v: "light", label: "Light" }, { v: "dark", label: "Dark" }, { v: "system", label: "Follow their phone" }]} />
                       <label className="mt-3 flex items-center gap-2 text-sm">
                         <input type="checkbox" checked={s.theme.allowToggle} onChange={(e) => set("theme", { allowToggle: e.target.checked })} className="h-4 w-4" />
-                        Show the sun/moon switch so visitors can change it
+                        Let visitors switch between light and dark
+                      </label>
+                      <label className="mt-2 flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={s.theme.allowPalettes !== false} onChange={(e) => set("theme", { allowPalettes: e.target.checked })} className="h-4 w-4" />
+                        Let visitors pick one of the 6 themes (the one chosen above is shown first)
                       </label>
                     </div>
                     <div>
