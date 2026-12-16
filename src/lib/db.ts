@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type Client } from "@libsql/client";
-import { MOTHERHOOD_PRODUCTS, SEED_PRODUCTS, type SeedProduct } from "./seed-data";
+import { MOTHERHOOD_PRODUCTS, SEED_PRODUCTS, STITCH_IMAGES, type SeedProduct } from "./seed-data";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -160,6 +160,20 @@ async function init(client: Client) {
   if (!flag.rows.length) {
     await insertProducts(client, MOTHERHOOD_PRODUCTS, false);
     await client.execute("INSERT INTO settings (key, value) VALUES ('seed:motherhood', '1')");
+  }
+  // one-time: swap the old JD mock-up photos (/images/products/...) for the Stitch photos
+  const swapped = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:stitch-images'");
+  if (!swapped.rows.length) {
+    const rows = await client.execute("SELECT id, slug, images FROM products");
+    for (const r of rows.rows) {
+      const imgs: string[] = JSON.parse(String(r.images || "[]"));
+      if (!imgs.some((i) => i.startsWith("/images/products/"))) continue;
+      const keep = imgs.filter((i) => !i.startsWith("/images/products/"));
+      const next = STITCH_IMAGES[String(r.slug)] ?? keep;
+      const merged = [...next, ...keep.filter((i) => !next.includes(i))];
+      await client.execute({ sql: "UPDATE products SET images = ? WHERE id = ?", args: [JSON.stringify(merged.length ? merged : ["/images/jd-hero-oils-lineup.jpg"]), Number(r.id)] });
+    }
+    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:stitch-images', '1')");
   }
 }
 

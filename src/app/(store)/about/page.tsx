@@ -24,7 +24,7 @@ export default function AboutPage() {
           <Reveal className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-banner)]">
             <Parallax className="absolute -inset-y-6 inset-x-0" distance={30}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/products/oils-collection.jpg" alt="JD oils collection" className="h-full w-full object-cover" />
+              <img src="/images/jd-hero-oils-lineup.jpg" alt="JD oils collection" className="h-full w-full object-cover" />
             </Parallax>
           </Reveal>
           <Reveal delay={0.1} className="space-y-4 text-[17px] leading-relaxed text-ink-600">

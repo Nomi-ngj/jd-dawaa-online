@@ -49,7 +49,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Hair: warm a few drops and massage into the scalp, leave for at least an hour or overnight. Skin: massage 3–4 drops on clean, slightly damp skin.",
     ingredients: "100% sweet almond oil (Prunus amygdalus dulcis).",
     precautions: OIL_PRECAUTION + " Avoid if you have a nut allergy.",
-    images: ["/images/jd-almond-oil-60ml.jpg", "/images/products/almond-oil.jpg", "/images/jd-almonds-with-oil.jpg", "/images/jd-sweet-almond-oil-120ml.jpg"],
+    images: ["/images/jd-almond-oil-60ml.jpg", "/images/jd-almonds-with-oil.jpg", "/images/jd-almond-oil-detail.png", "/images/jd-sweet-almond-oil-120ml.jpg"],
     badge: "Best Seller",
     rating: 4.8,
     reviews: 214,
@@ -75,7 +75,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Warm slightly and massage into skin or scalp. For body massage use before bathing.",
     ingredients: "100% olive oil (Olea europaea).",
     precautions: OIL_PRECAUTION,
-    images: ["/images/jd-olive-oil.jpg", "/images/products/olive-oil.jpg"],
+    images: ["/images/jd-olive-oil.jpg", "/images/jd-hero-oils-lineup.jpg"],
     rating: 4.7,
     reviews: 168,
     featured: true,
@@ -99,7 +99,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Massage into scalp and lengths 1 hour before washing, or apply a few drops to dry skin.",
     ingredients: "100% coconut oil (Cocos nucifera).",
     precautions: OIL_PRECAUTION + " May solidify in cold weather — warm the bottle in your hands.",
-    images: ["/images/jd-coconut-oil.jpg", "/images/products/coconut-oil.jpg"],
+    images: ["/images/jd-coconut-oil.jpg"],
     rating: 4.6,
     reviews: 131,
     featured: true,
@@ -118,7 +118,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Mix 1 part castor oil with 2 parts coconut or almond oil and massage into scalp. For brows, apply a tiny amount with a clean brush at night.",
     ingredients: "100% castor oil (Ricinus communis).",
     precautions: OIL_PRECAUTION + " Not for internal use.",
-    images: ["/images/jd-castor-oil.jpg", "/images/products/castor-oil.jpg"],
+    images: ["/images/jd-castor-oil.jpg"],
     rating: 4.6,
     reviews: 97,
     featured: true,
@@ -137,7 +137,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Massage a few drops on scalp and temples at bedtime, or mix one drop with your moisturiser.",
     ingredients: "Rose (Rosa damascena) infused in a sesame oil base.",
     precautions: OIL_PRECAUTION,
-    images: ["/images/jd-rose-oil.jpg", "/images/products/rose-oil.jpg"],
+    images: ["/images/jd-rose-oil.jpg"],
     rating: 4.7,
     reviews: 88,
     featured: true,
@@ -157,7 +157,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Massage into scalp 2–3 times a week. Leave for at least 2 hours or overnight before washing.",
     ingredients: "Amla (Emblica officinalis) extract in a pure oil base.",
     precautions: OIL_PRECAUTION,
-    images: ["/images/jd-amla-hair-oil-120ml.jpg", "/images/products/amla-oil.jpg"],
+    images: ["/images/jd-amla-hair-oil-120ml.jpg"],
     badge: "Best Seller",
     rating: 4.8,
     reviews: 176,
@@ -177,7 +177,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Warm slightly and massage into scalp; leave overnight. Can be mixed 1:1 with coconut oil.",
     ingredients: "100% Taramira oil (Eruca sativa seed).",
     precautions: OIL_PRECAUTION,
-    images: ["/images/products/taramira-oil.jpg"],
+    images: ["/images/jd-herbal-hair-oil-blend.jpg"],
     rating: 4.5,
     reviews: 64,
   },
@@ -195,7 +195,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Massage into scalp and hair 3 times a week, leave for 2 hours or overnight, then wash.",
     ingredients: "Amla, almond, and traditional herbal extracts in a vegetable oil base.",
     precautions: OIL_PRECAUTION,
-    images: ["/images/jd-herbal-hair-oil-blend.jpg", "/images/products/kesudraz-hair-oil.jpg"],
+    images: ["/images/jd-herbal-hair-oil-blend.jpg"],
     rating: 4.5,
     reviews: 72,
   },
@@ -213,7 +213,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Warm slightly and massage over the area for 5–10 minutes.",
     ingredients: "100% flaxseed oil (Linum usitatissimum).",
     precautions: OIL_PRECAUTION,
-    images: ["/images/products/flaxseed-oil.jpg"],
+    images: ["/images/jd-hero-oils-lineup.jpg"],
     rating: 4.4,
     reviews: 41,
   },
@@ -231,7 +231,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Massage a small amount over the area and cover with a warm cloth.",
     ingredients: "Malkangni seed (Celastrus paniculatus) oil.",
     precautions: OIL_PRECAUTION + " Do not use on broken skin.",
-    images: ["/images/products/malkangni-oil.jpg"],
+    images: ["/images/jd-about-herbs-apothecary.jpg"],
     badge: "New",
     rating: 4.5,
     reviews: 29,
@@ -250,7 +250,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Massage a few drops on scalp and temples before bed.",
     ingredients: "Coriander (Coriandrum sativum) in a sesame oil base.",
     precautions: OIL_PRECAUTION,
-    images: ["/images/products/coriander-oil.jpg"],
+    images: ["/images/jd-about-herbs-apothecary.jpg"],
     rating: 4.4,
     reviews: 33,
   },
@@ -268,7 +268,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Apply a few drops to hair or massage on scalp in the evening.",
     ingredients: "Jasmine (Jasminum) flowers infused in a sesame oil base.",
     precautions: OIL_PRECAUTION,
-    images: ["/images/products/jasmine-oil.jpg"],
+    images: ["/images/jd-404-illustration.png"],
     rating: 4.5,
     reviews: 38,
   },
@@ -286,7 +286,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Always dilute: 2–3 drops in a teaspoon of olive or coconut oil for massage. For oral use, apply a tiny amount on cotton — do not swallow.",
     ingredients: "Clove (Syzygium aromaticum) oil.",
     precautions: "Very strong — always dilute. Not for children under 6. Avoid eyes and broken skin. Do not swallow. Consult a doctor if pregnant.",
-    images: ["/images/products/clove-oil.jpg"],
+    images: ["/images/jd-castor-oil.jpg"],
     rating: 4.6,
     reviews: 52,
   },
@@ -304,7 +304,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Massage gently over the area 2–3 times a day and cover with a warm cloth.",
     ingredients: "Pumpkin seed extract and traditional herbs in an oil base.",
     precautions: OIL_PRECAUTION + " Do not apply on wounds. For sudden or severe pain, consult a doctor.",
-    images: ["/images/products/pain-relief-oil.jpg"],
+    images: ["/images/jd-sweet-almond-oil-120ml.jpg"],
     badge: "New",
     rating: 4.6,
     reviews: 47,
@@ -324,7 +324,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "As directed on the pack or by your hakeem. Shake well before use.",
     ingredients: "Traditional herbal extracts (see pack for full list).",
     precautions: "Not a substitute for medical treatment. If you have jaundice, hepatitis or any liver condition, consult a doctor. Keep out of reach of children.",
-    images: ["/images/jd-herbal-digestive-syrup.jpg", "/images/products/levotus-syrup.jpg"],
+    images: ["/images/jd-herbal-digestive-syrup.jpg"],
     rating: 4.5,
     reviews: 58,
   },
@@ -418,7 +418,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "See each bottle for directions.",
     ingredients: "Almond oil, Olive oil, Coconut oil, Castor oil — 60ml each.",
     precautions: OIL_PRECAUTION,
-    images: ["/images/products/oils-collection.jpg", "/images/jd-hero-oils-lineup.jpg"],
+    images: ["/images/jd-hero-oils-lineup.jpg", "/images/jd-almonds-with-oil.jpg"],
     badge: "Save 13%",
     rating: 4.8,
     reviews: 92,
@@ -511,3 +511,60 @@ export const MOTHERHOOD_PRODUCTS: SeedProduct[] = [
     reviews: 0,
   },
 ];
+
+/** Product photos from the Stitch design — used to replace the old JD mock-up images in existing databases. */
+export const STITCH_IMAGES: Record<string, string[]> = {
+  "almond-oil": [
+    "/images/jd-almond-oil-60ml.jpg",
+    "/images/jd-almonds-with-oil.jpg",
+    "/images/jd-almond-oil-detail.png",
+    "/images/jd-sweet-almond-oil-120ml.jpg"
+  ],
+  "olive-oil": [
+    "/images/jd-olive-oil.jpg",
+    "/images/jd-hero-oils-lineup.jpg"
+  ],
+  "coconut-oil": [
+    "/images/jd-coconut-oil.jpg"
+  ],
+  "castor-oil": [
+    "/images/jd-castor-oil.jpg"
+  ],
+  "rose-oil": [
+    "/images/jd-rose-oil.jpg"
+  ],
+  "amla-oil": [
+    "/images/jd-amla-hair-oil-120ml.jpg"
+  ],
+  "taramira-oil": [
+    "/images/jd-herbal-hair-oil-blend.jpg"
+  ],
+  "kesudraz-hair-oil": [
+    "/images/jd-herbal-hair-oil-blend.jpg"
+  ],
+  "flaxseed-oil": [
+    "/images/jd-hero-oils-lineup.jpg"
+  ],
+  "malkangni-oil": [
+    "/images/jd-about-herbs-apothecary.jpg"
+  ],
+  "coriander-oil": [
+    "/images/jd-about-herbs-apothecary.jpg"
+  ],
+  "jasmine-oil": [
+    "/images/jd-404-illustration.png"
+  ],
+  "clove-oil": [
+    "/images/jd-castor-oil.jpg"
+  ],
+  "pain-relief-oil": [
+    "/images/jd-sweet-almond-oil-120ml.jpg"
+  ],
+  "levotus-syrup": [
+    "/images/jd-herbal-digestive-syrup.jpg"
+  ],
+  "pure-oils-collection": [
+    "/images/jd-hero-oils-lineup.jpg",
+    "/images/jd-almonds-with-oil.jpg"
+  ]
+};

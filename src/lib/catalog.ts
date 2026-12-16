@@ -29,7 +29,7 @@ export const CATEGORIES: Category[] = [
   { slug: "syrups", name: "Herbal Syrups", blurb: "Traditional Unani syrups prepared from carefully chosen herbs.", image: "/images/jd-herbal-digestive-syrup.jpg" },
   { slug: "mens-vitality", name: "Men's Vitality", blurb: "Discreet, time-tested herbal formulas for strength and stamina.", image: "/images/jd-mens-vitality-jar-roots.jpg", dark: true },
   { slug: "motherhood", name: "Motherhood Care", blurb: "Gentle herbal support while trying to conceive and through pregnancy — with a hakeem to guide you.", image: "/images/jd-rose-oil.jpg" },
-  { slug: "bundles", name: "Bundles & Kits", blurb: "Curated sets of our best sellers at a better price.", image: "/images/products/oils-collection.jpg" },
+  { slug: "bundles", name: "Bundles & Kits", blurb: "Curated sets of our best sellers at a better price.", image: "/images/jd-hero-oils-lineup.jpg" },
 ];
 
 /** Categories that have their own landing page instead of the generic shop page */
@@ -109,7 +109,7 @@ export const CONCERNS: Concern[] = [
     tag: "joints",
     name: "Joint & Muscle Comfort",
     icon: "joint",
-    image: "/images/products/pain-relief-oil.jpg",
+    image: "/images/jd-sweet-almond-oil-120ml.jpg",
     intro: "Aches in knees, back and shoulders affect daily life. Warm herbal oil massage is a time-honoured way to relax stiff muscles and joints.",
     understanding: "Traditional oils like Malkangni, Clove and Alsi are massaged warm over the affected area to ease stiffness and support comfort.",
     facts: [
