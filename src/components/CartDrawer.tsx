@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { S, formatPrice } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { Icon } from "./Icon";
@@ -58,18 +58,34 @@ export function CartDrawer() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [setCartOpen]);
+
+  // When the last item is removed, show the empty cart for a moment, then slide the drawer away gently.
+  const prevCount = useRef(cart.length);
+  const [emptied, setEmptied] = useState(false);
+  useEffect(() => {
+    const was = prevCount.current;
+    prevCount.current = cart.length;
+    if (!(cartOpen && was > 0 && cart.length === 0)) return;
+    setEmptied(true);
+    const t = setTimeout(() => setCartOpen(false), 1100);
+    return () => clearTimeout(t);
+  }, [cart.length, cartOpen, setCartOpen]);
+  useEffect(() => {
+    if (cartOpen) setEmptied(false);
+  }, [cartOpen]);
+
   return (
     <AnimatePresence>
       {cartOpen ? (
         <>
-          <motion.div className="fixed inset-0 z-[300] bg-ink-900/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setCartOpen(false)} />
+          <motion.div className="fixed inset-0 z-[300] bg-ink-900/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: emptied ? 0.5 : 0.2 } }} onClick={() => setCartOpen(false)} />
           <motion.aside
             role="dialog"
             aria-label="Shopping cart"
             className="fixed inset-y-0 right-0 z-[310] flex w-full max-w-[420px] flex-col bg-ink-25 shadow-[var(--shadow-lift)]"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
+            exit={emptied ? { x: "100%", opacity: 0.6, transition: { duration: 0.55, ease: [0.65, 0, 0.35, 1] } } : { x: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="flex items-center justify-between border-b border-ink-200 px-5 py-4">
@@ -79,16 +95,26 @@ export function CartDrawer() {
               </button>
             </div>
             {cart.length === 0 ? (
-              <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-                <span className="grid h-20 w-20 place-items-center rounded-full bg-herb-50 text-herb-500">
+              <motion.div
+                className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center"
+                initial={emptied ? { opacity: 0, y: 12 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <motion.span
+                  className="grid h-20 w-20 place-items-center rounded-full bg-herb-50 text-herb-500"
+                  initial={emptied ? { scale: 0.6 } : false}
+                  animate={{ scale: [null, 1.12, 1] }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                >
                   <Icon name="cart" size={36} />
-                </span>
+                </motion.span>
                 <p className="font-display text-xl font-semibold">Your cart is empty</p>
                 <p className="text-sm text-ink-500">Discover pure herbal oils and remedies.</p>
                 <Link href="/shop" onClick={() => setCartOpen(false)} className={btnClass("primary")}>
                   Start Shopping
                 </Link>
-              </div>
+              </motion.div>
             ) : (
               <>
                 <div className="px-5 pt-4">
