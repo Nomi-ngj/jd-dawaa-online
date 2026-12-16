@@ -141,7 +141,6 @@ export default async function MotherhoodPage() {
               <p className="flex items-center gap-3 text-[14px] tracking-[0.08em] text-gold-300"><span className="h-px w-10 bg-gold-500" />Private guidance</p>
               <h2 className="mt-6 font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.5rem)] leading-[1.03] tracking-[-0.015em] text-ink-0">Talk to our hakeem, privately</h2>
               <p className="mt-6 text-[17px] leading-relaxed text-ink-0/72">Every woman&apos;s body is different. Share your situation and we&apos;ll suggest what may suit you, or tell you honestly when to see a doctor first.</p>
-              <p className="mt-5 text-[15px] leading-relaxed text-ink-0/60">Prefer a female voice? Mention it in your message and we&apos;ll arrange it where possible.</p>
               {S().whatsapp.showMotherhood ? (
                 <div className="mt-9">
                   <WhatsAppButton href={waMsg("motherhood")} size="lg">Chat privately on WhatsApp</WhatsAppButton>
