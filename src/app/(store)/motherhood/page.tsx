@@ -136,7 +136,7 @@ export default async function MotherhoodPage() {
       {/* Private consultation */}
       <section id="private-consult" className="scroll-mt-28 py-16 md:py-20">
         <div className="container-site">
-          <div className="tone-fixed grid gap-12 overflow-hidden rounded-[var(--radius-banner)] bg-[color-mix(in_oklab,var(--t-ink)_90%,var(--t-action))] p-7 text-ink-0 sm:p-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:p-16">
+          <div className="tone-fixed velvet-deep grid gap-12 overflow-hidden rounded-[var(--radius-banner)] p-7 text-ink-0 sm:p-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:p-16">
             <Reveal className="lg:pt-4">
               <p className="flex items-center gap-3 text-[14px] tracking-[0.08em] text-gold-300"><span className="h-px w-10 bg-gold-500" />Private guidance</p>
               <h2 className="mt-6 font-display text-[clamp(2.25rem,1.5rem+2.4vw,3.5rem)] leading-[1.03] tracking-[-0.015em] text-ink-0">Talk to our hakeem, privately</h2>
