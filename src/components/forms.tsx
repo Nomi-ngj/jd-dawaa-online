@@ -134,6 +134,8 @@ export function ConsultForm({ defaultConcern, compact }: { defaultConcern?: stri
             <option key={c.slug}>{c.name}</option>
           ))}
           <option>Men&apos;s Vitality</option>
+          <option>Trying to conceive</option>
+          <option>Pregnancy care</option>
           <option>Other</option>
         </select>
       </Field>

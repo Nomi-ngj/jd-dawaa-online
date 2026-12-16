@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, CONCERNS, S, formatPrice, waLink } from "@/lib/catalog";
+import { CATEGORIES, CONCERNS, S, formatPrice, waLink, categoryHref } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { Icon, WhatsAppIcon } from "./Icon";
 
@@ -15,6 +15,7 @@ const NAV = [
   { href: "/shop", label: "Shop", menu: "shop" as const },
   { href: "/concern/hair-fall", label: "Remedies", menu: "remedies" as const },
   { href: "/mens-vitality", label: "Men's Vitality" },
+  { href: "/motherhood", label: "Motherhood" },
   { href: "/consult", label: "Ask a Hakeem" },
   { href: "/blog", label: "Journal" },
 ];
@@ -261,7 +262,7 @@ export function Header({ products, account }: { products: NavProduct[]; account:
                     <ul className="space-y-3">
                       {[{ slug: "", name: "Everything" }, ...CATEGORIES].map((c, i) => (
                         <motion.li key={c.slug} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.03 * i }}>
-                          <Link href={c.slug === "mens-vitality" ? "/mens-vitality" : c.slug ? `/shop/${c.slug}` : "/shop"} className="font-display text-2xl tracking-[-0.02em] text-ink-800 transition-colors hover:text-herb-600">
+                          <Link href={(c.slug ? categoryHref(c.slug) : "/shop")} className="font-display text-2xl tracking-[-0.02em] text-ink-800 transition-colors hover:text-herb-600">
                             {c.name}
                           </Link>
                         </motion.li>
@@ -338,7 +339,7 @@ export function Header({ products, account }: { products: NavProduct[]; account:
               <motion.ul className="flex-1 overflow-y-auto px-6 py-4" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } } }}>
                 {[
                   { href: "/shop", label: "Shop all" },
-                  ...CATEGORIES.map((c) => ({ href: c.slug === "mens-vitality" ? "/mens-vitality" : `/shop/${c.slug}`, label: c.name })),
+                  ...CATEGORIES.map((c) => ({ href: (c.slug ? categoryHref(c.slug) : "/shop"), label: c.name })),
                   { href: "/concern/hair-fall", label: "Remedies" },
                   { href: "/consult", label: "Ask a Hakeem" },
                   { href: "/blog", label: "Journal" },

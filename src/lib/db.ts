@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type Client } from "@libsql/client";
-import { SEED_PRODUCTS } from "./seed-data";
+import { MOTHERHOOD_PRODUCTS, SEED_PRODUCTS, type SeedProduct } from "./seed-data";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -154,15 +154,25 @@ async function init(client: Client) {
     if (!cols.rows.some((r) => r.name === m.column)) await client.execute(`ALTER TABLE ${m.table} ADD COLUMN ${m.column} ${m.def}`);
   }
   const r = await client.execute("SELECT COUNT(*) AS n FROM products");
-  if (Number(r.rows[0].n) === 0) {
-    const stmts = SEED_PRODUCTS.map((p) => ({
-      sql: `INSERT INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  if (Number(r.rows[0].n) === 0) await insertProducts(client, SEED_PRODUCTS, true);
+  // one-time extra sample sets (added hidden so the owner can edit them first)
+  const flag = await client.execute("SELECT 1 FROM settings WHERE key = 'seed:motherhood'");
+  if (!flag.rows.length) {
+    await insertProducts(client, MOTHERHOOD_PRODUCTS, false);
+    await client.execute("INSERT INTO settings (key, value) VALUES ('seed:motherhood', '1')");
+  }
+}
+
+async function insertProducts(client: Client, list: SeedProduct[], active: boolean) {
+  {
+    const stmts = list.map((p) => ({
+      sql: `INSERT OR IGNORE INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured,active)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       args: [
         p.slug, p.name, p.urduName, p.category, JSON.stringify(p.concerns), p.size, p.price, p.oldPrice ?? null,
         JSON.stringify(p.variants ?? []), p.short, p.description, JSON.stringify(p.benefits), p.howToUse,
         p.ingredients, p.precautions, JSON.stringify(p.images), p.badge ?? null, p.rating, p.reviews,
-        p.stock ?? 100, p.featured ? 1 : 0,
+        p.stock ?? 100, p.featured ? 1 : 0, active ? 1 : 0,
       ],
     }));
     await client.batch(stmts, "write");

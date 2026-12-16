@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIES, CONCERNS, S } from "@/lib/catalog";
+import { CATEGORIES, CONCERNS, S, categoryHref } from "@/lib/catalog";
 import { getProducts } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { toCard } from "@/lib/shop";
@@ -62,10 +62,10 @@ export default async function HomePage() {
       <section className="section">
         <div className="container-site">
           <SectionHeader title="Shop by what you need" action={<ArrowLink href="/shop">All products</ArrowLink>} />
-          <Stagger className="no-scrollbar -mx-[var(--container-x)] flex snap-x gap-5 overflow-x-auto px-[var(--container-x)] lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
+          <Stagger className="no-scrollbar -mx-[var(--container-x)] flex snap-x gap-5 overflow-x-auto px-[var(--container-x)] lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
             {CATEGORIES.map((cat) => (
               <StaggerItem key={cat.slug} className="w-[64vw] shrink-0 snap-start sm:w-[40vw] lg:w-auto">
-                <Link href={cat.slug === "mens-vitality" ? "/mens-vitality" : `/shop/${cat.slug}`} className="group block">
+                <Link href={(cat.slug ? categoryHref(cat.slug) : "/shop")} className="group block">
                   <div className="aspect-[3/4] overflow-hidden rounded-[var(--radius-img)] bg-ink-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={cat.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-[900ms] ease-[var(--ease-enter)] group-hover:scale-[1.06]" />

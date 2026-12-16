@@ -28,8 +28,15 @@ export const CATEGORIES: Category[] = [
   { slug: "hair-care", name: "Hair Care", blurb: "Time-tested herbal oils and blends for stronger, shinier hair.", image: "/images/jd-herbal-hair-oil-blend.jpg" },
   { slug: "syrups", name: "Herbal Syrups", blurb: "Traditional Unani syrups prepared from carefully chosen herbs.", image: "/images/jd-herbal-digestive-syrup.jpg" },
   { slug: "mens-vitality", name: "Men's Vitality", blurb: "Discreet, time-tested herbal formulas for strength and stamina.", image: "/images/jd-mens-vitality-jar-roots.jpg", dark: true },
+  { slug: "motherhood", name: "Motherhood Care", blurb: "Gentle herbal support while trying to conceive and through pregnancy — with a hakeem to guide you.", image: "/images/jd-rose-oil.jpg" },
   { slug: "bundles", name: "Bundles & Kits", blurb: "Curated sets of our best sellers at a better price.", image: "/images/products/oils-collection.jpg" },
 ];
+
+/** Categories that have their own landing page instead of the generic shop page */
+const SPECIAL_PAGES: Record<string, string> = { "mens-vitality": "/mens-vitality", motherhood: "/motherhood" };
+export function categoryHref(slug: string) {
+  return SPECIAL_PAGES[slug] ?? `/shop/${slug}`;
+}
 
 export function categoryBySlug(slug: string) {
   return CATEGORIES.find((c) => c.slug === slug);
@@ -206,6 +213,8 @@ export const CONCERN_TAGS: { tag: string; label: string }[] = [
   { tag: "digestion", label: "Digestion" },
   { tag: "sleep", label: "Sleep & Calm" },
   { tag: "energy", label: "Energy & Stamina" },
+  { tag: "fertility", label: "Trying to conceive" },
+  { tag: "pregnancy", label: "During pregnancy" },
 ];
 
 export const CITIES = [

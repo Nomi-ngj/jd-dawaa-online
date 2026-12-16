@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { CATEGORIES, categoryBySlug } from "@/lib/catalog";
+import { CATEGORIES, categoryBySlug, categoryHref } from "@/lib/catalog";
 import { getProducts } from "@/lib/queries";
 import { toShop } from "@/lib/shop";
 import { ShopView } from "@/components/ShopView";
@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   if (category === "mens-vitality") redirect("/mens-vitality");
+  if (category === "motherhood") redirect("/motherhood");
   const c = categoryBySlug(category);
   if (!c) notFound();
   const products = await getProducts({ category });
@@ -32,7 +33,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
             </Reveal>
             <div className="mt-5 flex flex-wrap gap-2">
               {CATEGORIES.filter((x) => x.slug !== c.slug).map((x) => (
-                <Link key={x.slug} href={x.slug === "mens-vitality" ? "/mens-vitality" : `/shop/${x.slug}`} className="rounded-full border border-ink-200 bg-ink-25 px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:border-herb-300 hover:text-herb-600">
+                <Link key={x.slug} href={(x.slug ? categoryHref(x.slug) : "/shop")} className="rounded-full border border-ink-200 bg-ink-25 px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:border-herb-300 hover:text-herb-600">
                   {x.name}
                 </Link>
               ))}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORIES, S, waLink } from "@/lib/catalog";
+import { CATEGORIES, S, waLink, categoryHref } from "@/lib/catalog";
 import { Icon, WhatsAppIcon } from "./Icon";
 import { NewsletterForm } from "./forms";
 
@@ -12,7 +12,7 @@ export function Footer() {
     { k: "TikTok", url: c.tiktok },
   ].filter((s) => s.url);
   const cols = [
-    { title: "Shop", links: [{ href: "/shop", label: "All products" }, ...CATEGORIES.map((x) => ({ href: x.slug === "mens-vitality" ? "/mens-vitality" : `/shop/${x.slug}`, label: x.name }))] },
+    { title: "Shop", links: [{ href: "/shop", label: "All products" }, ...CATEGORIES.map((x) => ({ href: (x.slug ? categoryHref(x.slug) : "/shop"), label: x.name }))] },
     { title: "Help", links: [{ href: "/track-order", label: "Track an order" }, { href: "/shipping-returns", label: "Shipping & returns" }, { href: "/faq", label: "Questions" }, { href: "/contact", label: "Contact us" }, { href: "/account", label: "My account" }] },
     { title: "JD", links: [{ href: "/about", label: "Our story" }, { href: "/consult", label: "Ask a hakeem" }, { href: "/concern/hair-fall", label: "Remedies" }, { href: "/blog", label: "Journal" }] },
   ];

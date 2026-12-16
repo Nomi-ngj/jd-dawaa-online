@@ -445,3 +445,69 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     reviews: 44,
   },
 ];
+
+/**
+ * Motherhood Care samples — added HIDDEN. Edit name, price, photos and text in Admin → Products,
+ * then switch "Visible in store" on.
+ */
+const MOTHER_PRECAUTION =
+  "Use only after speaking with our hakeem or your doctor. Not a substitute for medical care. During pregnancy, do not start any herbal product without your doctor's approval — especially in the first three months.";
+
+export const MOTHERHOOD_PRODUCTS: SeedProduct[] = [
+  {
+    slug: "fertility-support-majoon",
+    name: "Fertility Support Majoon (sample — rename)",
+    urduName: "",
+    category: "motherhood",
+    concerns: ["fertility"],
+    size: "100g",
+    price: 1500,
+    short: "A traditional majoon for women who are planning a pregnancy.",
+    description: "A traditional Unani preparation used to support women's reproductive wellbeing while trying to conceive, alongside a healthy diet and regular check-ups. Replace this text with your product's details.",
+    benefits: ["Traditional Unani formula", "Part of a pre-conception routine", "Taken with guidance from our hakeem", "Discreet packaging"],
+    howToUse: "As directed on the pack or by our hakeem.",
+    ingredients: "See pack for the full list of ingredients.",
+    precautions: MOTHER_PRECAUTION + " Stop once pregnancy is confirmed unless your doctor says otherwise.",
+    images: ["/images/jd-roots-and-honey.jpg"],
+    rating: 4.7,
+    reviews: 0,
+  },
+  {
+    slug: "pregnancy-care-syrup",
+    name: "Pregnancy Care Syrup (sample — rename)",
+    urduName: "",
+    category: "motherhood",
+    concerns: ["pregnancy"],
+    size: "120ml",
+    price: 950,
+    short: "Gentle herbal support for mothers-to-be, taken with your doctor's approval.",
+    description: "A gentle herbal syrup traditionally used for general wellbeing during pregnancy. Always take it with your doctor's approval. Replace this text with your product's details.",
+    benefits: ["Gentle, traditional formula", "For use with your doctor's approval", "Guidance from our hakeem", "Discreet packaging"],
+    howToUse: "Only as directed by your doctor or our hakeem.",
+    ingredients: "See pack for the full list of ingredients.",
+    precautions: MOTHER_PRECAUTION,
+    images: ["/images/jd-herbal-digestive-syrup.jpg"],
+    rating: 4.7,
+    reviews: 0,
+  },
+  {
+    slug: "motherhood-complete-package",
+    name: "Motherhood Complete Package (sample — rename)",
+    urduName: "",
+    category: "motherhood",
+    concerns: ["fertility", "pregnancy"],
+    size: "Complete course",
+    price: 3500,
+    oldPrice: 4000,
+    short: "Everything in one box, with a free hakeem consultation to plan your course.",
+    description: "Our complete course for women planning a family: the products you need, a written routine, and a private consultation with our hakeem to adjust it to you. Replace this text with what's inside your package.",
+    benefits: ["All products for the course", "Written step-by-step routine", "Free private hakeem consultation", "Discreet packaging, Cash on Delivery"],
+    howToUse: "Our hakeem will share your routine on WhatsApp after you order.",
+    ingredients: "See individual products.",
+    precautions: MOTHER_PRECAUTION,
+    images: ["/images/jd-about-herbs-apothecary.jpg", "/images/jd-rose-oil.jpg"],
+    badge: "Complete package",
+    rating: 4.8,
+    reviews: 0,
+  },
+];
