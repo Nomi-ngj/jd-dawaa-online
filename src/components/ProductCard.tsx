@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./Link";
+import { useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState } from "react";
 import type { Product } from "@/lib/types";
@@ -14,20 +15,21 @@ export type CardProduct = Pick<Product, "slug" | "name" | "short" | "size" | "pr
 
 export function WishButton({ slug, className = "", dark }: { slug: string; className?: string; dark?: boolean }) {
   const { wishlist, toggleWish, toast } = useStore();
+  const t = useT();
   const on = wishlist.includes(slug);
   const [burst, setBurst] = useState(0);
   return (
     <button
       type="button"
       aria-pressed={on}
-      aria-label={on ? "Remove from wishlist" : "Add to wishlist"}
+      aria-label={on ? t("remove_from_wishlist") : t("add_to_wishlist")}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         const added = toggleWish(slug);
         if (added) {
           setBurst((b) => b + 1);
-          toast("Saved to your wishlist");
+          toast(t("saved_to_wishlist"));
         }
       }}
       className={`relative grid h-9 w-9 place-items-center rounded-full backdrop-blur transition-colors ${dark ? "bg-ink-900/60 text-ink-100 hover:bg-ink-900" : "bg-white/85 text-ink-700 hover:bg-white"} ${className}`}
@@ -43,7 +45,7 @@ export function WishButton({ slug, className = "", dark }: { slug: string; class
               return (
                 <motion.span
                   key={i}
-                  className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-brand-400"
+                  className="absolute start-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-brand-400"
                   initial={{ x: -3, y: -3, scale: 1 }}
                   animate={{ x: Math.cos(a) * 18 - 3, y: Math.sin(a) * 18 - 3, scale: 0 }}
                   transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -63,10 +65,10 @@ export function AddToCartButton({
   className = "",
   full,
   size = "md",
-  label = "Add to Cart",
+  label,
   disabled,
 }: {
-  line: { slug: string; name: string; size: string; price: number; image: string };
+  line: { slug: string; name: string; size: string; price: number; image: string; vi?: number };
   qty?: number;
   className?: string;
   full?: boolean;
@@ -75,6 +77,7 @@ export function AddToCartButton({
   disabled?: boolean;
 }) {
   const { add, toast } = useStore();
+  const t = useT();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const ref = useRef<HTMLButtonElement>(null);
   const h = { sm: "h-9 text-sm", md: "h-11 text-[15px]", lg: "h-[52px] text-base" }[size];
@@ -90,7 +93,7 @@ export function AddToCartButton({
         setTimeout(() => {
           add(line, qty, ref.current);
           setState("done");
-          toast(`${line.name} added to cart`);
+          toast(t("added_to_cart", { name: line.name }));
           setTimeout(() => setState("idle"), 1200);
         }, 280);
       }}
@@ -102,7 +105,7 @@ export function AddToCartButton({
         {state === "idle" && (
           <motion.span key="i" className="inline-flex items-center gap-2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>
             <Icon name="cart" size={18} />
-            {disabled ? "Out of stock" : label}
+            {disabled ? t("out_of_stock") : label ?? t("add_to_cart")}
           </motion.span>
         )}
         {state === "loading" && (
@@ -113,7 +116,7 @@ export function AddToCartButton({
         {state === "done" && (
           <motion.span key="d" className="inline-flex items-center gap-2" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}>
             <Icon name="check" size={18} strokeWidth={2.4} />
-            Added
+            {t("added")}
           </motion.span>
         )}
       </AnimatePresence>
@@ -123,6 +126,7 @@ export function AddToCartButton({
 
 function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
   const { add, toast } = useStore();
+  const t = useT();
   const [done, setDone] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   const out = p.stock <= 0;
@@ -131,16 +135,16 @@ function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
       ref={ref}
       type="button"
       disabled={out}
-      aria-label={out ? "Out of stock" : `Add ${p.name} to cart`}
+      aria-label={out ? t("out_of_stock") : t("add_name_to_cart", { name: p.name })}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         add({ slug: p.slug, name: p.name, size: p.size, price: p.price, image: p.images[0] }, 1, ref.current);
-        toast(`${p.name} added to cart`);
+        toast(t("added_to_cart", { name: p.name }));
         setDone(true);
         setTimeout(() => setDone(false), 1400);
       }}
-      className={`group/add flex h-11 items-center overflow-hidden rounded-full pl-3 pr-3 shadow-[var(--shadow-card)] transition-[background-color,width,padding] duration-300 ease-[var(--ease-enter)] disabled:opacity-60 ${
+      className={`group/add flex h-11 items-center overflow-hidden rounded-full ps-3 pe-3 shadow-[var(--shadow-card)] transition-[background-color,width,padding] duration-300 ease-[var(--ease-enter)] disabled:opacity-60 ${
         done ? "bg-herb-500 text-ink-0" : dark ? "bg-ink-0 text-on-accent hover:bg-gold-300" : "bg-ink-0 text-ink-800 hover:bg-brand-500 hover:text-ink-0"
       }`}
     >
@@ -149,8 +153,8 @@ function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
           <Icon name={done ? "check" : "plus"} size={19} strokeWidth={2} />
         </motion.span>
       </AnimatePresence>
-      <span className="max-w-0 whitespace-nowrap text-sm font-medium opacity-0 transition-all duration-300 group-hover/add:ml-2 group-hover/add:max-w-[120px] group-hover/add:opacity-100">
-        {out ? "Sold out" : done ? "Added" : "Add to cart"}
+      <span className="max-w-0 whitespace-nowrap text-sm font-medium opacity-0 transition-all duration-300 group-hover/add:ms-2 group-hover/add:max-w-[120px] group-hover/add:opacity-100">
+        {out ? t("sold_out") : done ? t("added") : t("add_to_cart_short")}
       </span>
     </button>
   );
@@ -177,14 +181,14 @@ export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: bool
           ) : null}
         </Link>
         {p.badge ? (
-          <div className="pointer-events-none absolute left-3 top-3">
+          <div className="pointer-events-none absolute start-3 top-3">
             <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge>
           </div>
         ) : null}
-        <div className="absolute right-3 top-3 opacity-100 transition-opacity duration-300 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
+        <div className="absolute end-3 top-3 opacity-100 transition-opacity duration-300 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
           <WishButton slug={p.slug} dark={dark} />
         </div>
-        <div className="absolute bottom-3 right-3">
+        <div className="absolute bottom-3 end-3">
           <QuickAdd p={p} dark={dark} />
         </div>
       </div>

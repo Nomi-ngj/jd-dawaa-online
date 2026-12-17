@@ -96,6 +96,7 @@ export type CartLine = {
   slug: string;
   name: string;
   size: string;
+  vi?: number; // size option number, so the order is right in any language
   price: number;
   image: string;
   qty: number;

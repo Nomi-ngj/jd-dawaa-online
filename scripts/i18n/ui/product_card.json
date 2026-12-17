@@ -1,0 +1,18 @@
+{
+ "label": "Product cards and buttons",
+ "texts": {
+  "remove_from_wishlist": "Remove from wishlist",
+  "add_to_wishlist": "Add to wishlist",
+  "saved_to_wishlist": "Saved to your wishlist",
+  "add_to_cart": "Add to Cart",
+  "added": "Added",
+  "added_to_cart": "{name} added to cart",
+  "out_of_stock": "Out of stock",
+  "sold_out": "Sold out",
+  "add_name_to_cart": "Add {name} to cart",
+  "add_to_cart_short": "Add to cart",
+  "wishlist_empty": "Your wishlist is empty",
+  "wishlist_empty_text": "Tap the heart on any product to save it here.",
+  "discover_products": "Discover products"
+ }
+}

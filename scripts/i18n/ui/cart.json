@@ -1,0 +1,22 @@
+{
+ "label": "Cart",
+ "texts": {
+  "decrease_quantity": "Decrease quantity",
+  "increase_quantity": "Increase quantity",
+  "quantity": "Quantity",
+  "cart_empty_toast": "Your cart is empty. Keep exploring and add the remedies you need.",
+  "shopping_cart": "Shopping cart",
+  "your_cart": "Your Cart",
+  "close_cart": "Close cart",
+  "your_cart_is_empty": "Your cart is empty",
+  "cart_empty_text": "Discover pure herbal oils and remedies.",
+  "start_shopping": "Start Shopping",
+  "remove_item": "Remove {name}",
+  "subtotal": "Subtotal",
+  "delivery_at_checkout": "Delivery calculated at checkout. Cash on Delivery available.",
+  "view_cart": "View Cart",
+  "checkout": "Checkout",
+  "free_delivery_add_more": "Add {amount} more for free delivery",
+  "free_delivery_unlocked": "🎉 You've unlocked free delivery"
+ }
+}

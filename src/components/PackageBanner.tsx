@@ -1,5 +1,6 @@
-import Link from "next/link";
+import Link from "./Link";
 import type { Product } from "@/lib/types";
+import type { T } from "@/lib/i18n/core";
 import { formatPrice } from "@/lib/catalog";
 import { Icon } from "./Icon";
 import { Reveal } from "./motion";
@@ -14,10 +15,10 @@ function contents(p: Product): string[] {
 }
 
 /** The circular seal that slowly turns beside the package photo. */
-function Seal({ save }: { save: string | null }) {
-  const ring = "JD DAWAA • COMPLETE PACKAGE • PURE & HONEST • ";
+function Seal({ save, t }: { save: string | null; t: T }) {
+  const ring = t("seal_ring_text");
   return (
-    <div className="seal pointer-events-none absolute -left-6 -top-6 z-10 h-32 w-32 sm:-left-10 sm:-top-10 sm:h-40 sm:w-40" aria-hidden>
+    <div className="seal pointer-events-none absolute -start-6 -top-6 z-10 h-32 w-32 sm:-start-10 sm:-top-10 sm:h-40 sm:w-40" aria-hidden>
       <svg viewBox="0 0 200 200" className="seal-ring absolute inset-0 h-full w-full">
         <defs>
           <path id="seal-path" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
@@ -33,7 +34,7 @@ function Seal({ save }: { save: string | null }) {
           {save ? (
             <>
               <p className="font-display text-[28px] leading-none sm:text-[34px]">{save}</p>
-              <p className="mt-1 text-[11px] tracking-[0.12em]">you save</p>
+              <p className="mt-1 text-[11px] tracking-[0.12em]">{t("you_save")}</p>
             </>
           ) : (
             <p className="font-display text-[26px] italic leading-none">JD</p>
@@ -44,7 +45,7 @@ function Seal({ save }: { save: string | null }) {
   );
 }
 
-export function PackageBanner({ product, label, compact }: { product: Product; label: string; compact?: boolean }) {
+export function PackageBanner({ product, label, compact, t }: { product: Product; label: string; compact?: boolean; t: T }) {
   const items = contents(product);
   const save = product.oldPrice && product.oldPrice > product.price ? product.oldPrice - product.price : 0;
   const savePct = save ? `${Math.round((save / (product.oldPrice as number)) * 100)}%` : null;
@@ -87,32 +88,32 @@ export function PackageBanner({ product, label, compact }: { product: Product; l
               {save ? (
                 <p className="pb-1.5 text-[15px] text-ink-0/60">
                   <span className="line-through">{formatPrice(product.oldPrice as number)}</span>
-                  <span className="ml-3 text-gold-300">Save {formatPrice(save)}</span>
+                  <span className="ms-3 text-gold-300">{t("save_amount", { amount: formatPrice(save) })}</span>
                 </p>
               ) : null}
             </Reveal>
             <Reveal delay={0.4} className="mt-9 flex flex-wrap gap-3">
               <AddPackageButton line={{ slug: product.slug, name: product.name, size: product.size, price: product.price, image }} />
               <Link href={`/product/${product.slug}`} className="group inline-flex h-14 items-center gap-2 px-2 text-[15px] tracking-[0.02em] text-ink-0/85 transition-colors hover:text-ink-0">
-                <span className="link-underline">See what&apos;s inside</span>
-                <Icon name="arrowRight" size={17} className="transition-transform duration-300 group-hover:translate-x-1" />
+                <span className="link-underline">{t("see_whats_inside")}</span>
+                <Icon name="arrowRight" size={17} className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </Link>
             </Reveal>
           </div>
 
           <Reveal delay={0.15} className="relative order-first mx-auto w-full max-w-[540px] px-4 pt-4 sm:px-0 lg:order-none lg:pt-0">
-            <Link href={`/product/${product.slug}`} className="group relative block" aria-label={`View ${product.name}`}>
+            <Link href={`/product/${product.slug}`} className="group relative block" aria-label={t("view_name", { name: product.name })}>
               <div className="absolute -inset-3 border border-gold-500/45 sm:-inset-4" aria-hidden />
               <div className="relative aspect-[5/4] overflow-hidden bg-ink-900 sm:aspect-[4/5] shadow-[0_50px_120px_-40px_rgba(0,0,0,0.75)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={image} alt={product.name} fetchPriority="high" className="h-full w-full scale-[1.02] object-cover transition-transform duration-[1400ms] ease-[var(--ease-enter)] group-hover:scale-[1.07]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                <p className="absolute bottom-5 left-6 right-6 flex items-center justify-between text-[13px] tracking-[0.06em] text-ink-0/85">
+                <p className="absolute bottom-5 start-6 end-6 flex items-center justify-between text-[13px] tracking-[0.06em] text-ink-0/85">
                   <span>{product.size}</span>
-                  <span>Cash on Delivery</span>
+                  <span>{t("cash_on_delivery")}</span>
                 </p>
               </div>
-              <Seal save={savePct} />
+              <Seal save={savePct} t={t} />
             </Link>
           </Reveal>
         </div>

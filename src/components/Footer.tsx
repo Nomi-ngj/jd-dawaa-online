@@ -1,8 +1,9 @@
-import Link from "next/link";
-import { CONCERNS, S, waMsg } from "@/lib/catalog";
+import Link from "./Link";
+import { CONCERNS, S, waLink } from "@/lib/catalog";
+import type { T } from "@/lib/i18n/core";
 import { Icon, WhatsAppIcon } from "./Icon";
 
-export function Footer() {
+export function Footer({ t }: { t: T }) {
   const c = S().contact;
   const socials = [
     { k: "Facebook", url: c.facebook },
@@ -11,20 +12,20 @@ export function Footer() {
     { k: "TikTok", url: c.tiktok },
   ].filter((s) => s.url);
   const cols = [
-    { title: "Shop", links: [{ href: "/shop", label: "All products" }, { href: "/mens-vitality", label: "Men's Vitality" }, { href: "/motherhood", label: "Motherhood Care" }, { href: "/shop/bundles", label: "Packages & kits" }, { href: "/wishlist", label: "Wishlist" }] },
-    { title: "Hakeem", links: [{ href: "/consult", label: "Book a hakeem" }, ...CONCERNS.slice(0, 4).map((x) => ({ href: `/concern/${x.slug}`, label: x.name })), { href: "/blog", label: "Journal" }] },
-    { title: "Help", links: [{ href: "/track-order", label: "Track an order" }, { href: "/shipping-returns", label: "Shipping & returns" }, { href: "/faq", label: "Questions" }, { href: "/about", label: "Our story" }, { href: "/contact", label: "Contact us" }, { href: "/account", label: "My account" }] },
+    { title: t("footer_shop"), links: [{ href: "/shop", label: t("all_products") }, { href: "/mens-vitality", label: t("nav_mens_vitality") }, { href: "/motherhood", label: t("motherhood_care") }, { href: "/shop/bundles", label: t("packages_and_kits") }, { href: "/wishlist", label: t("wishlist") }] },
+    { title: t("footer_hakeem"), links: [{ href: "/consult", label: t("book_a_hakeem") }, ...CONCERNS.slice(0, 4).map((x) => ({ href: `/concern/${x.slug}`, label: t(`concern_${x.slug.replace(/-/g, "_")}_name`) })), { href: "/blog", label: t("journal") }] },
+    { title: t("footer_help"), links: [{ href: "/track-order", label: t("track_an_order") }, { href: "/shipping-returns", label: t("shipping_and_returns") }, { href: "/faq", label: t("questions") }, { href: "/about", label: t("our_story") }, { href: "/contact", label: t("contact_us") }, { href: "/account", label: t("my_account") }] },
   ];
   return (
     <footer className="tone-fixed bg-[color-mix(in_oklab,var(--t-ink)_92%,var(--t-action))] text-ink-0">
       <div className="container-site grid gap-10 border-b border-ink-0/10 py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-        <p className="max-w-xl font-display text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-[1.05] tracking-[-0.015em]">Not sure what you need? Ask our hakeem first.</p>
+        <p className="max-w-xl font-display text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-[1.05] tracking-[-0.015em]">{t("footer_ask_hakeem_first")}</p>
         <div className="flex flex-wrap gap-3 lg:justify-end">
           <Link href="/consult" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] bg-gold-500 px-8 text-[15px] tracking-[0.03em] text-on-accent transition-colors hover:bg-gold-300">
-            <Icon name="leaf" size={18} /> Book a hakeem
+            <Icon name="leaf" size={18} /> {t("book_a_hakeem")}
           </Link>
-          <a href={waMsg("hakeem")} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] border border-ink-0/25 px-7 text-[15px] text-ink-0 transition-colors hover:border-ink-0">
-            <WhatsAppIcon size={18} className="text-whatsapp" /> {c.phoneDisplay}
+          <a href={waLink(t("whatsapp_hakeem"))} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] border border-ink-0/25 px-7 text-[15px] text-ink-0 transition-colors hover:border-ink-0">
+            <WhatsAppIcon size={18} className="text-whatsapp" /> <span dir="ltr">{c.phoneDisplay}</span>
           </a>
         </div>
       </div>
@@ -44,11 +45,11 @@ export function Footer() {
           </div>
         ))}
         <div>
-          <p className="mb-5 font-display text-[18px] text-gold-300">Talk to us</p>
+          <p className="mb-5 font-display text-[18px] text-gold-300">{t("talk_to_us")}</p>
           <ul className="space-y-3 text-[15px] text-ink-0/85">
             <li>
-              <a href={waMsg("general")} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-ink-0">
-                <WhatsAppIcon size={18} className="text-whatsapp" /> {c.phoneDisplay}
+              <a href={waLink(t("whatsapp_general"))} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 hover:text-ink-0">
+                <WhatsAppIcon size={18} className="text-whatsapp" /> <span dir="ltr">{c.phoneDisplay}</span>
               </a>
             </li>
             {c.email ? (
@@ -56,8 +57,8 @@ export function Footer() {
                 <a href={`mailto:${c.email}`} className="flex items-center gap-2.5 hover:text-ink-0"><Icon name="mail" size={18} className="text-gold-300" /> {c.email}</a>
               </li>
             ) : null}
-            <li className="flex items-center gap-2.5"><Icon name="clock" size={18} className="text-gold-300" /> {c.hours}</li>
-            <li className="flex items-start gap-2.5"><Icon name="pin" size={18} className="mt-1 shrink-0 text-gold-300" /> {c.address}</li>
+            <li className="flex items-center gap-2.5"><Icon name="clock" size={18} className="text-gold-300" /> {t("opening_hours")}</li>
+            <li className="flex items-start gap-2.5"><Icon name="pin" size={18} className="mt-1 shrink-0 text-gold-300" /> {t("address")}</li>
           </ul>
           {socials.length ? (
             <div className="mt-6 flex flex-wrap gap-2">
@@ -71,8 +72,8 @@ export function Footer() {
         </div>
       </div>
       <div className="container-site flex flex-wrap items-center justify-between gap-4 border-t border-ink-0/10 py-8 text-[13px] text-ink-0/50">
-        <p>© {new Date().getFullYear()} JD Dawaa Online. Herbal products support wellbeing and are not a substitute for medical advice.</p>
-        <p>Pay by Cash on Delivery, JazzCash, Easypaisa or bank transfer</p>
+        <p>{t("footer_copyright", { year: new Date().getFullYear() })}</p>
+        <p>{t("footer_payment_methods")}</p>
       </div>
     </footer>
   );

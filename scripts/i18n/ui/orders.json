@@ -1,0 +1,22 @@
+{
+ "label": "Orders and tracking",
+ "texts": {
+  "status_pending": "Order placed",
+  "status_confirmed": "Confirmed",
+  "status_packed": "Packed",
+  "status_shipped": "Shipped",
+  "status_out_for_delivery": "Out for delivery",
+  "status_delivered": "Delivered",
+  "status_cancelled": "Cancelled",
+  "order_cancelled_note": "This order was cancelled. Contact us on WhatsApp if this is unexpected.",
+  "order_number": "Order number",
+  "phone_used_for_order": "Phone number used for the order",
+  "checking": "Checking…",
+  "track_order": "Track Order",
+  "order": "Order",
+  "courier": "Courier",
+  "tracking_number": "Tracking #",
+  "items_total": "{count} item(s) • Total",
+  "need_help": "Need help?"
+ }
+}

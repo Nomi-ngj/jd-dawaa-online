@@ -6,15 +6,16 @@ import { CATEGORIES, CONCERN_TAGS, formatPrice } from "@/lib/catalog";
 import { ProductCard, type CardProduct } from "./ProductCard";
 import { Icon } from "./Icon";
 import { btnClass } from "./ui";
+import { useI18n } from "./I18nProvider";
 
 export type ShopProduct = CardProduct & { concerns: string[] };
 
 const SORTS = [
-  { id: "popular", label: "Most popular" },
-  { id: "newest", label: "Newest" },
-  { id: "price-asc", label: "Price: low to high" },
-  { id: "price-desc", label: "Price: high to low" },
-  { id: "rating", label: "Top rated" },
+  { id: "popular", label: "sort_popular" },
+  { id: "newest", label: "sort_newest" },
+  { id: "price-asc", label: "sort_price_low" },
+  { id: "price-desc", label: "sort_price_high" },
+  { id: "rating", label: "sort_top_rated" },
 ];
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -46,7 +47,7 @@ function Accordion({ title, children, defaultOpen = true }: { title: string; chi
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="border-b border-ink-200 py-4">
-      <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center justify-between text-left font-semibold text-ink-800" aria-expanded={open}>
+      <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center justify-between text-start font-semibold text-ink-800" aria-expanded={open}>
         {title}
         <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }}>
           <Icon name="chevronDown" size={18} />
@@ -64,6 +65,8 @@ function Accordion({ title, children, defaultOpen = true }: { title: string; chi
 }
 
 export function ShopView({ products, showCategoryFilter = true, initialConcern, dark }: { products: ShopProduct[]; showCategoryFilter?: boolean; initialConcern?: string; dark?: boolean }) {
+  const { t, dir } = useI18n();
+  const catName = (slug: string) => t(`category_${slug.replace(/-/g, "_")}_name`);
   const [cats, setCats] = useState<string[]>([]);
   const [concerns, setConcerns] = useState<string[]>(initialConcern ? [initialConcern] : []);
   // ?concern=hair in the link (read in the browser so the page itself can stay cached)
@@ -92,10 +95,10 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
 
   const toggle = (arr: string[], set: (v: string[]) => void, v: string) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const active = [
-    ...cats.map((c) => ({ k: "c" + c, label: CATEGORIES.find((x) => x.slug === c)?.name ?? c, clear: () => toggle(cats, setCats, c) })),
-    ...concerns.map((c) => ({ k: "n" + c, label: CONCERN_TAGS.find((x) => x.tag === c)?.label ?? c, clear: () => toggle(concerns, setConcerns, c) })),
-    ...(maxPrice ? [{ k: "p", label: `Under ${formatPrice(maxPrice)}`, clear: () => setMaxPrice(null) }] : []),
-    ...(inStock ? [{ k: "s", label: "In stock", clear: () => setInStock(false) }] : []),
+    ...cats.map((c) => ({ k: "c" + c, label: catName(c), clear: () => toggle(cats, setCats, c) })),
+    ...concerns.map((c) => ({ k: "n" + c, label: t(`tag_${c}`), clear: () => toggle(concerns, setConcerns, c) })),
+    ...(maxPrice ? [{ k: "p", label: t("under_amount", { amount: formatPrice(maxPrice) }), clear: () => setMaxPrice(null) }] : []),
+    ...(inStock ? [{ k: "s", label: t("in_stock"), clear: () => setInStock(false) }] : []),
   ];
   const reset = () => {
     setCats([]);
@@ -107,35 +110,35 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
   const filters = (
     <div>
       {showCategoryFilter && usedCats.length > 1 ? (
-        <Accordion title="Category">
+        <Accordion title={t("filter_category")}>
           {usedCats.map((c) => (
             <Chip key={c.slug} on={cats.includes(c.slug)} onClick={() => toggle(cats, setCats, c.slug)}>
-              {c.name}
+              {catName(c.slug)}
             </Chip>
           ))}
         </Accordion>
       ) : null}
       {usedConcerns.length ? (
-        <Accordion title="Health Concern">
+        <Accordion title={t("filter_health_concern")}>
           {usedConcerns.map((c) => (
             <Chip key={c.tag} on={concerns.includes(c.tag)} onClick={() => toggle(concerns, setConcerns, c.tag)}>
-              {c.label}
+              {t(`tag_${c.tag}`)}
             </Chip>
           ))}
         </Accordion>
       ) : null}
-      <Accordion title="Price">
+      <Accordion title={t("filter_price")}>
         <div className="w-full">
-          <input type="range" min={200} max={priceCap} step={50} value={maxPrice ?? priceCap} onChange={(e) => setMaxPrice(Number(e.target.value) >= priceCap ? null : Number(e.target.value))} className="w-full accent-herb-500" aria-label="Maximum price" />
+          <input type="range" min={200} max={priceCap} step={50} value={maxPrice ?? priceCap} onChange={(e) => setMaxPrice(Number(e.target.value) >= priceCap ? null : Number(e.target.value))} className="w-full accent-herb-500" aria-label={t("maximum_price")} dir="ltr" />
           <div className="mt-1 flex justify-between text-sm text-ink-500">
-            <span>Rs. 200</span>
-            <span className="font-semibold text-ink-800">Up to {formatPrice(maxPrice ?? priceCap)}</span>
+            <span>{formatPrice(200)}</span>
+            <span className="font-semibold text-ink-800">{t("up_to_amount", { amount: formatPrice(maxPrice ?? priceCap) })}</span>
           </div>
         </div>
       </Accordion>
-      <Accordion title="Availability">
+      <Accordion title={t("filter_availability")}>
         <Chip on={inStock} onClick={() => setInStock(!inStock)}>
-          In stock only
+          {t("in_stock_only")}
         </Chip>
       </Accordion>
     </div>
@@ -143,9 +146,9 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
 
   return (
     <div className={`grid gap-8 ${dark ? "" : "lg:grid-cols-[260px_1fr]"}`}>
-      <aside className={dark ? "hidden" : "hidden lg:block"} aria-label="Filters">
+      <aside className={dark ? "hidden" : "hidden lg:block"} aria-label={t("filters")}>
         <div className="sticky top-32">
-          <p className="font-display text-xl font-semibold">Filters</p>
+          <p className="font-display text-xl font-semibold">{t("filters")}</p>
           {filters}
         </div>
       </aside>
@@ -153,23 +156,22 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p className={`text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>
             <motion.span key={list.length} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="font-semibold">
-              {list.length}
-            </motion.span>{" "}
-            products
+              {t("products_count", { count: list.length })}
+            </motion.span>
           </p>
           <div className="flex items-center gap-2">
             {!dark ? (
               <button type="button" onClick={() => setDrawer(true)} className={btnClass("secondary", "sm", "lg:hidden")}>
-                <Icon name="filter" size={16} /> Filters {active.length ? `(${active.length})` : ""}
+                <Icon name="filter" size={16} /> {active.length ? t("filters_count", { count: active.length }) : t("filters")}
               </button>
             ) : null}
             <label className="sr-only" htmlFor="sort">
-              Sort by
+              {t("sort_by")}
             </label>
             <select id="sort" value={sort} onChange={(e) => setSort(e.target.value)} className={`h-9 rounded-full border px-3 text-sm ${dark ? "border-ink-600 bg-ink-800 text-ink-100" : "border-ink-200 bg-white text-ink-800"}`}>
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -194,7 +196,7 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
               ))}
               {active.length ? (
                 <motion.button layout key="reset" type="button" onClick={reset} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="h-8 px-2 text-sm font-semibold text-brand-500 hover:underline">
-                  Clear all
+                  {t("clear_all")}
                 </motion.button>
               ) : null}
             </AnimatePresence>
@@ -214,9 +216,9 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
               <span className="grid h-16 w-16 place-items-center rounded-full bg-herb-50 text-herb-500">
                 <Icon name="search" size={28} />
               </span>
-              <p className="font-display text-xl font-semibold text-ink-800">No products match your filters</p>
+              <p className="font-display text-xl font-semibold text-ink-800">{t("no_products_match")}</p>
               <button type="button" onClick={reset} className={btnClass("primary")}>
-                Reset filters
+                {t("reset_filters")}
               </button>
             </motion.div>
           )}
@@ -229,26 +231,26 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
             <motion.div className="fixed inset-0 z-[300] bg-ink-900/45 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />
             <motion.div
               role="dialog"
-              aria-label="Filters"
-              className="fixed inset-y-0 left-0 z-[310] flex w-[88%] max-w-sm flex-col bg-white lg:hidden"
-              initial={{ x: "-100%" }}
+              aria-label={t("filters")}
+              className="fixed inset-y-0 start-0 z-[310] flex w-[88%] max-w-sm flex-col bg-white lg:hidden"
+              initial={{ x: dir === "rtl" ? "100%" : "-100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
+              exit={{ x: dir === "rtl" ? "100%" : "-100%" }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             >
               <div className="flex items-center justify-between border-b border-ink-200 p-4">
-                <p className="font-display text-xl font-semibold">Filters</p>
-                <button type="button" onClick={() => setDrawer(false)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink-100" aria-label="Close filters">
+                <p className="font-display text-xl font-semibold">{t("filters")}</p>
+                <button type="button" onClick={() => setDrawer(false)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink-100" aria-label={t("close_filters")}>
                   <Icon name="close" size={22} />
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto px-4">{filters}</div>
               <div className="grid grid-cols-2 gap-2 border-t border-ink-200 p-4">
                 <button type="button" onClick={reset} className={btnClass("secondary")}>
-                  Reset
+                  {t("reset")}
                 </button>
                 <button type="button" onClick={() => setDrawer(false)} className={btnClass("primary")}>
-                  Show {list.length}
+                  {t("show_count", { count: list.length })}
                 </button>
               </div>
             </motion.div>

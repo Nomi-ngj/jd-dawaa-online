@@ -1,0 +1,12 @@
+{
+ "label": "Journal",
+ "texts": {
+  "journal_title": "Herbal Wisdom",
+  "journal_intro": "Simple, practical guides to traditional remedies and everyday herbal care.",
+  "read_article": "Read article",
+  "by_author_on_date": "By {author} • {date}",
+  "share": "Share:",
+  "products_in_article": "Products in this article",
+  "keep_reading": "Keep reading"
+ }
+}

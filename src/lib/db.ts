@@ -2,6 +2,7 @@ import "server-only";
 import { createClient, type Client } from "@libsql/client";
 import { MOTHERHOOD_PRODUCTS, SEED_PRODUCTS, STITCH_IMAGES, type SeedProduct } from "./seed-data";
 import { THEME_PRESETS } from "./site-settings";
+import URDU from "./i18n/ur.json";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -131,6 +132,22 @@ const SCHEMA = [
     value TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
+  `CREATE TABLE IF NOT EXISTS languages (
+    code TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    dir TEXT NOT NULL DEFAULT 'ltr',
+    enabled INTEGER NOT NULL DEFAULT 0,
+    is_default INTEGER NOT NULL DEFAULT 0,
+    heading_font TEXT,
+    body_font TEXT,
+    sort INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS texts (
+    key TEXT NOT NULL,
+    lang TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY (key, lang)
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_products_category ON products(category)`,
   `CREATE INDEX IF NOT EXISTS idx_ledger_customer ON points_ledger(customer_id)`,
   `CREATE INDEX IF NOT EXISTS idx_codes_email ON verification_codes(email, purpose)`,
@@ -154,6 +171,7 @@ async function init(client: Client) {
     const cols = await client.execute(`PRAGMA table_info(${m.table})`);
     if (!cols.rows.some((r) => r.name === m.column)) await client.execute(`ALTER TABLE ${m.table} ADD COLUMN ${m.column} ${m.def}`);
   }
+  await seedLanguages(client);
   const r = await client.execute("SELECT COUNT(*) AS n FROM products");
   if (Number(r.rows[0].n) === 0) await insertProducts(client, SEED_PRODUCTS, true);
   // one-time extra sample sets (added hidden so the owner can edit them first)
@@ -191,6 +209,27 @@ async function init(client: Client) {
     }
     await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:premium-theme', '1')");
   }
+}
+
+/** English and Urdu come built in. Urdu texts shipped with the code fill only keys that have no value yet,
+ *  so the owner's own edits are never replaced, and new keys in later versions arrive translated. */
+async function seedLanguages(client: Client) {
+  const has = await client.execute("SELECT COUNT(*) AS n FROM languages");
+  if (Number(has.rows[0].n) === 0) {
+    await client.batch(
+      [
+        { sql: "INSERT INTO languages (code,name,dir,enabled,is_default,sort) VALUES ('en','English','ltr',1,1,0)", args: [] },
+        { sql: "INSERT INTO languages (code,name,dir,enabled,is_default,heading_font,body_font,sort) VALUES ('ur','اردو','rtl',1,0,'Noto Nastaliq Urdu','Noto Nastaliq Urdu',1)", args: [] },
+      ],
+      "write",
+    );
+  }
+  const ur = await client.execute("SELECT 1 FROM languages WHERE code = 'ur'");
+  if (!ur.rows.length) return;
+  const stmts = Object.entries(URDU as Record<string, string>)
+    .filter(([, v]) => v)
+    .map(([k, v]) => ({ sql: "INSERT OR IGNORE INTO texts (key, lang, value) VALUES (?, 'ur', ?)", args: [k, v] }));
+  for (let i = 0; i < stmts.length; i += 400) await client.batch(stmts.slice(i, i + 400), "write");
 }
 
 async function insertProducts(client: Client, list: SeedProduct[], active: boolean) {

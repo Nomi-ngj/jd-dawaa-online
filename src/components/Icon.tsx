@@ -40,11 +40,16 @@ const paths: Record<string, React.ReactNode> = {
   dashboard: <><rect x="3" y="3" width="8" height="10" rx="1.5" /><rect x="13" y="3" width="8" height="6" rx="1.5" /><rect x="13" y="11" width="8" height="10" rx="1.5" /><rect x="3" y="15" width="8" height="6" rx="1.5" /></>,
   zoom: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5M11 8v6M8 11h6" /></>,
   sparkle: <path d="M12 3c.5 4 2 5.5 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.5 5.5-2 6-6Z" />,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" /></>,
 };
 
-export function Icon({ name, size = 20, strokeWidth = 1.6, ...rest }: { name: keyof typeof paths | string; size?: number; strokeWidth?: number } & SVGProps<SVGSVGElement>) {
+/** Arrows point the other way in right-to-left languages. */
+const DIRECTIONAL = new Set(["arrowRight", "chevronRight", "chevronLeft"]);
+
+export function Icon({ name, size = 20, strokeWidth = 1.6, className, ...rest }: { name: keyof typeof paths | string; size?: number; strokeWidth?: number } & SVGProps<SVGSVGElement>) {
+  const cls = DIRECTIONAL.has(name) ? `rtl:-scale-x-100 ${className ?? ""}` : className;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={cls} {...rest}>
       {paths[name] ?? paths.leaf}
     </svg>
   );

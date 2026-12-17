@@ -1,0 +1,17 @@
+{
+ "label": "Remedy pages",
+ "texts": {
+  "remedies": "Remedies",
+  "understanding_the_concern": "Understanding the concern",
+  "the_traditional_view": "The traditional view",
+  "recommended": "Recommended",
+  "products_for_this_concern": "Products for this concern",
+  "suggested_routine": "Suggested routine",
+  "a_simple_daily_routine": "A simple daily routine",
+  "step_n": "Step {n}",
+  "tips": "Tips",
+  "small_habits_that_help": "Small habits that help",
+  "related_articles": "Related articles",
+  "concern_disclaimer": "This page shares traditional remedy guidance and is not medical advice. Please consult a doctor for persistent or serious symptoms."
+ }
+}

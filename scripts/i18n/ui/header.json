@@ -1,0 +1,30 @@
+{
+ "label": "Header and menu",
+ "texts": {
+  "nav_home": "Home",
+  "nav_products": "Products",
+  "nav_mens_vitality": "Men's Vitality",
+  "nav_motherhood": "Motherhood",
+  "logo_home_label": "JD Dawaa Online home",
+  "logo_tagline": "Herbal & Unani remedies",
+  "close_search": "Close search",
+  "search_products": "Search products",
+  "search_placeholder": "Search almond oil, amla, syrups…",
+  "popular": "Popular",
+  "popular_searches": "Almond oil\nAmla\nCastor oil\nPain relief\nRose oil\nTaramira",
+  "open_cart_count": "Open cart, {count} items",
+  "open_menu": "Open menu",
+  "close_menu": "Close menu",
+  "search": "Search",
+  "my_account": "My account",
+  "sign_in": "Sign in",
+  "main_menu": "Main",
+  "menu": "Menu",
+  "my_account_points": "My account, {points} points",
+  "sign_in_or_create": "Sign in or create account",
+  "book_a_hakeem": "Book a hakeem",
+  "track_an_order": "Track an order",
+  "whatsapp": "WhatsApp",
+  "change_language": "Change language"
+ }
+}

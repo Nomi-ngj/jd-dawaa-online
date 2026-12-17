@@ -14,6 +14,8 @@ const items = [
   { href: "/admin/messages", label: "Messages", icon: "mail" },
   { href: "/admin/emails", label: "Email log", icon: "mail" },
   { href: "/admin/settings", label: "Appearance & Settings", icon: "sparkle" },
+  { href: "/admin/languages", label: "Languages", icon: "globe" },
+  { href: "/admin/translations", label: "Translations", icon: "edit" },
 ];
 
 export function AdminNav() {

@@ -1,0 +1,21 @@
+{
+ "label": "Theme picker",
+ "texts": {
+  "theme": "Theme",
+  "theme_saved_on_device": "Your choice is saved on this device.",
+  "light": "Light",
+  "dark": "Dark",
+  "change_theme": "Change theme",
+  "choose_a_theme": "Choose a theme",
+  "light_or_dark": "Light or dark",
+  "colour_theme": "Colour theme",
+  "switch_to_light": "Switch to light mode",
+  "switch_to_dark": "Switch to dark mode",
+  "theme_shahi_dawakhana": "Shahi Dawakhana",
+  "theme_bottle_glass": "Emerald Glass",
+  "theme_classic_apothecary": "Classic Apothecary",
+  "theme_midnight_oud": "Midnight Oud",
+  "theme_rose_water": "Rose Water",
+  "theme_saffron_clay": "Saffron Clay"
+ }
+}

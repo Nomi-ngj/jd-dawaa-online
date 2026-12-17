@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./Link";
+import { useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import { useStore } from "./StoreProvider";
 import { ProductCard } from "./ProductCard";
@@ -11,6 +12,7 @@ import { GridSkeleton } from "./Skeletons";
 
 export function WishlistView({ products }: { products: ShopProduct[] }) {
   const { wishlist, hydrated } = useStore();
+  const t = useT();
   if (!hydrated) return <GridSkeleton count={4} />;
   const list = products.filter((p) => wishlist.includes(p.slug));
   if (!list.length)
@@ -19,9 +21,9 @@ export function WishlistView({ products }: { products: ShopProduct[] }) {
         <span className="grid h-20 w-20 place-items-center rounded-full bg-brand-50 text-brand-500">
           <Icon name="heart" size={34} />
         </span>
-        <p className="font-display text-2xl font-semibold">Your wishlist is empty</p>
-        <p className="text-ink-500">Tap the heart on any product to save it here.</p>
-        <Link href="/shop" className={btnClass("primary", "lg")}>Discover products</Link>
+        <p className="font-display text-2xl font-semibold">{t("wishlist_empty")}</p>
+        <p className="text-ink-500">{t("wishlist_empty_text")}</p>
+        <Link href="/shop" className={btnClass("primary", "lg")}>{t("discover_products")}</Link>
       </div>
     );
   return (

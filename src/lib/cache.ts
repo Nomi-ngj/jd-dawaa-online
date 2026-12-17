@@ -15,6 +15,7 @@ import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 export const TAG = {
   products: "products",
   settings: "settings",
+  texts: "texts", // languages and translations
 } as const;
 export type CacheTag = (typeof TAG)[keyof typeof TAG];
 

@@ -1,0 +1,12 @@
+{
+ "label": "Shared sections",
+ "texts": {
+  "consult_band_title": "Not sure which oil is right for you?",
+  "consult_band_text": "Tell our hakeem what's bothering you. You'll get a simple routine back on WhatsApp, free and private.",
+  "message_the_hakeem": "Message the hakeem",
+  "book_a_call": "Book a call",
+  "reviews_title": "Families who switched to JD",
+  "stars_count": "{count} stars",
+  "post_meta": "{category}, {time}"
+ }
+}

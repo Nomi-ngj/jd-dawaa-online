@@ -1,10 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { useLangRouter } from "./useLangRouter";
+import { useI18n, useT } from "./I18nProvider";
+import Link from "./Link";
 import { useRef, useState } from "react";
 import type { Product } from "@/lib/types";
-import { formatPrice } from "@/lib/catalog";
+import { S, formatPrice } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { AddToCartButton, WishButton } from "./ProductCard";
 import { QtyStepper } from "./CartDrawer";
@@ -13,6 +15,7 @@ import { RollingNumber } from "./motion";
 import { Badge, Stars, badgeTone, btnClass } from "./ui";
 
 export function Gallery({ images, name, dark, slug }: { images: string[]; name: string; dark?: boolean; slug: string }) {
+  const t = useT();
   const [idx, setIdx] = useState(0);
   const [dir, setDir] = useState(1);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
@@ -52,15 +55,15 @@ export function Gallery({ images, name, dark, slug }: { images: string[]; name: 
           />
         </AnimatePresence>
         </div>
-        <span className="pointer-events-none absolute bottom-3 right-3 hidden items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-ink-700 md:flex">
-          <Icon name="zoom" size={14} /> Hover to zoom
+        <span className="pointer-events-none absolute bottom-3 end-3 hidden items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-ink-700 md:flex">
+          <Icon name="zoom" size={14} /> {t("zoom_hint")}
         </span>
         {images.length > 1 ? (
           <>
-            <button type="button" aria-label="Previous image" onClick={(e) => { e.stopPropagation(); go(idx - 1); }} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-800 shadow-[var(--shadow-soft)] md:hidden">
+            <button type="button" aria-label={t("previous_image")} onClick={(e) => { e.stopPropagation(); go(idx - 1); }} className="absolute start-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-800 shadow-[var(--shadow-soft)] md:hidden">
               <Icon name="chevronLeft" size={20} />
             </button>
-            <button type="button" aria-label="Next image" onClick={(e) => { e.stopPropagation(); go(idx + 1); }} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-800 shadow-[var(--shadow-soft)] md:hidden">
+            <button type="button" aria-label={t("next_image")} onClick={(e) => { e.stopPropagation(); go(idx + 1); }} className="absolute end-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-800 shadow-[var(--shadow-soft)] md:hidden">
               <Icon name="chevronRight" size={20} />
             </button>
           </>
@@ -69,7 +72,7 @@ export function Gallery({ images, name, dark, slug }: { images: string[]; name: 
       {images.length > 1 ? (
         <div className="flex flex-wrap gap-3">
           {images.map((src, i) => (
-            <button key={src + i} type="button" onClick={() => go(i)} aria-label={`Show image ${i + 1}`} className={`relative h-20 w-20 overflow-hidden rounded-xl transition-opacity duration-200 ${i === idx ? "opacity-100" : "opacity-60 hover:opacity-90"}`}>
+            <button key={src + i} type="button" onClick={() => go(i)} aria-label={t("show_image_n", { n: i + 1 })} className={`relative h-20 w-20 overflow-hidden rounded-xl transition-opacity duration-200 ${i === idx ? "opacity-100" : "opacity-60 hover:opacity-90"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="h-full w-full object-cover" />
               {i === idx ? <motion.span layoutId="thumb-ring" className={`absolute inset-0 rounded-xl border-2 ${dark ? "border-gold-500" : "border-herb-500"}`} transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}
@@ -81,7 +84,7 @@ export function Gallery({ images, name, dark, slug }: { images: string[]; name: 
         {lightbox ? (
           <motion.div className="fixed inset-0 z-[400] flex items-center justify-center bg-ink-900/90 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(false)}>
             <motion.img src={images[idx]} alt={name} initial={{ scale: 0.95 }} animate={{ scale: 1 }} exit={{ scale: 0.95 }} className="max-h-[90vh] max-w-full rounded-2xl object-contain" />
-            <button type="button" aria-label="Close" className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white">
+            <button type="button" aria-label={t("close")} className="absolute end-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white">
               <Icon name="close" size={24} />
             </button>
           </motion.div>
@@ -92,14 +95,15 @@ export function Gallery({ images, name, dark, slug }: { images: string[]; name: 
 }
 
 export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
-  const router = useRouter();
+  const router = useLangRouter();
+  const { t, lang } = useI18n();
   const { add } = useStore();
   const variants = p.variants.length ? p.variants : [{ size: p.size, price: p.price, oldPrice: p.oldPrice }];
   const [vi, setVi] = useState(0);
   const [qty, setQty] = useState(1);
   const v = variants[vi];
   const out = p.stock <= 0;
-  const line = { slug: p.slug, name: p.name, size: v.size, price: v.price, image: p.images[0] };
+  const line = { slug: p.slug, name: p.name, size: v.size, price: v.price, image: p.images[0], vi: p.variants.length ? vi : undefined };
   const save = v.oldPrice && v.oldPrice > v.price ? Math.round(((v.oldPrice - v.price) / v.oldPrice) * 100) : 0;
   const muted = dark ? "text-ink-300" : "text-ink-500";
 
@@ -109,24 +113,24 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
         {p.badge ? <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge> : null}
         {!dark ? (
           <Badge tone="pure">
-            <Icon name="leaf" size={12} /> 100% Pure
+            <Icon name="leaf" size={12} /> {t("pure_100")}
           </Badge>
         ) : (
           <Badge tone="dark">
-            <Icon name="lock" size={12} /> Discreet packaging
+            <Icon name="lock" size={12} /> {t("discreet_packaging")}
           </Badge>
         )}
       </div>
       <div>
         <h1 className={`text-h1 ${dark ? "text-ink-50" : "text-ink-800"}`}>{p.name}</h1>
-        {p.urduName ? (
+        {p.urduName && lang !== "ur" ? (
           <p className={`mt-1 text-xl ${dark ? "text-gold-300" : "text-herb-600"}`} dir="rtl" lang="ur">
             {p.urduName}
           </p>
         ) : null}
         <p className={`mt-3 text-base ${muted}`}>{p.short}</p>
         <a href="#reviews" className={`mt-3 inline-flex items-center gap-2 text-sm ${muted} hover:underline`}>
-          <Stars rating={p.rating} /> {p.rating.toFixed(1)} • {p.reviews} reviews
+          <Stars rating={p.rating} /> {p.rating.toFixed(1)} • {t("reviews_count", { count: p.reviews })}
         </a>
       </div>
       <div className="flex flex-wrap items-baseline gap-3">
@@ -137,13 +141,13 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
         <AnimatePresence>
           {save ? (
             <motion.span key={save} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-              <Badge tone="sale">Save {save}%</Badge>
+              <Badge tone="sale">{t("save_percent", { percent: save })}</Badge>
             </motion.span>
           ) : null}
         </AnimatePresence>
       </div>
       <div>
-        <p className={`label ${dark ? "!text-ink-200" : ""}`}>Size</p>
+        <p className={`label ${dark ? "!text-ink-200" : ""}`}>{t("size")}</p>
         <div className="flex flex-wrap gap-2">
           {variants.map((x, i) => (
             <button
@@ -173,20 +177,20 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
         }}
         className={btnClass(dark ? "gold" : "dark", "lg", "w-full")}
       >
-        Buy Now
+        {t("buy_now")}
       </button>
       <ul className={`grid gap-3 rounded-2xl p-4 text-sm sm:grid-cols-3 ${dark ? "bg-ink-800 text-ink-200" : "bg-white text-ink-600"} border ${dark ? "border-gold-700/30" : "border-ink-200"}`}>
         <li className="flex items-center gap-2">
-          <Icon name="cash" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> Cash on Delivery
+          <Icon name="cash" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> {t("cash_on_delivery")}
         </li>
         <li className="flex items-center gap-2">
-          <Icon name="truck" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> 2–5 day delivery
+          <Icon name="truck" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> {t("delivery_2_5_days")}
         </li>
         <li className="flex items-center gap-2">
-          <Icon name="refresh" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> Easy returns
+          <Icon name="refresh" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> {t("easy_returns")}
         </li>
       </ul>
-      {out ? <p className="font-semibold text-danger">Currently out of stock — message us on WhatsApp to pre-order.</p> : p.stock < 10 ? <p className="text-sm font-semibold text-warn">Only {p.stock} left in stock</p> : null}
+      {out ? <p className="font-semibold text-danger">{t("out_of_stock_preorder")}</p> : p.stock < 10 ? <p className="text-sm font-semibold text-warn">{t("only_n_left", { count: p.stock })}</p> : null}
 
       {/* Sticky mobile bar */}
       <div className={`fixed inset-x-0 bottom-0 z-[140] flex items-center gap-3 border-t p-3 md:hidden ${dark ? "border-ink-700 bg-ink-900/95" : "border-ink-200 bg-white/95"} backdrop-blur`}>
@@ -201,11 +205,12 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
 }
 
 export function ProductTabs({ p, dark }: { p: Product; dark?: boolean }) {
+  const t = useT();
   const tabs = [
-    { id: "desc", label: "Description", body: <p>{p.description}</p> },
+    { id: "desc", label: t("tab_description"), body: <p>{p.description}</p> },
     {
       id: "benefits",
-      label: "Benefits & Uses",
+      label: t("tab_benefits"),
       body: (
         <ul className="space-y-2">
           {p.benefits.map((b) => (
@@ -219,24 +224,24 @@ export function ProductTabs({ p, dark }: { p: Product; dark?: boolean }) {
         </ul>
       ),
     },
-    { id: "how", label: "How to Use", body: <p>{p.howToUse}</p> },
-    { id: "ingredients", label: "Ingredients", body: <p>{p.ingredients}</p> },
-    { id: "precautions", label: "Precautions", body: <p>{p.precautions}</p> },
-    { id: "shipping", label: "Shipping & Returns", body: <p>Delivered in 2–5 working days across Pakistan. Free delivery on orders above Rs. 2,000. Cash on Delivery available. If your product arrives damaged, send us a photo on WhatsApp within 48 hours for a free replacement.</p> },
+    { id: "how", label: t("tab_how_to_use"), body: <p>{p.howToUse}</p> },
+    { id: "ingredients", label: t("tab_ingredients"), body: <p>{p.ingredients}</p> },
+    { id: "precautions", label: t("tab_precautions"), body: <p>{p.precautions}</p> },
+    { id: "shipping", label: t("tab_shipping"), body: <p>{t("product_shipping_text", { amount: formatPrice(S().store.freeDeliveryOver) })}</p> },
   ];
   const [active, setActive] = useState("desc");
   const [open, setOpen] = useState<string | null>("desc");
-  const cur = tabs.find((t) => t.id === active)!;
+  const cur = tabs.find((x) => x.id === active)!;
   const text = dark ? "text-ink-200" : "text-ink-600";
   return (
     <>
       {/* Desktop tabs */}
       <div className="hidden md:block">
         <div role="tablist" className={`flex gap-1 border-b ${dark ? "border-ink-700" : "border-ink-200"}`}>
-          {tabs.map((t) => (
-            <button key={t.id} role="tab" aria-selected={active === t.id} onClick={() => setActive(t.id)} className={`relative px-4 py-3 text-[15px] font-medium transition-colors ${active === t.id ? (dark ? "text-gold-300" : "text-ink-800") : dark ? "text-ink-400 hover:text-ink-100" : "text-ink-500 hover:text-ink-800"}`}>
-              {t.label}
-              {active === t.id ? <motion.span layoutId="tab-line" className={`absolute inset-x-3 -bottom-px h-0.5 ${dark ? "bg-gold-500" : "bg-brand-500"}`} transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}
+          {tabs.map((x) => (
+            <button key={x.id} role="tab" aria-selected={active === x.id} onClick={() => setActive(x.id)} className={`relative px-4 py-3 text-[15px] font-medium transition-colors ${active === x.id ? (dark ? "text-gold-300" : "text-ink-800") : dark ? "text-ink-400 hover:text-ink-100" : "text-ink-500 hover:text-ink-800"}`}>
+              {x.label}
+              {active === x.id ? <motion.span layoutId="tab-line" className={`absolute inset-x-3 -bottom-px h-0.5 ${dark ? "bg-gold-500" : "bg-brand-500"}`} transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}
             </button>
           ))}
         </div>
@@ -248,18 +253,18 @@ export function ProductTabs({ p, dark }: { p: Product; dark?: boolean }) {
       </div>
       {/* Mobile accordions */}
       <div className="md:hidden">
-        {tabs.map((t) => (
-          <div key={t.id} className={`border-b ${dark ? "border-ink-700" : "border-ink-200"}`}>
-            <button type="button" onClick={() => setOpen(open === t.id ? null : t.id)} aria-expanded={open === t.id} className={`flex w-full items-center justify-between py-4 text-left font-semibold ${dark ? "text-ink-50" : "text-ink-800"}`}>
-              {t.label}
-              <motion.span animate={{ rotate: open === t.id ? 180 : 0 }}>
+        {tabs.map((x) => (
+          <div key={x.id} className={`border-b ${dark ? "border-ink-700" : "border-ink-200"}`}>
+            <button type="button" onClick={() => setOpen(open === x.id ? null : x.id)} aria-expanded={open === x.id} className={`flex w-full items-center justify-between py-4 text-start font-semibold ${dark ? "text-ink-50" : "text-ink-800"}`}>
+              {x.label}
+              <motion.span animate={{ rotate: open === x.id ? 180 : 0 }}>
                 <Icon name="chevronDown" size={18} />
               </motion.span>
             </button>
             <AnimatePresence initial={false}>
-              {open === t.id ? (
+              {open === x.id ? (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className={`overflow-hidden ${text}`}>
-                  <div className="pb-4">{t.body}</div>
+                  <div className="pb-4">{x.body}</div>
                 </motion.div>
               ) : null}
             </AnimatePresence>
@@ -272,36 +277,37 @@ export function ProductTabs({ p, dark }: { p: Product; dark?: boolean }) {
 
 export function BoughtTogether({ items, dark }: { items: Pick<Product, "slug" | "name" | "price" | "size" | "images">[]; dark?: boolean }) {
   const { add, toast } = useStore();
+  const t = useT();
   const total = items.reduce((s, x) => s + x.price, 0);
   return (
     <div className={`flex flex-col gap-6 rounded-[var(--radius-banner)] border p-6 lg:flex-row lg:items-center ${dark ? "border-gold-700/30 bg-ink-800" : "border-ink-200 bg-white"}`}>
       <div className="flex flex-1 flex-wrap items-center gap-3">
         {items.map((x, i) => (
           <div key={x.slug} className="flex items-center gap-3">
-            <a href={`/product/${x.slug}`} className="flex items-center gap-3">
+            <Link href={`/product/${x.slug}`} className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={x.images[0]} alt="" className="h-20 w-20 rounded-xl object-cover" />
               <span className="max-w-[140px]">
                 <span className={`block text-sm font-semibold leading-snug ${dark ? "text-ink-50" : "text-ink-800"}`}>{x.name}</span>
                 <span className={`text-sm ${dark ? "text-gold-300" : "text-brand-500"}`}>{formatPrice(x.price)}</span>
               </span>
-            </a>
+            </Link>
             {i < items.length - 1 ? <Icon name="plus" size={20} className="text-ink-400" /> : null}
           </div>
         ))}
       </div>
       <div className="flex flex-col gap-2 lg:items-end">
-        <p className={`text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>Total for {items.length} items</p>
+        <p className={`text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>{t("total_for_n_items", { count: items.length })}</p>
         <p className={`font-display text-2xl font-bold ${dark ? "text-gold-300" : "text-ink-800"}`}>{formatPrice(total)}</p>
         <button
           type="button"
           onClick={() => {
             items.forEach((x) => add({ slug: x.slug, name: x.name, size: x.size, price: x.price, image: x.images[0] }, 1, null));
-            toast(`${items.length} items added to cart`);
+            toast(t("n_items_added", { count: items.length }));
           }}
           className={btnClass("primary")}
         >
-          Add all to cart
+          {t("add_all_to_cart")}
         </button>
       </div>
     </div>

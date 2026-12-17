@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Link from "./Link";
+export { Breadcrumb, Stars } from "./Bits";
 import { Icon, WhatsAppIcon } from "./Icon";
 import { formatPrice } from "@/lib/catalog";
 
@@ -34,7 +35,7 @@ export function ButtonLink({ href, children, variant = "primary", size = "md", c
   );
 }
 
-export function WhatsAppButton({ href, children = "Chat on WhatsApp", size = "md", className = "" }: { href: string; children?: React.ReactNode; size?: BtnSize; className?: string }) {
+export function WhatsAppButton({ href, children, size = "md", className = "" }: { href: string; children: React.ReactNode; size?: BtnSize; className?: string }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={btnClass("whatsapp", size, className)}>
       <WhatsAppIcon size={18} />
@@ -55,19 +56,9 @@ export function Badge({ children, tone = "pure", className = "" }: { children: R
 }
 
 export function badgeTone(b: string): "sale" | "new" | "pure" {
-  if (/save|sale|%/i.test(b)) return "sale";
-  if (/new/i.test(b)) return "new";
+  if (/save|sale|%|بچت|رعایت/i.test(b)) return "sale";
+  if (/new|نیا|نئی|نئے/i.test(b)) return "new";
   return "pure";
-}
-
-export function Stars({ rating, size = 14, className = "" }: { rating: number; size?: number; className?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-0.5 text-gold-500 ${className}`} aria-label={`${rating} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name="star" size={size} fill={i <= Math.round(rating) ? "currentColor" : "none"} strokeWidth={1.4} />
-      ))}
-    </span>
-  );
 }
 
 export function Price({ price, oldPrice, className = "", dark }: { price: number; oldPrice?: number | null; className?: string; dark?: boolean }) {
@@ -96,33 +87,10 @@ export function ArrowLink({ href, children, dark }: { href: string; children: Re
   return (
     <Link href={href} className={`group inline-flex items-center gap-2 text-[15px] font-medium ${dark ? "text-ink-0" : "text-ink-800"}`}>
       <span className="link-underline">{children}</span>
-      <span className={`grid h-8 w-8 place-items-center rounded-full border transition-all duration-300 group-hover:translate-x-1 ${dark ? "border-ink-0/30" : "border-ink-300 group-hover:border-ink-800"}`}>
+      <span className={`grid h-8 w-8 place-items-center rounded-full border transition-all duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 ${dark ? "border-ink-0/30" : "border-ink-300 group-hover:border-ink-800"}`}>
         <Icon name="arrowRight" size={15} />
       </span>
     </Link>
-  );
-}
-
-export function Breadcrumb({ items, dark }: { items: { href?: string; label: string }[]; dark?: boolean }) {
-  return (
-    <nav aria-label="Breadcrumb" className={`text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>
-      <ol className="flex flex-wrap items-center gap-1.5">
-        {items.map((it, i) => (
-          <li key={i} className="flex items-center gap-1.5">
-            {it.href ? (
-              <Link href={it.href} className={`link-underline ${dark ? "hover:text-gold-300" : "hover:text-ink-800"}`}>
-                {it.label}
-              </Link>
-            ) : (
-              <span className={`${dark ? "text-ink-50" : "text-ink-800"} font-medium`} aria-current="page">
-                {it.label}
-              </span>
-            )}
-            {i < items.length - 1 ? <Icon name="chevronRight" size={14} className="opacity-60" /> : null}
-          </li>
-        ))}
-      </ol>
-    </nav>
   );
 }
 

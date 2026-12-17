@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./Link";
 import { useRouter } from "next/navigation";
+import { useI18n, useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { formatPrice, pointsValue } from "@/lib/catalog";
@@ -11,6 +12,7 @@ import { Icon } from "./Icon";
 import { btnClass } from "./ui";
 
 function PointsBadge({ points }: { points: number }) {
+  const t = useT();
   return (
     <div className="relative flex items-center gap-4">
       <motion.span
@@ -22,11 +24,11 @@ function PointsBadge({ points }: { points: number }) {
         <Icon name="star" size={30} fill="currentColor" strokeWidth={1.2} />
       </motion.span>
       <div>
-        <p className="text-overline text-gold-700">You earned</p>
+        <p className="text-overline text-gold-700">{t("you_earned")}</p>
         <p className="font-display text-3xl font-bold text-ink-800">
-          <CountUp to={points} /> points
+          <CountUp to={points} /> {t("points_word")}
         </p>
-        <p className="text-sm text-ink-500">Worth {formatPrice(pointsValue(points))} off a future order</p>
+        <p className="text-sm text-ink-500">{t("worth_off_future_order", { amount: formatPrice(pointsValue(points)) })}</p>
       </div>
     </div>
   );
@@ -48,6 +50,7 @@ export function ClaimPoints({
   signedInAs: string | null;
 }) {
   const router = useRouter();
+  const { t, tm } = useI18n();
   const [step, setStep] = useState<"form" | "code" | "done" | "skipped">("form");
   const [sent, setSent] = useState<CodeSent | null>(null);
   const [confirmSkip, setConfirmSkip] = useState(false);
@@ -61,9 +64,9 @@ export function ClaimPoints({
         <div className="flex flex-wrap items-center justify-between gap-6">
           <PointsBadge points={points} />
           <div className="max-w-sm text-sm text-herb-700">
-            <p className="font-semibold">✓ Saved to your account</p>
-            <p>Your points become usable once this order is delivered. Redeem them at checkout any time.</p>
-            <Link href="/account" className="mt-3 inline-block font-semibold underline">Go to my account →</Link>
+            <p className="font-semibold">{t("saved_to_account")}</p>
+            <p>{t("points_usable_after_delivery")}</p>
+            <Link href="/account" className="mt-3 inline-block font-semibold underline">{t("go_to_my_account")}</Link>
           </div>
         </div>
       </motion.div>
@@ -72,7 +75,7 @@ export function ClaimPoints({
   if (step === "skipped")
     return (
       <div className="rounded-2xl border border-ink-200 bg-white p-5 text-sm text-ink-500">
-        You skipped saving points for this order. Next time, <Link href="/account/register" className="font-semibold text-herb-600 underline">create an account</Link> before checkout to earn points automatically.
+        {t("skipped_saving_points")} <Link href="/account/register" className="font-semibold text-herb-600 underline">{t("create_an_account")}</Link> {t("before_checkout_earn")}
       </div>
     );
 
@@ -82,20 +85,20 @@ export function ClaimPoints({
         <div className="space-y-4">
           <PointsBadge points={points} />
           <p className="text-ink-600">
-            Every Rs. 1 you spend earns 1 point. <strong>Redeem them on your next order</strong> — just set a password and verify your email to keep them.
+            {t("points_how_it_works")}
           </p>
           <ul className="space-y-2 text-sm text-ink-600">
-            <li className="flex items-center gap-2"><Icon name="check" size={16} className="text-herb-500" /> Use points as a discount at checkout</li>
-            <li className="flex items-center gap-2"><Icon name="check" size={16} className="text-herb-500" /> Track all your orders in one place</li>
-            <li className="flex items-center gap-2"><Icon name="check" size={16} className="text-herb-500" /> Faster checkout next time</li>
+            <li className="flex items-center gap-2"><Icon name="check" size={16} className="text-herb-500" /> {t("points_perk_discount")}</li>
+            <li className="flex items-center gap-2"><Icon name="check" size={16} className="text-herb-500" /> {t("points_perk_track")}</li>
+            <li className="flex items-center gap-2"><Icon name="check" size={16} className="text-herb-500" /> {t("points_perk_faster")}</li>
           </ul>
         </div>
         <div className="rounded-2xl border border-ink-200 bg-white p-5 md:p-6">
           <AnimatePresence mode="wait">
             {signedInAs ? (
               <motion.div key="attach" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4 text-center">
-                <p className="font-display text-xl font-semibold">Add to your account?</p>
-                <p className="text-sm text-ink-500">You&apos;re signed in as {signedInAs}.</p>
+                <p className="font-display text-xl font-semibold">{t("add_to_your_account")}</p>
+                <p className="text-sm text-ink-500">{t("signed_in_as", { email: signedInAs })}</p>
                 {err ? <p className="text-sm text-danger">{err}</p> : null}
                 <button
                   type="button"
@@ -107,13 +110,13 @@ export function ClaimPoints({
                       setStep("done");
                       router.refresh();
                     } catch (e) {
-                      setErr((e as Error).message);
+                      setErr(tm((e as Error).message));
                     }
                     setLoading(false);
                   }}
                   className={btnClass("primary", "lg", "w-full")}
                 >
-                  Add {points.toLocaleString("en-PK")} points to my account
+                  {t("add_points_to_account", { count: points.toLocaleString("en-PK") })}
                 </button>
               </motion.div>
             ) : step === "code" && sent ? (
@@ -121,14 +124,14 @@ export function ClaimPoints({
             ) : (
               <motion.form
                 key="form"
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
                 className="space-y-4"
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const d = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
-                  if (d.password !== d.confirm) return setErr("Passwords don't match");
+                  if (d.password !== d.confirm) return setErr(t("passwords_dont_match"));
                   setLoading(true);
                   setErr("");
                   setNeedLogin(false);
@@ -137,49 +140,49 @@ export function ClaimPoints({
                     setSent(r);
                     setStep("code");
                   } catch (x) {
-                    setErr((x as Error).message);
+                    setErr(tm((x as Error).message));
                     if ((x as { status?: number }).status === 409) setNeedLogin(true);
                   }
                   setLoading(false);
                 }}
               >
-                <p className="font-display text-xl font-semibold">Save your points</p>
+                <p className="font-display text-xl font-semibold">{t("save_your_points")}</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="label" htmlFor="c-first">First name</label>
+                    <label className="label" htmlFor="c-first">{t("first_name")}</label>
                     <input id="c-first" name="firstName" required defaultValue={firstName} className="input" autoComplete="given-name" />
                   </div>
                   <div>
-                    <label className="label" htmlFor="c-last">Last name</label>
+                    <label className="label" htmlFor="c-last">{t("last_name")}</label>
                     <input id="c-last" name="lastName" defaultValue={lastName} className="input" autoComplete="family-name" />
                   </div>
                 </div>
                 <div>
-                  <label className="label" htmlFor="c-email">Email</label>
-                  <input id="c-email" name="email" type="email" required defaultValue={email ?? ""} className="input" autoComplete="email" placeholder="you@example.com" />
+                  <label className="label" htmlFor="c-email">{t("email")}</label>
+                  <input id="c-email" name="email" type="email" required defaultValue={email ?? ""} className="input" autoComplete="email" placeholder={t("email_placeholder")} />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="label" htmlFor="c-pass">Create password</label>
-                    <input id="c-pass" name="password" type="password" required minLength={8} className="input" autoComplete="new-password" placeholder="8+ characters" />
+                    <label className="label" htmlFor="c-pass">{t("create_password")}</label>
+                    <input id="c-pass" name="password" type="password" required minLength={8} className="input" autoComplete="new-password" placeholder={t("password_placeholder")} />
                   </div>
                   <div>
-                    <label className="label" htmlFor="c-confirm">Confirm password</label>
+                    <label className="label" htmlFor="c-confirm">{t("confirm_password")}</label>
                     <input id="c-confirm" name="confirm" type="password" required minLength={8} className="input" autoComplete="new-password" />
                   </div>
                 </div>
                 {err ? (
                   <p className="text-sm text-danger">
                     {err}{" "}
-                    {needLogin ? <Link href={`/account/login?next=${encodeURIComponent(`/order/${orderNo}`)}`} className="font-semibold underline">Sign in</Link> : null}
+                    {needLogin ? <Link href={`/account/login?next=${encodeURIComponent(`/order/${orderNo}`)}`} className="font-semibold underline">{t("sign_in")}</Link> : null}
                   </p>
                 ) : null}
                 <button disabled={loading} className={btnClass("primary", "lg", "w-full")}>
                   {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="mail" size={18} />}
-                  {loading ? "Sending code…" : "Send verification code"}
+                  {loading ? t("sending_code") : t("send_verification_code")}
                 </button>
                 <button type="button" onClick={() => setConfirmSkip(true)} className="w-full text-center text-sm text-ink-500 hover:text-ink-800">
-                  Skip for now
+                  {t("skip_for_now")}
                 </button>
               </motion.form>
             )}
@@ -192,10 +195,10 @@ export function ClaimPoints({
           <motion.div className="fixed inset-0 z-[400] grid place-items-center bg-ink-900/50 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirmSkip(false)}>
             <motion.div role="alertdialog" aria-labelledby="skip-title" initial={{ y: 16, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 8, opacity: 0 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} className="w-full max-w-sm rounded-3xl bg-white p-6 text-center" onClick={(e) => e.stopPropagation()}>
               <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand-500"><Icon name="star" size={26} /></span>
-              <p id="skip-title" className="font-display text-xl font-semibold">Lose {points.toLocaleString("en-PK")} points?</p>
-              <p className="mt-2 text-sm text-ink-500">If you skip, the points from this order ({formatPrice(pointsValue(points))} value) can&apos;t be added later.</p>
+              <p id="skip-title" className="font-display text-xl font-semibold">{t("lose_n_points", { count: points.toLocaleString("en-PK") })}</p>
+              <p className="mt-2 text-sm text-ink-500">{t("skip_points_warning", { amount: formatPrice(pointsValue(points)) })}</p>
               <div className="mt-5 grid gap-2">
-                <button type="button" onClick={() => setConfirmSkip(false)} className={btnClass("primary", "md", "w-full")}>Keep my points</button>
+                <button type="button" onClick={() => setConfirmSkip(false)} className={btnClass("primary", "md", "w-full")}>{t("keep_my_points")}</button>
                 <button
                   type="button"
                   onClick={async () => {
@@ -205,7 +208,7 @@ export function ClaimPoints({
                   }}
                   className={btnClass("ghost", "md", "w-full")}
                 >
-                  Skip and lose points
+                  {t("skip_and_lose_points")}
                 </button>
               </div>
             </motion.div>

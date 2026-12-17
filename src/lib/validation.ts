@@ -22,7 +22,7 @@ export const orderSchema = z.object({
   notes: opt(500),
   payment: z.enum(["cod", "jazzcash", "easypaisa", "bank"]),
   items: z
-    .array(z.object({ slug: z.string().min(1).max(80), size: z.string().max(40).optional(), qty: z.number().int().min(1).max(20) }))
+    .array(z.object({ slug: z.string().min(1).max(80), size: z.string().max(60).optional(), vi: z.number().int().min(0).max(20).optional(), qty: z.number().int().min(1).max(20) }))
     .min(1, "Your cart is empty")
     .max(30),
 });

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { S, THEME_PRESETS, googleFontsUrl } from "@/lib/site-settings";
 import { Icon } from "./Icon";
+import { useT } from "./I18nProvider";
 
 type Mode = "light" | "dark";
 type Swatch = { id: string; name: string; note: string; bg: string; action: string; accent: string; darkBg: string; darkAction: string; darkAccent: string };
@@ -57,6 +58,7 @@ function applyMode(m: Mode) {
 
 /** Header button: pick one of six themes and light or dark. Both choices are remembered on this device. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const tr = useT();
   const t = S().theme;
   const palettesOn = t.allowPalettes !== false;
   const [mode, setMode] = useState<Mode | null>(null);
@@ -87,7 +89,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   if (!palettesOn) {
     const next: Mode = mode === "dark" ? "light" : "dark";
     return (
-      <button type="button" onClick={() => { applyMode(next); setMode(next); }} aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"} className={`relative grid h-11 w-11 place-items-center overflow-hidden rounded-full hover:bg-ink-100 ${className}`}>
+      <button type="button" onClick={() => { applyMode(next); setMode(next); }} aria-label={mode === "dark" ? tr("switch_to_light") : tr("switch_to_dark")} className={`relative grid h-11 w-11 place-items-center overflow-hidden rounded-full hover:bg-ink-100 ${className}`}>
         <Icon name={mode === "dark" ? "sun" : "moon"} size={20} />
       </button>
     );
@@ -101,8 +103,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label="Change theme"
-        title="Theme"
+        aria-label={tr("change_theme")}
+        title={tr("theme")}
         className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink-100"
       >
         <span className="relative block h-[22px] w-[22px] overflow-hidden rounded-full border border-ink-300" aria-hidden>
@@ -113,19 +115,19 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         {open ? (
           <motion.div
             role="dialog"
-            aria-label="Choose a theme"
+            aria-label={tr("choose_a_theme")}
             initial={{ opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.15 } }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0 top-[calc(100%+10px)] z-[260] w-[min(92vw,360px)] origin-top-right rounded-[var(--radius-card)] border border-ink-200 bg-ink-0 p-5 shadow-[var(--shadow-lift)]"
+            className="absolute end-0 top-[calc(100%+10px)] z-[260] w-[min(92vw,360px)] origin-top-right rtl:origin-top-left rounded-[var(--radius-card)] border border-ink-200 bg-ink-0 p-5 shadow-[var(--shadow-lift)]"
             data-lenis-prevent
           >
-            <p className="font-display text-[20px] text-ink-800">Theme</p>
-            <p className="mt-1 text-[13px] text-ink-500">Your choice is saved on this device.</p>
+            <p className="font-display text-[20px] text-ink-800">{tr("theme")}</p>
+            <p className="mt-1 text-[13px] text-ink-500">{tr("theme_saved_on_device")}</p>
 
             {t.allowToggle ? (
-              <div className="mt-4 grid grid-cols-2 gap-1 rounded-[var(--radius-btn)] bg-ink-100 p-1" role="radiogroup" aria-label="Light or dark">
+              <div className="mt-4 grid grid-cols-2 gap-1 rounded-[var(--radius-btn)] bg-ink-100 p-1" role="radiogroup" aria-label={tr("light_or_dark")}>
                 {(["light", "dark"] as Mode[]).map((m) => (
                   <button
                     key={m}
@@ -135,13 +137,13 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
                     onClick={() => { applyMode(m); setMode(m); }}
                     className={`flex h-10 items-center justify-center gap-2 rounded-[var(--radius-btn)] text-[14px] transition-colors ${mode === m ? "bg-ink-0 text-ink-800 shadow-[var(--shadow-soft)]" : "text-ink-500 hover:text-ink-800"}`}
                   >
-                    <Icon name={m === "dark" ? "moon" : "sun"} size={16} /> {m === "dark" ? "Dark" : "Light"}
+                    <Icon name={m === "dark" ? "moon" : "sun"} size={16} /> {m === "dark" ? tr("dark") : tr("light")}
                   </button>
                 ))}
               </div>
             ) : null}
 
-            <ul className="mt-4 grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Colour theme">
+            <ul className="mt-4 grid grid-cols-2 gap-2.5" role="radiogroup" aria-label={tr("colour_theme")}>
               {list.map((sw) => {
                 const on = palette === sw.id;
                 const dark = mode === "dark";
@@ -152,18 +154,18 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
                       role="radio"
                       aria-checked={on}
                       onClick={() => { applyPalette(sw.id); setPalette(sw.id); }}
-                      className={`group w-full rounded-[calc(var(--radius-card)*0.6)] border p-2.5 text-left transition-colors ${on ? "border-ink-800" : "border-ink-200 hover:border-ink-400"}`}
+                      className={`group w-full rounded-[calc(var(--radius-card)*0.6)] border p-2.5 text-start transition-colors ${on ? "border-ink-800" : "border-ink-200 hover:border-ink-400"}`}
                     >
                       <span className="relative flex h-14 items-end gap-1.5 overflow-hidden rounded-[calc(var(--radius-card)*0.4)] p-2" style={{ background: dark ? sw.darkBg : sw.bg }}>
                         <span className="h-full flex-1 rounded-[3px]" style={{ background: dark ? sw.darkAction : sw.action }} />
                         <span className="h-2/3 w-4 rounded-[3px]" style={{ background: dark ? sw.darkAccent : sw.accent }} />
                         {on ? (
-                          <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink-800 text-ink-0">
+                          <span className="absolute end-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink-800 text-ink-0">
                             <Icon name="check" size={12} />
                           </span>
                         ) : null}
                       </span>
-                      <span className="mt-2 block text-[13.5px] font-medium text-ink-800">{sw.name}</span>
+                      <span className="mt-2 block text-[13.5px] font-medium text-ink-800">{tr(`theme_${sw.id.replace(/-/g, "_")}`)}</span>
                     </button>
                   </li>
                 );

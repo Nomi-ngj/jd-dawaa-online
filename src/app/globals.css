@@ -222,3 +222,17 @@ html.lenis, html.lenis body { height: auto; }
 .velvet-deep { background:
   radial-gradient(80% 70% at 0% 0%, color-mix(in oklab, var(--t-accent) 22%, transparent) 0%, transparent 60%),
   linear-gradient(150deg, color-mix(in oklab, var(--t-action) 78%, black) 0%, color-mix(in oklab, var(--t-action) 48%, black) 100%); }
+
+/* ---- Right-to-left languages (Urdu, Arabic…) ---- */
+[dir="rtl"] * { letter-spacing: 0 !important; }
+[dir="rtl"] .italic, [dir="rtl"] em { font-style: normal; }
+/* hover nudges point the reading direction */
+[dir="rtl"] .group:hover .group-hover\:translate-x-1,
+[dir="rtl"] .group\/btn:hover .group-hover\/btn\:translate-x-1 { --tw-translate-x: calc(var(--spacing) * -1); }
+[dir="rtl"] .group:hover .group-hover\:translate-x-1\.5 { --tw-translate-x: calc(var(--spacing) * -1.5); }
+[dir="rtl"] .group:hover .group-hover\:translate-x-2 { --tw-translate-x: calc(var(--spacing) * -2); }
+/* Nastaliq needs room above and below its letters */
+html[lang="ur"] body { line-height: 2.1; }
+html[lang="ur"] :is(h1, h2, h3, h4, .font-display, .text-display, .text-h1, .text-h2, .text-h3) { line-height: 1.75 !important; }
+html[lang="ur"] :is(button, .input, select, label, .label) { line-height: 1.9; }
+html[lang="ur"] .input { height: 56px; }

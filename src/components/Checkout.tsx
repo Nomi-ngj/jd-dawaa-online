@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "./Link";
+import { useLangRouter } from "./useLangRouter";
+import { useI18n, useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { S, CITIES, PAYMENT_METHODS, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
@@ -15,6 +16,7 @@ import { CartSkeleton, FormSkeleton } from "./Skeletons";
 
 function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: number }) {
   const { cart, subtotal } = useStore();
+  const t = useT();
   const delivery = deliveryFor(subtotal);
   const earn = pointsFor(subtotal - discount);
   return (
@@ -26,7 +28,7 @@ function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: numb
               <span className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={l.image} alt="" className="h-14 w-14 rounded-xl object-cover" />
-                <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-ink-700 px-1 text-[11px] font-bold text-white">{l.qty}</span>
+                <span className="absolute -end-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-ink-700 px-1 text-[11px] font-bold text-white">{l.qty}</span>
               </span>
               <span className="flex-1 text-sm">
                 <span className="block font-medium text-ink-800">{l.name}</span>
@@ -39,7 +41,7 @@ function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: numb
       ) : null}
       <dl className="space-y-2 border-t border-ink-200 pt-4 text-[15px]">
         <div className="flex justify-between">
-          <dt className="text-ink-500">Subtotal</dt>
+          <dt className="text-ink-500">{t("subtotal")}</dt>
           <dd className="font-medium">
             <RollingNumber value={subtotal} format={formatPrice} />
           </dd>
@@ -47,17 +49,17 @@ function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: numb
         <AnimatePresence initial={false}>
           {discount ? (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="flex justify-between text-herb-600">
-              <dt>Points discount</dt>
+              <dt>{t("points_discount")}</dt>
               <dd className="font-medium">− {formatPrice(discount)}</dd>
             </motion.div>
           ) : null}
         </AnimatePresence>
         <div className="flex justify-between">
-          <dt className="text-ink-500">Delivery</dt>
-          <dd className="font-medium">{delivery === 0 ? <span className="text-herb-600">Free</span> : formatPrice(delivery)}</dd>
+          <dt className="text-ink-500">{t("delivery")}</dt>
+          <dd className="font-medium">{delivery === 0 ? <span className="text-herb-600">{t("free")}</span> : formatPrice(delivery)}</dd>
         </div>
         <div className="flex justify-between border-t border-ink-200 pt-3 text-lg">
-          <dt className="font-semibold">Total</dt>
+          <dt className="font-semibold">{t("total")}</dt>
           <dd className="font-bold text-brand-500">
             <RollingNumber value={subtotal - discount + delivery} format={formatPrice} />
           </dd>
@@ -65,7 +67,7 @@ function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: numb
       </dl>
       {earn > 0 ? (
         <p className="flex items-center gap-2 rounded-xl bg-gold-100 px-3 py-2 text-sm text-gold-700">
-          <Icon name="star" size={16} fill="currentColor" /> You&apos;ll earn <strong><RollingNumber value={earn} /></strong> loyalty points
+          <Icon name="star" size={16} fill="currentColor" /> {t("you_will_earn_points", { points: earn.toLocaleString("en-PK") })}
         </p>
       ) : null}
     </div>
@@ -74,6 +76,7 @@ function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: numb
 
 export function CartPageView() {
   const { cart, subtotal, setQty, remove, hydrated } = useStore();
+  const t = useT();
   if (!hydrated) return <CartSkeleton />;
   if (!cart.length)
     return (
@@ -81,10 +84,10 @@ export function CartPageView() {
         <span className="grid h-20 w-20 place-items-center rounded-full bg-herb-50 text-herb-500">
           <Icon name="cart" size={36} />
         </span>
-        <p className="font-display text-2xl font-semibold">Your cart is empty</p>
-        <p className="text-ink-500">Looks like you haven&apos;t added anything yet.</p>
+        <p className="font-display text-2xl font-semibold">{t("your_cart_is_empty")}</p>
+        <p className="text-ink-500">{t("nothing_added_yet")}</p>
         <Link href="/shop" className={btnClass("primary", "lg")}>
-          Start Shopping
+          {t("start_shopping")}
         </Link>
       </div>
     );
@@ -108,11 +111,11 @@ export function CartPageView() {
                     {l.size} • {formatPrice(l.price)}
                   </p>
                   <button type="button" onClick={() => remove(l.slug, l.size)} className="mt-2 inline-flex items-center gap-1 text-sm text-ink-500 hover:text-danger">
-                    <Icon name="trash" size={14} /> Remove
+                    <Icon name="trash" size={14} /> {t("remove")}
                   </button>
                 </div>
                 <QtyStepper value={l.qty} onChange={(v) => setQty(l.slug, l.size, v)} />
-                <span className="w-24 text-right font-bold text-ink-800">
+                <span className="w-24 text-end font-bold text-ink-800">
                   <RollingNumber value={l.price * l.qty} format={formatPrice} />
                 </span>
               </motion.li>
@@ -120,17 +123,17 @@ export function CartPageView() {
           </AnimatePresence>
         </ul>
         <Link href="/shop" className="inline-flex items-center gap-1 text-sm font-semibold text-herb-600 hover:underline">
-          <Icon name="chevronLeft" size={16} /> Continue shopping
+          <Icon name="chevronLeft" size={16} /> {t("continue_shopping")}
         </Link>
       </div>
       <aside className="h-fit rounded-2xl border border-ink-200 bg-white p-6 lg:sticky lg:top-32">
-        <h2 className="mb-4 font-display text-xl font-semibold">Order Summary</h2>
+        <h2 className="mb-4 font-display text-xl font-semibold">{t("order_summary")}</h2>
         <Summary compact />
         <Link href="/checkout" className={btnClass("primary", "lg", "mt-6 w-full")}>
-          Proceed to Checkout
+          {t("proceed_to_checkout")}
         </Link>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-500">
-          <Icon name="lock" size={14} /> Secure checkout • Cash on Delivery
+          <Icon name="lock" size={14} /> {t("secure_checkout")}
         </p>
       </aside>
     </div>
@@ -138,7 +141,8 @@ export function CartPageView() {
 }
 
 export function CheckoutView() {
-  const router = useRouter();
+  const router = useLangRouter();
+  const { t, tm } = useI18n();
   const { cart, clear, hydrated, subtotal } = useStore();
   const [payment, setPayment] = useState("cod");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -159,9 +163,9 @@ export function CheckoutView() {
   if (!cart.length)
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-ink-300 bg-white px-6 py-16 text-center">
-        <p className="font-display text-2xl font-semibold">Your cart is empty</p>
+        <p className="font-display text-2xl font-semibold">{t("your_cart_is_empty")}</p>
         <Link href="/shop" className={btnClass("primary", "lg")}>
-          Browse products
+          {t("browse_products")}
         </Link>
       </div>
     );
@@ -170,11 +174,11 @@ export function CheckoutView() {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
     const errs: Record<string, string> = {};
-    if (!d.firstName || !d.firstName.trim()) errs.firstName = "Please enter your first name";
-    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) errs.email = "Please enter a valid email";
-    if (!/^(\+?92|0)?3\d{2}[-\s]?\d{7}$/.test((d.phone || "").replace(/\s/g, ""))) errs.phone = "Enter a valid mobile number, e.g. 0300-1234567";
-    if (!d.city) errs.city = "Please select your city";
-    if (!d.address || d.address.trim().length < 8) errs.address = "Please enter your full address";
+    if (!d.firstName || !d.firstName.trim()) errs.firstName = t("error_please_enter_your_first_name");
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) errs.email = t("error_please_enter_a_valid_email");
+    if (!/^(\+?92|0)?3\d{2}[-\s]?\d{7}$/.test((d.phone || "").replace(/\s/g, ""))) errs.phone = t("error_enter_valid_mobile");
+    if (!d.city) errs.city = t("error_please_select_your_city");
+    if (!d.address || d.address.trim().length < 8) errs.address = t("error_please_enter_your_full_address");
     setErrors(errs);
     if (Object.keys(errs).length) {
       document.getElementById(Object.keys(errs)[0])?.focus();
@@ -186,14 +190,14 @@ export function CheckoutView() {
       const r = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, payment, redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, qty: l.qty })) }),
+        body: JSON.stringify({ ...d, payment, redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error || "Could not place order");
       clear();
       router.push(`/order/${res.orderNo}`);
     } catch (x) {
-      setServerErr((x as Error).message);
+      setServerErr(tm((x as Error).message));
       setSubmitting(false);
     }
   }
@@ -204,7 +208,7 @@ export function CheckoutView() {
       <div className="rounded-2xl border border-ink-200 bg-white lg:hidden">
         <button type="button" onClick={() => setShowSummary(!showSummary)} className="flex w-full items-center justify-between p-4 font-semibold" aria-expanded={showSummary}>
           <span className="flex items-center gap-2">
-            <Icon name="cart" size={18} /> {showSummary ? "Hide" : "Show"} order summary
+            <Icon name="cart" size={18} /> {showSummary ? t("hide_order_summary") : t("show_order_summary")}
           </span>
           <span className="text-brand-500">{formatPrice(subtotal - discount + deliveryFor(subtotal))}</span>
         </button>
@@ -224,78 +228,78 @@ export function CheckoutView() {
           <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-gold-300 bg-gradient-to-r from-gold-100 to-white p-5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold-500 text-on-accent"><Icon name="star" size={22} fill="currentColor" /></span>
             <div className="min-w-[180px] flex-1">
-              <p className="font-semibold text-ink-800">Hi {me.customer.firstName}, you have {available.toLocaleString("en-PK")} points</p>
+              <p className="font-semibold text-ink-800">{t("hi_you_have_points", { name: me.customer.firstName, points: available.toLocaleString("en-PK") })}</p>
               <p className="text-sm text-ink-500">
-                {redeemable ? `Use ${redeemable.toLocaleString("en-PK")} points to save ${formatPrice(pointsValue(redeemable))} on this order.` : available < S().loyalty.minRedeem ? `You can redeem once you have ${S().loyalty.minRedeem} points.` : "Add more items to use your points."}
-                {me.balance?.pending ? ` (${me.balance.pending.toLocaleString("en-PK")} more pending delivery)` : ""}
+                {redeemable ? t("use_points_to_save", { points: redeemable.toLocaleString("en-PK"), amount: formatPrice(pointsValue(redeemable)) }) : available < S().loyalty.minRedeem ? t("redeem_once_you_have", { points: S().loyalty.minRedeem }) : t("add_more_to_use_points")}
+                {me.balance?.pending ? t("more_pending_delivery", { points: me.balance.pending.toLocaleString("en-PK") }) : ""}
               </p>
             </div>
             {redeemable ? (
-              <button type="button" role="switch" aria-checked={usePoints} onClick={() => setUsePoints(!usePoints)} className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${usePoints ? "bg-herb-500" : "bg-ink-300"}`} aria-label="Use points">
-                <motion.span layout transition={{ type: "spring", stiffness: 500, damping: 35 }} className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow ${usePoints ? "right-1" : "left-1"}`} />
+              <button type="button" role="switch" aria-checked={usePoints} onClick={() => setUsePoints(!usePoints)} className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${usePoints ? "bg-herb-500" : "bg-ink-300"}`} aria-label={t("use_points")}>
+                <motion.span layout transition={{ type: "spring", stiffness: 500, damping: 35 }} className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow ${usePoints ? "end-1" : "start-1"}`} />
               </button>
             ) : null}
           </section>
         ) : (
           <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink-200 bg-white p-4 text-sm">
             <Icon name="star" size={18} className="text-gold-500" fill="currentColor" />
-            <span className="flex-1 text-ink-600">Earn {pointsFor(subtotal).toLocaleString("en-PK")} points on this order. Have an account?</span>
-            <Link href="/account/login?next=/checkout" className="font-semibold text-herb-600 hover:underline">Sign in</Link>
+            <span className="flex-1 text-ink-600">{t("earn_points_have_account", { points: pointsFor(subtotal).toLocaleString("en-PK") })}</span>
+            <Link href="/account/login?next=/checkout" className="font-semibold text-herb-600 hover:underline">{t("sign_in")}</Link>
           </section>
         )}
         <section className="rounded-2xl border border-ink-200 bg-white p-6">
           <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">1</span> Contact
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">1</span> {t("step_contact")}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="First name" name="firstName" required autoComplete="given-name" error={errors.firstName} defaultValue={me.customer?.firstName} />
-            <Field label="Last name" name="lastName" autoComplete="family-name" defaultValue={me.customer?.lastName} />
-            <Field label="Mobile number" name="phone" type="tel" required autoComplete="tel" placeholder="03XX-XXXXXXX" error={errors.phone} defaultValue={me.customer?.phone ?? undefined} />
-            <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} defaultValue={me.customer?.email} />
-            {!me.customer ? <p className="text-xs text-ink-500 sm:col-span-2">Add your email to save the loyalty points from this order after checkout.</p> : null}
+            <Field label={t("first_name")} name="firstName" required autoComplete="given-name" error={errors.firstName} defaultValue={me.customer?.firstName} />
+            <Field label={t("last_name")} name="lastName" autoComplete="family-name" defaultValue={me.customer?.lastName} />
+            <Field label={t("mobile_number")} name="phone" type="tel" required autoComplete="tel" placeholder={t("phone_placeholder")} error={errors.phone} defaultValue={me.customer?.phone ?? undefined} />
+            <Field label={t("email")} name="email" type="email" autoComplete="email" error={errors.email} defaultValue={me.customer?.email} />
+            {!me.customer ? <p className="text-xs text-ink-500 sm:col-span-2">{t("add_email_to_save_points")}</p> : null}
           </div>
         </section>
         <section className="rounded-2xl border border-ink-200 bg-white p-6">
           <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">2</span> Delivery address
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">2</span> {t("step_delivery_address")}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="City" name="city" required error={errors.city}>
+            <Field label={t("city")} name="city" required error={errors.city}>
               <select id="city" name="city" className="input" defaultValue="">
                 <option value="" disabled>
-                  Select your city
+                  {t("select_your_city")}
                 </option>
                 {CITIES.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>
             </Field>
-            <Field label="Area / Town" name="area" autoComplete="address-level3" />
-            <Field label="Full address" name="address" required autoComplete="street-address" placeholder="House #, street, block…" error={errors.address} className="sm:col-span-2" />
-            <Field label="Nearby landmark" name="landmark" className="sm:col-span-2" />
-            <Field label="Order notes" name="notes" className="sm:col-span-2">
-              <textarea id="notes" name="notes" className="input" placeholder="Anything we should know? (e.g. call before delivery)" />
+            <Field label={t("area_town")} name="area" autoComplete="address-level3" />
+            <Field label={t("full_address")} name="address" required autoComplete="street-address" placeholder={t("address_placeholder")} error={errors.address} className="sm:col-span-2" />
+            <Field label={t("nearby_landmark")} name="landmark" className="sm:col-span-2" />
+            <Field label={t("order_notes")} name="notes" className="sm:col-span-2">
+              <textarea id="notes" name="notes" className="input" placeholder={t("order_notes_placeholder")} />
             </Field>
           </div>
         </section>
         <section className="rounded-2xl border border-ink-200 bg-white p-6">
           <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">3</span> Payment
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">3</span> {t("step_payment")}
           </h2>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3" role="radiogroup">
             {PAYMENT_METHODS.map((m) => {
               const on = payment === m.id;
               return (
-                <button key={m.id} type="button" role="radio" aria-checked={on} onClick={() => setPayment(m.id)} className={`relative flex items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${on ? "border-herb-500 bg-herb-50" : "border-ink-200 hover:border-herb-300"}`}>
+                <button key={m.id} type="button" role="radio" aria-checked={on} onClick={() => setPayment(m.id)} className={`relative flex items-start gap-3 rounded-2xl border p-4 text-start transition-colors ${on ? "border-herb-500 bg-herb-50" : "border-ink-200 hover:border-herb-300"}`}>
                   <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${on ? "border-herb-500" : "border-ink-300"}`}>
                     <AnimatePresence>{on ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="h-2.5 w-2.5 rounded-full bg-herb-500" /> : null}</AnimatePresence>
                   </span>
                   <span>
                     <span className="flex items-center gap-2 font-semibold text-ink-800">
-                      {m.name}
-                      {m.popular ? <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-gold-700">Most popular</span> : null}
+                      {t(`pay_${m.id}`)}
+                      {m.popular ? <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-semibold text-gold-700">{t("most_popular")}</span> : null}
                     </span>
-                    <span className="text-sm text-ink-500">{m.note}</span>
+                    <span className="text-sm text-ink-500">{t(`pay_${m.id}_note`)}</span>
                   </span>
                 </button>
               );
@@ -305,27 +309,27 @@ export function CheckoutView() {
       </div>
 
       <aside className="h-fit space-y-5 rounded-2xl border border-ink-200 bg-white p-6 lg:sticky lg:top-32">
-        <h2 className="hidden font-display text-xl font-semibold lg:block">Your order</h2>
+        <h2 className="hidden font-display text-xl font-semibold lg:block">{t("your_order")}</h2>
         <div className="hidden lg:block">
           <Summary discount={discount} />
         </div>
         {serverErr ? <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{serverErr}</p> : null}
         <button disabled={submitting} className={btnClass("primary", "lg", "w-full")}>
           {submitting ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="lock" size={18} />}
-          {submitting ? "Placing order…" : "Place Order"}
+          {submitting ? t("placing_order") : t("place_order")}
         </button>
         <ul className="grid grid-cols-2 gap-2 text-xs text-ink-500">
           <li className="flex items-center gap-1.5">
-            <Icon name="cash" size={14} className="text-herb-500" /> Pay on delivery
+            <Icon name="cash" size={14} className="text-herb-500" /> {t("pay_on_delivery")}
           </li>
           <li className="flex items-center gap-1.5">
-            <Icon name="shield" size={14} className="text-herb-500" /> 100% genuine
+            <Icon name="shield" size={14} className="text-herb-500" /> {t("genuine_100")}
           </li>
           <li className="flex items-center gap-1.5">
-            <Icon name="truck" size={14} className="text-herb-500" /> 2–5 day delivery
+            <Icon name="truck" size={14} className="text-herb-500" /> {t("delivery_2_5_days")}
           </li>
           <li className="flex items-center gap-1.5">
-            <Icon name="refresh" size={14} className="text-herb-500" /> Easy returns
+            <Icon name="refresh" size={14} className="text-herb-500" /> {t("easy_returns")}
           </li>
         </ul>
       </aside>

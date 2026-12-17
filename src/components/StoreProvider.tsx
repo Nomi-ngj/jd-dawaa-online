@@ -168,7 +168,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ))}
       </div>
       {/* Toasts */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[500] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:right-6 md:top-24 md:bottom-auto md:items-end">
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[500] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:end-6 md:top-24 md:bottom-auto md:items-end">
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
@@ -185,7 +185,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 <Icon name={t.tone === "error" ? "close" : t.tone === "info" ? "leaf" : "check"} size={14} strokeWidth={2.4} />
               </span>
               <span>{t.text}</span>
-              <motion.span className="absolute bottom-0 left-0 h-0.5 bg-gold-500" initial={{ width: "100%" }} animate={{ width: "0%" }} transition={{ duration: 3.2, ease: "linear" }} />
+              <motion.span className="absolute bottom-0 start-0 h-0.5 bg-gold-500" initial={{ width: "100%" }} animate={{ width: "0%" }} transition={{ duration: 3.2, ease: "linear" }} />
             </motion.div>
           ))}
         </AnimatePresence>

@@ -1,0 +1,33 @@
+{
+ "label": "Other pages",
+ "texts": {
+  "results_for": "Results for “{q}”",
+  "no_products_found": "No products found",
+  "search_try_another_word": "Try a different word like “almond”, “hair” or “syrup”, or ask us on WhatsApp.",
+  "browse_all_products": "Browse all products",
+  "checkout_intro": "No account needed. Pay with Cash on Delivery or mobile wallet.",
+  "track_your_order": "Track your order",
+  "track_intro": "Enter your order number and the phone number you used at checkout. No login needed.",
+  "your_wishlist": "Your Wishlist",
+  "on_this_page": "On this page",
+  "policy_delivery": "Delivery",
+  "policy_delivery_1": "We deliver to all cities and most towns across Pakistan through trusted courier partners.",
+  "policy_delivery_2": "Orders are usually dispatched within 24 hours (working days) and delivered in 2–5 working days.",
+  "policy_delivery_3": "Delivery is free on orders above {free_over}. Otherwise a flat delivery charge of {fee} applies.",
+  "policy_payment": "Payment",
+  "policy_payment_1": "Cash on Delivery is available everywhere we deliver.",
+  "policy_payment_2": "You can also pay via JazzCash, Easypaisa or bank transfer. We'll share account details on WhatsApp after you order.",
+  "policy_packaging": "Packaging",
+  "policy_packaging_1": "All products are sealed and packed securely. Men's vitality products are shipped in plain, unbranded packaging for your privacy.",
+  "policy_returns": "Returns & Replacements",
+  "policy_returns_1": "If your parcel arrives damaged, leaking or incorrect, send us a photo on WhatsApp within 48 hours of delivery and we'll replace it free of charge.",
+  "policy_returns_2": "For hygiene reasons, opened products cannot be returned unless they were damaged or incorrect.",
+  "policy_returns_3": "Unopened products can be returned within 7 days. Return shipping is paid by the customer.",
+  "policy_cancellations": "Cancellations",
+  "policy_cancellations_1": "You can cancel your order any time before it is shipped by messaging us on WhatsApp with your order number.",
+  "policy_last_updated": "Last updated: December 2026",
+  "page_not_found": "Page not found",
+  "page_not_found_text": "The page you're looking for has moved or doesn't exist. Let's get you back to something good.",
+  "back_to_shop": "Back to Shop"
+ }
+}

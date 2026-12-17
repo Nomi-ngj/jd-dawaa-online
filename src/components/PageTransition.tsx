@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "./I18nProvider";
 import { AccountSkeleton, CartSkeleton, FormSkeleton, HomeSkeleton, PageSkeleton, ProductSkeleton, ShopSkeleton } from "./Skeletons";
 
 export function Aurora({ className = "", fast }: { className?: string; fast?: boolean }) {
@@ -66,6 +67,7 @@ function SkeletonFor({ kind }: { kind: Kind }) {
  * skeleton shaped like that page. It stays until the new page has arrived, then fades away.
  */
 export function PageTransition() {
+  const { path: strip } = useI18n();
   const pathname = usePathname();
   const search = useSearchParams();
   const [pending, setPending] = useState<{ kind: Kind; top: number } | null>(null);
@@ -81,7 +83,7 @@ export function PageTransition() {
     const onClick = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as HTMLElement).closest("a");
-      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      if (!a || a.target === "_blank" || a.hasAttribute("download") || a.hasAttribute("hreflang")) return;
       const href = a.getAttribute("href");
       if (!href || href.startsWith("#") || /^(https?:|mailto:|tel:)/.test(href)) return;
       const url = new URL(href, location.href);
@@ -91,7 +93,7 @@ export function PageTransition() {
       target.current = url.pathname + url.search;
       const header = document.querySelector("header");
       const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-      setPending({ kind: kindFor(url.pathname), top });
+      setPending({ kind: kindFor(strip(url.pathname)), top });
     };
     // capture phase so this runs before next/link handles the click
     document.addEventListener("click", onClick, true);

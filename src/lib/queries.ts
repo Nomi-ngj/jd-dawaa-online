@@ -224,7 +224,7 @@ export type NewOrder = {
   landmark?: string | null;
   payment: string;
   notes?: string | null;
-  items: { slug: string; size?: string; qty: number }[];
+  items: { slug: string; size?: string; vi?: number; qty: number }[];
 };
 
 export async function createOrder(input: NewOrder) {
@@ -235,7 +235,8 @@ export async function createOrder(input: NewOrder) {
   for (const line of input.items) {
     const p = products.find((x) => x.slug === line.slug);
     if (!p) throw new Error(`Product not available: ${line.slug}`);
-    const v = p.variants.find((x) => x.size === line.size);
+    // the size option by its number (works in every language), else by its English name
+    const v = (line.vi !== undefined ? p.variants[line.vi] : undefined) ?? p.variants.find((x) => x.size === line.size);
     const price = v ? v.price : p.price;
     const size = v ? v.size : p.size;
     const qty = Math.max(1, Math.min(20, Math.floor(line.qty)));

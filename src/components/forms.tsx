@@ -2,14 +2,15 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { CITIES, CONCERNS, S } from "@/lib/catalog";
+import { CITIES, CONCERNS } from "@/lib/catalog";
 import { Icon } from "./Icon";
 import { btnClass } from "./ui";
+import { useT, useTm } from "./I18nProvider";
 
 async function postJSON(url: string, body: unknown) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
+  if (!r.ok) throw new Error(d.error || "");
   return d;
 }
 
@@ -18,10 +19,11 @@ function fd(form: HTMLFormElement) {
 }
 
 export function Field({ label, name, type = "text", required, placeholder, children, error, className = "", autoComplete, defaultValue }: { label: string; name: string; type?: string; required?: boolean; placeholder?: string; children?: React.ReactNode; error?: string; className?: string; autoComplete?: string; defaultValue?: string }) {
+  const t = useT();
   return (
     <div className={className}>
       <label htmlFor={name} className="label">
-        {label} {required ? <span className="text-brand-500">*</span> : <span className="text-ink-400">(optional)</span>}
+        {label} {required ? <span className="text-brand-500">*</span> : <span className="text-ink-400">{t("optional")}</span>}
       </label>
       {children ?? <input id={name} name={name} type={type} required={required} placeholder={placeholder} autoComplete={autoComplete} defaultValue={defaultValue} className="input" />}
       <AnimatePresence>
@@ -48,9 +50,11 @@ function Success({ title, text }: { title: string; text: string }) {
 }
 
 export function NewsletterForm({ dark }: { dark?: boolean }) {
+  const t = useT();
+  const tm = useTm();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [err, setErr] = useState("");
-  if (state === "done") return <p className={`font-medium ${dark ? "text-gold-300" : "text-herb-600"}`}>✓ Thank you! You&apos;ll get our tips and offers on WhatsApp.</p>;
+  if (state === "done") return <p className={`font-medium ${dark ? "text-gold-300" : "text-herb-600"}`}>{t("newsletter_thanks")}</p>;
   return (
     <form
       className="flex w-full max-w-lg flex-col gap-3 sm:flex-row"
@@ -63,14 +67,14 @@ export function NewsletterForm({ dark }: { dark?: boolean }) {
           await postJSON("/api/messages", { name: "Newsletter", phone: d.phone, message: "Subscribe to updates", kind: "newsletter" });
           setState("done");
         } catch (x) {
-          setErr((x as Error).message);
+          setErr(tm((x as Error).message) || t("error_try_again"));
           setState("idle");
         }
       }}
     >
-      <input name="phone" type="tel" required placeholder="Your WhatsApp number" aria-label="WhatsApp number" className={`input flex-1 !rounded-full ${dark ? "!border-ink-0/20 !bg-ink-0/10 !text-ink-0 placeholder:!text-ink-0/50" : ""}`} />
+      <input name="phone" type="tel" required placeholder={t("your_whatsapp_number")} aria-label={t("whatsapp_number")} className={`input flex-1 !rounded-full ${dark ? "!border-ink-0/20 !bg-ink-0/10 !text-ink-0 placeholder:!text-ink-0/50" : ""}`} />
       <button className={btnClass("primary", "md", dark ? "!bg-ink-0 !text-ink-900 hover:!bg-gold-300 !shadow-none" : "")} disabled={state === "loading"}>
-        {state === "loading" ? "Joining…" : "Get Updates"}
+        {state === "loading" ? t("joining") : t("get_updates")}
       </button>
       {err ? <p className="text-sm text-danger">{err}</p> : null}
     </form>
@@ -79,7 +83,7 @@ export function NewsletterForm({ dark }: { dark?: boolean }) {
 
 /** "Our hakeem or a representative will contact you…" — text set in Admin → Settings → WhatsApp. */
 export function FormNote() {
-  const note = S().whatsapp.formNote;
+  const note = useT()("consult_form_note");
   if (!note) return null;
   return (
     <p className="mb-6 flex gap-3 rounded-[calc(var(--radius-card)*0.6)] border border-gold-500/40 bg-gold-100/60 p-4 text-[14.5px] leading-relaxed text-ink-700">
@@ -90,10 +94,12 @@ export function FormNote() {
 }
 
 export function ConsultForm({ defaultConcern, compact }: { defaultConcern?: string; compact?: boolean }) {
+  const t = useT();
+  const tm = useTm();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [err, setErr] = useState("");
   const [shake, setShake] = useState(0);
-  if (state === "done") return <Success title="Request received" text="Our hakeem will contact you shortly at your preferred time. Your information stays private." />;
+  if (state === "done") return <Success title={t("request_received")} text={t("request_received_text")} />;
   return (
     <motion.form
       key={shake}
@@ -109,27 +115,27 @@ export function ConsultForm({ defaultConcern, compact }: { defaultConcern?: stri
           await postJSON("/api/consultations", d);
           setState("done");
         } catch (x) {
-          setErr((x as Error).message);
+          setErr(tm((x as Error).message) || t("error_try_again"));
           setShake((s) => s + 1);
           setState("idle");
         }
       }}
     >
-      <Field label="Full name" name="name" required autoComplete="name" />
-      <Field label="Phone / WhatsApp" name="phone" type="tel" required autoComplete="tel" placeholder="03XX-XXXXXXX" />
+      <Field label={t("full_name")} name="name" required autoComplete="name" />
+      <Field label={t("phone_whatsapp")} name="phone" type="tel" required autoComplete="tel" placeholder={t("phone_placeholder")} />
       {!compact ? (
         <>
-          <Field label="Age" name="age" type="number" />
-          <Field label="Gender" name="gender">
+          <Field label={t("age")} name="age" type="number" />
+          <Field label={t("gender")} name="gender">
             <select id="gender" name="gender" className="input" defaultValue="">
-              <option value="">Prefer not to say</option>
-              <option>Male</option>
-              <option>Female</option>
+              <option value="">{t("prefer_not_to_say")}</option>
+              <option value="Male">{t("male")}</option>
+              <option value="Female">{t("female")}</option>
             </select>
           </Field>
-          <Field label="City" name="city">
+          <Field label={t("city")} name="city">
             <select id="city" name="city" className="input" defaultValue="">
-              <option value="">Select city</option>
+              <option value="">{t("select_city")}</option>
               {CITIES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
@@ -137,58 +143,60 @@ export function ConsultForm({ defaultConcern, compact }: { defaultConcern?: stri
           </Field>
         </>
       ) : null}
-      <Field label="Concern" name="concern" required>
+      <Field label={t("concern")} name="concern" required>
         <select id="concern" name="concern" required className="input" defaultValue={defaultConcern ?? ""}>
           <option value="" disabled>
-            Select a concern
+            {t("select_a_concern")}
           </option>
           {CONCERNS.map((c) => (
-            <option key={c.slug}>{c.name}</option>
+            <option key={c.slug} value={c.name}>{t(`concern_${c.slug.replace(/-/g, "_")}_name`)}</option>
           ))}
-          <option>Men&apos;s Vitality</option>
-          <option>Trying to conceive</option>
-          <option>Pregnancy care</option>
-          <option>Other</option>
+          <option value="Men's Vitality">{t("concern_mens_vitality")}</option>
+          <option value="Trying to conceive">{t("concern_trying_to_conceive")}</option>
+          <option value="Pregnancy care">{t("concern_pregnancy_care")}</option>
+          <option value="Other">{t("concern_other")}</option>
         </select>
       </Field>
-      <Field label="Describe your concern" name="description" className="sm:col-span-2">
-        <textarea id="description" name="description" className="input" placeholder="How long, what you've tried, any medicines you take…" />
+      <Field label={t("describe_your_concern")} name="description" className="sm:col-span-2">
+        <textarea id="description" name="description" className="input" placeholder={t("describe_concern_placeholder")} />
       </Field>
       <fieldset className="sm:col-span-2">
-        <legend className="label">Preferred contact</legend>
+        <legend className="label">{t("preferred_contact")}</legend>
         <div className="flex flex-wrap gap-3">
-          {["WhatsApp", "Phone call"].map((m, i) => (
+          {[["WhatsApp", t("contact_whatsapp")], ["Phone call", t("contact_phone_call")]].map(([m, label], i) => (
             <label key={m} className="flex cursor-pointer items-center gap-2 rounded-full border border-ink-200 bg-white px-4 py-2.5 text-sm has-[:checked]:border-herb-500 has-[:checked]:bg-herb-50 has-[:checked]:text-herb-700">
               <input type="radio" name="contactMethod" value={m} defaultChecked={i === 0} className="accent-herb-500" />
-              {m}
+              {label}
             </label>
           ))}
         </div>
       </fieldset>
-      <Field label="Preferred time" name="preferredTime">
+      <Field label={t("preferred_time")} name="preferredTime">
         <select id="preferredTime" name="preferredTime" className="input" defaultValue="Anytime">
-          <option>Anytime</option>
-          <option>Morning (10am–1pm)</option>
-          <option>Afternoon (1pm–5pm)</option>
-          <option>Evening (5pm–8pm)</option>
+          <option value="Anytime">{t("time_anytime")}</option>
+          <option value="Morning (10am–1pm)">{t("time_morning")}</option>
+          <option value="Afternoon (1pm–5pm)">{t("time_afternoon")}</option>
+          <option value="Evening (5pm–8pm)">{t("time_evening")}</option>
         </select>
       </Field>
       <label className="flex items-start gap-2 text-sm text-ink-600 sm:col-span-2">
-        <input type="checkbox" required className="mt-1 accent-herb-500" />I agree to be contacted by JD Dawaa Online about my concern.
+        <input type="checkbox" required className="mt-1 accent-herb-500" />{t("agree_to_be_contacted")}
       </label>
       {err ? <p className="text-sm text-danger sm:col-span-2">{err}</p> : null}
       <button className={btnClass("primary", "lg", "sm:col-span-2")} disabled={state === "loading"}>
         {state === "loading" ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : null}
-        Request Consultation
+        {t("request_consultation")}
       </button>
     </motion.form>
   );
 }
 
 export function ContactForm() {
+  const t = useT();
+  const tm = useTm();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [err, setErr] = useState("");
-  if (state === "done") return <Success title="Message sent" text="Thank you for reaching out. We usually reply within a few hours on working days." />;
+  if (state === "done") return <Success title={t("message_sent")} text={t("message_sent_text")} />;
   return (
     <form
       className="grid gap-4 sm:grid-cols-2"
@@ -201,20 +209,20 @@ export function ContactForm() {
           await postJSON("/api/messages", { ...d, kind: "contact" });
           setState("done");
         } catch (x) {
-          setErr((x as Error).message);
+          setErr(tm((x as Error).message) || t("error_try_again"));
           setState("idle");
         }
       }}
     >
-      <Field label="Name" name="name" required autoComplete="name" />
-      <Field label="Phone" name="phone" type="tel" autoComplete="tel" />
-      <Field label="Email" name="email" type="email" autoComplete="email" className="sm:col-span-2" />
-      <Field label="Message" name="message" required className="sm:col-span-2">
+      <Field label={t("name")} name="name" required autoComplete="name" />
+      <Field label={t("phone")} name="phone" type="tel" autoComplete="tel" />
+      <Field label={t("email")} name="email" type="email" autoComplete="email" className="sm:col-span-2" />
+      <Field label={t("message")} name="message" required className="sm:col-span-2">
         <textarea id="message" name="message" required className="input" />
       </Field>
       {err ? <p className="text-sm text-danger sm:col-span-2">{err}</p> : null}
       <button className={btnClass("primary", "lg", "sm:col-span-2")} disabled={state === "loading"}>
-        {state === "loading" ? "Sending…" : "Send Message"}
+        {state === "loading" ? t("sending") : t("send_message")}
       </button>
     </form>
   );
