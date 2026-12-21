@@ -15,7 +15,7 @@ async function requireAdmin() {
 }
 
 /** Words that are already pages of the store, so they can't be language codes. */
-const TAKEN = new Set(["api", "admin", "shop", "faq", "cart", "blog", "about", "contact", "consult", "order", "search", "account", "product", "concern", "checkout", "wishlist", "images", "uploads"]);
+const TAKEN = new Set(["api", "admin", "shop", "faq", "cart", "blog", "about", "contact", "consult", "order", "search", "account", "product", "concern", "checkout", "wishlist", "images", "uploads", "privacy", "sitemap", "robots"]);
 
 function done(to: string, note: string): never {
   refreshStore(TAG.texts);

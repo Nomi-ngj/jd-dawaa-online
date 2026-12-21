@@ -16,6 +16,8 @@ const items = [
   { href: "/admin/settings", label: "Appearance & Settings", icon: "sparkle" },
   { href: "/admin/languages", label: "Languages", icon: "globe" },
   { href: "/admin/translations", label: "Translations", icon: "edit" },
+  { href: "/admin/seo", label: "Search engines", icon: "search" },
+  { href: "/admin/analytics", label: "Analytics", icon: "bolt" },
 ];
 
 export function AdminNav() {

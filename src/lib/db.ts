@@ -148,6 +148,22 @@ const SCHEMA = [
     value TEXT NOT NULL,
     PRIMARY KEY (key, lang)
   )`,
+  // visit counter: no names, phones, IPs or browser details, only a random visitor id
+  `CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL DEFAULT (datetime('now')),
+    type TEXT NOT NULL,
+    vid TEXT NOT NULL,
+    sid TEXT NOT NULL,
+    path TEXT,
+    lang TEXT,
+    source TEXT,
+    medium TEXT,
+    campaign TEXT,
+    device TEXT,
+    value INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_events_ts ON events(ts)`,
   `CREATE INDEX IF NOT EXISTS idx_products_category ON products(category)`,
   `CREATE INDEX IF NOT EXISTS idx_ledger_customer ON points_ledger(customer_id)`,
   `CREATE INDEX IF NOT EXISTS idx_codes_email ON verification_codes(email, purpose)`,

@@ -1,4 +1,5 @@
 import { getSettings } from "@/lib/settings";
+import { siteUrl } from "@/lib/site-settings";
 import { notFound } from "next/navigation";
 import { categoryBySlug, waLink } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
@@ -48,16 +49,18 @@ export default async function ProductPage({ params }: P) {
       ? [{ href: "/motherhood", label: t("motherhood_care") }, { label: p.name }]
       : [{ href: "/shop", label: t("nav_products") }, ...(cat ? [{ href: `/shop/${p.category}`, label: cat.name }] : []), { label: p.name }];
 
+  const site = siteUrl(await getSettings());
+  const abs = (u: string) => (u.startsWith("http") ? u : site + u);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: p.name,
     description: p.short,
-    image: p.images,
+    image: p.images.map(abs),
     aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviews },
     brand: { "@type": "Brand", name: "JD Dawaa" },
     sku: p.slug,
-    offers: { "@type": "Offer", priceCurrency: "PKR", price: p.price, url: `/${lang}/product/${p.slug}`, availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
+    offers: { "@type": "Offer", priceCurrency: "PKR", price: p.price, url: abs(`/${lang}/product/${p.slug}`), availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
   };
 
   return (

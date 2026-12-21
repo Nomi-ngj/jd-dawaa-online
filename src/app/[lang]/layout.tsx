@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { getSettings } from "@/lib/settings";
+import { siteUrl } from "@/lib/site-settings";
 import { getDict, getLiveLanguages, langInfo } from "@/lib/i18n/server";
 import { HtmlShell } from "@/components/HtmlShell";
 import { I18nProvider } from "@/components/I18nProvider";
@@ -15,10 +16,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang } = await params;
   const all = await getLiveLanguages();
+  const s = await getSettings();
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+    metadataBase: new URL(siteUrl(s)),
     title: { default: "JD Dawaa Online", template: "%s | JD Dawaa Online" },
-    openGraph: { siteName: "JD Dawaa Online", type: "website", locale: lang, images: ["/images/jd-hero-oils-lineup.jpg"] },
+    openGraph: { siteName: "JD Dawaa Online", type: "website", locale: lang, images: [s.seo.shareImage || "/images/jd-hero-oils-lineup.jpg"] },
+    twitter: { card: "summary_large_image" },
+    robots: s.seo.indexing ? { index: true, follow: true } : { index: false, follow: false },
     alternates: { languages: Object.fromEntries(all.map((l) => [l.code, `/${l.code}`])) },
   };
 }

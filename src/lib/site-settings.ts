@@ -69,6 +69,17 @@ export type SiteSettings = {
   };
   store: { freeDeliveryOver: number; deliveryFee: number };
   loyalty: { enabled: boolean; pointsPerRupee: number; pointValue: number; minRedeem: number; maxShare: number };
+  seo: {
+    siteUrl: string; // e.g. https://jddawaa.pk — used for links Google and WhatsApp previews see
+    shareImage: string; // picture shown when a page is shared
+    indexing: boolean; // off = ask search engines not to list the site (for a test copy)
+  };
+  analytics: {
+    enabled: boolean; // our own visit counter (no personal data)
+    ga4: string; // Google Analytics 4 id, e.g. G-XXXXXXX (optional)
+    metaPixel: string; // Facebook/Instagram pixel id (optional)
+    tiktokPixel: string; // TikTok pixel id (optional)
+  };
 };
 
 /** "0345-8942580" → "923458942580" (the format WhatsApp links need). */
@@ -162,6 +173,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   store: { freeDeliveryOver: 2000, deliveryFee: 200 },
   loyalty: { enabled: true, pointsPerRupee: 1, pointValue: 0.1, minRedeem: 500, maxShare: 0.5 },
+  seo: { siteUrl: "", shareImage: "/images/jd-hero-oils-lineup.jpg", indexing: true },
+  analytics: { enabled: true, ga4: "", metaPixel: "", tiktokPixel: "" },
   whatsapp: {
     general: "Assalam o Alaikum, I have a question.",
     hakeem: "Assalam o Alaikum, I'd like advice from the hakeem.",
@@ -192,6 +205,8 @@ export function mergeSettings(saved: Partial<SiteSettings> | null | undefined): 
     store: { ...DEFAULT_SETTINGS.store, ...(s.store ?? {}) },
     loyalty: { ...DEFAULT_SETTINGS.loyalty, ...(s.loyalty ?? {}) },
     whatsapp: { ...DEFAULT_SETTINGS.whatsapp, ...(s.whatsapp ?? {}) },
+    seo: { ...DEFAULT_SETTINGS.seo, ...(s.seo ?? {}) },
+    analytics: { ...DEFAULT_SETTINGS.analytics, ...(s.analytics ?? {}) },
   };
 }
 
@@ -262,4 +277,10 @@ export function googleFontsUrl(t: ThemeSettings) {
   const heading = SERIFS.has(t.headingFont) ? fam(t.headingFont, "ital,wght@0,400;0,500;0,600;0,700;1,400") : fam(t.headingFont, "wght@400;500;600;700");
   const body = fam(t.bodyFont, "ital,wght@0,400;0,500;0,600;0,700;1,400");
   return `https://fonts.googleapis.com/css2?${heading}&${body}&display=swap`;
+}
+
+/** The site's public address with no trailing slash: Admin → Search engines, else NEXT_PUBLIC_SITE_URL. */
+export function siteUrl(s: SiteSettings = S()) {
+  const u = (s.seo.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").trim();
+  return u.replace(/\/+$/, "");
 }

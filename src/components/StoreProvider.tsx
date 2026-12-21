@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "./Analytics";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import type { CartLine } from "@/lib/types";
@@ -92,6 +93,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const add = useCallback<StoreCtx["add"]>((line, qty = 1, from) => {
     const firstItem = cartRef.current.length === 0;
+    track("add", line.price * qty);
     setCart((c) => {
       const i = c.findIndex((x) => x.slug === line.slug && x.size === line.size);
       if (i >= 0) {

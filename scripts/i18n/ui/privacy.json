@@ -1,0 +1,24 @@
+{
+ "label": "Privacy & cookies",
+ "texts": {
+  "privacy_policy": "Privacy policy",
+  "cookie_title": "Your privacy",
+  "cookie_text": "We use Google, Facebook and TikTok tools to see which of our posts and ads bring visitors, so we can show you more useful offers. Allow them?",
+  "cookie_accept": "Allow",
+  "cookie_decline": "No thanks",
+  "privacy_orders": "When you order",
+  "privacy_orders_1": "We keep your name, phone number, delivery address and, if you give it, your email. We use them only to deliver your order, contact you about it and, if you have an account, show your orders and points.",
+  "privacy_orders_2": "Messages and consultation requests you send us are read only by our team and our hakeem, and are kept private.",
+  "privacy_visits": "When you visit",
+  "privacy_visits_1": "Our website counts visits to learn which pages are useful and where visitors come from. This counter does not store your name, phone, email or IP address. It keeps a random number in your browser so a returning visit is counted once.",
+  "privacy_visits_2": "If we use Google Analytics, Facebook or TikTok tools, they load only after you allow them, and you can say no without any effect on shopping.",
+  "privacy_cookies": "Cookies and browser storage",
+  "privacy_cookies_1": "We store your cart, wishlist, chosen theme and language in your browser, and a sign-in cookie when you log in. Clearing your browser data removes them.",
+  "privacy_sharing": "Who we share with",
+  "privacy_sharing_1": "Only the courier gets your name, phone and address, to deliver your parcel. We never sell your details or share them for advertising.",
+  "privacy_keeping": "How long we keep it",
+  "privacy_keeping_1": "Order records are kept for accounting and warranty. Visit counts are deleted after about 13 months.",
+  "privacy_rights": "Your choices",
+  "privacy_rights_1": "You can ask us to show, correct or delete your details at any time. Message us on WhatsApp at {phone} or write to {email}."
+ }
+}

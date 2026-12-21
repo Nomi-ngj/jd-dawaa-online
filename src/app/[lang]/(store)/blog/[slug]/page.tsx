@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { siteUrl } from "@/lib/site-settings";
+import { getSettings } from "@/lib/settings";
 import { POSTS, postBySlug } from "@/lib/content";
 import { getProducts } from "@/lib/queries";
 import { getT } from "@/lib/i18n/server";
@@ -32,8 +34,8 @@ export default async function PostPage({ params }: P) {
   const t = await getT(lang);
   const post = localPost(base, t);
   const products = (await getProducts({ slugs: post.products })).map((p) => localProduct(p, t));
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-  const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: post.title, description: post.excerpt, image: [post.image], datePublished: post.date, inLanguage: lang, author: { "@type": "Organization", name: post.author } };
+  const site = siteUrl(await getSettings());
+  const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: post.title, description: post.excerpt, image: [post.image.startsWith("http") ? post.image : site + post.image], url: `${site}/${lang}/blog/${post.slug}`, datePublished: post.date, inLanguage: lang, author: { "@type": "Organization", name: post.author } };
   return (
     <article className="container-site section pt-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

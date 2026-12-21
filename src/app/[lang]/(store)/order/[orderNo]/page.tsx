@@ -1,4 +1,5 @@
 import Link from "@/components/Link";
+import { TrackPurchase } from "@/components/TrackPurchase";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { getProducts } from "@/lib/queries";
@@ -34,6 +35,7 @@ export default async function OrderPage({ params }: P) {
   const names = Object.fromEntries((await getProducts({ slugs: o.items.map((i) => i.slug), includeInactive: true })).map((p) => [p.slug, localProduct(p, t).name]));
   return (
     <div className="container-site section max-w-4xl pt-10">
+      <TrackPurchase orderNo={o.orderNo} total={o.total} />
       <Reveal className="flex flex-col items-center gap-4 text-center">
         <div className="relative h-40 w-56 overflow-hidden rounded-2xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}

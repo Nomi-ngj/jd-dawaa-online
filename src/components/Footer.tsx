@@ -14,7 +14,7 @@ export function Footer({ t }: { t: T }) {
   const cols = [
     { title: t("footer_shop"), links: [{ href: "/shop", label: t("all_products") }, { href: "/mens-vitality", label: t("nav_mens_vitality") }, { href: "/motherhood", label: t("motherhood_care") }, { href: "/shop/bundles", label: t("packages_and_kits") }, { href: "/wishlist", label: t("wishlist") }] },
     { title: t("footer_hakeem"), links: [{ href: "/consult", label: t("book_a_hakeem") }, ...CONCERNS.slice(0, 4).map((x) => ({ href: `/concern/${x.slug}`, label: t(`concern_${x.slug.replace(/-/g, "_")}_name`) })), { href: "/blog", label: t("journal") }] },
-    { title: t("footer_help"), links: [{ href: "/track-order", label: t("track_an_order") }, { href: "/shipping-returns", label: t("shipping_and_returns") }, { href: "/faq", label: t("questions") }, { href: "/about", label: t("our_story") }, { href: "/contact", label: t("contact_us") }, { href: "/account", label: t("my_account") }] },
+    { title: t("footer_help"), links: [{ href: "/track-order", label: t("track_an_order") }, { href: "/shipping-returns", label: t("shipping_and_returns") }, { href: "/privacy", label: t("privacy_policy") }, { href: "/faq", label: t("questions") }, { href: "/about", label: t("our_story") }, { href: "/contact", label: t("contact_us") }, { href: "/account", label: t("my_account") }] },
   ];
   return (
     <footer className="tone-fixed bg-[color-mix(in_oklab,var(--t-ink)_92%,var(--t-action))] text-ink-0">

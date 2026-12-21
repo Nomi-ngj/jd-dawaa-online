@@ -6,6 +6,7 @@ import { seoMeta } from "@/lib/i18n/meta";
 import { getProducts } from "@/lib/queries";
 import { bannerProduct } from "@/lib/banner";
 import { getSettings } from "@/lib/settings";
+import { siteUrl } from "@/lib/site-settings";
 import { Icon } from "@/components/Icon";
 import { Parallax, Reveal } from "@/components/motion";
 import { PackageBanner } from "@/components/PackageBanner";
@@ -19,8 +20,28 @@ export async function generateMetadata({ params }: P) {
 
 export default async function HomePage({ params }: P) {
   const { lang } = await params;
-  await getSettings();
+  const settings = await getSettings();
   const t = await getT(lang);
+  const site = siteUrl(settings);
+  const c = settings.contact;
+  // who we are, for Google: name, logo, phone and social pages
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${site}/#org`,
+        name: "JD Dawaa Online",
+        url: site,
+        logo: `${site}/icon.svg`,
+        email: c.email || undefined,
+        telephone: c.phoneDisplay || undefined,
+        address: c.address ? { "@type": "PostalAddress", streetAddress: c.address, addressCountry: "PK" } : undefined,
+        sameAs: [c.facebook, c.instagram, c.youtube, c.tiktok].filter(Boolean),
+      },
+      { "@type": "WebSite", "@id": `${site}/#site`, url: `${site}/${lang}`, name: "JD Dawaa Online", inLanguage: lang, publisher: { "@id": `${site}/#org` }, potentialAction: { "@type": "SearchAction", target: `${site}/${lang}/search?q={q}`, "query-input": "required name=q" } },
+    ],
+  };
   const raw = await bannerProduct();
   const pkg = raw ? localProduct(raw, t) : null;
   const mens = ((await getProducts({ category: "mens-vitality", limit: 3 })) ?? []).map((p) => localProduct(p, t));
@@ -28,6 +49,7 @@ export default async function HomePage({ params }: P) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {pkg ? <PackageBanner product={pkg} label={t("package_banner_label")} t={t} /> : null}
 
       {/* Promises, one quiet line under the banner */}

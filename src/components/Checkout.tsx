@@ -5,6 +5,7 @@ import { useLangRouter } from "./useLangRouter";
 import { useI18n, useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { track } from "./Analytics";
 import { S, CITIES, PAYMENT_METHODS, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
@@ -156,6 +157,12 @@ export function CheckoutView() {
   useEffect(() => {
     fetch("/api/account/me").then((r) => r.json()).then(setMe).catch(() => setMe({ customer: null }));
   }, []);
+  const counted = useRef(false);
+  useEffect(() => {
+    if (!hydrated || !cart.length || counted.current) return;
+    counted.current = true;
+    track("checkout", subtotal);
+  }, [hydrated, cart.length, subtotal]);
   const available = me?.balance?.available ?? 0;
   const redeemable = maxRedeemable(available, subtotal);
   const redeem = usePoints ? redeemable : 0;

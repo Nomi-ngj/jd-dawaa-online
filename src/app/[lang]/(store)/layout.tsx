@@ -6,6 +6,7 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { CartDrawer } from "@/components/CartDrawer";
 import { PageTransition } from "@/components/PageTransition";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { Analytics } from "@/components/Analytics";
 import { getSettings } from "@/lib/settings";
 import { getT } from "@/lib/i18n/server";
 
@@ -31,6 +32,7 @@ export default async function StoreLayout({ children, params }: { children: Reac
         <Footer t={t} />
         <CartDrawer />
         <FloatingWhatsApp />
+        <Analytics />
     </StoreProvider>
   );
 }

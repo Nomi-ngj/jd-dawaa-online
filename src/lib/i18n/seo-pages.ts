@@ -10,5 +10,6 @@ export const SEO_PAGES: { id: string; path: string; label: string; title: string
   { id: "faq", path: "/faq", label: "Questions", title: "Questions and Answers", description: "Orders, delivery, payment, returns and our products, answered.", keywords: "cash on delivery, delivery time, returns" },
   { id: "journal", path: "/blog", label: "Journal", title: "Journal: Herbal Tips and Home Remedies", description: "Simple, traditional ways to use herbal oils for hair, skin and everyday wellbeing.", keywords: "herbal tips, hair oiling, home remedies" },
   { id: "shipping", path: "/shipping-returns", label: "Shipping and returns", title: "Shipping and Returns", description: "Delivery times, charges and how returns work at JD Dawaa.", keywords: "delivery charges, return policy" },
+  { id: "privacy", path: "/privacy", label: "Privacy policy", title: "Privacy Policy", description: "What JD Dawaa keeps when you order or visit, why, and how to ask us to delete it.", keywords: "privacy policy, JD Dawaa" },
   { id: "track_order", path: "/track-order", label: "Track an order", title: "Track Your Order", description: "See where your JD Dawaa order is with your order number and phone.", keywords: "track order" },
 ];
