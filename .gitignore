@@ -10,3 +10,6 @@ data/uploads/*
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# database backups contain customer details: never commit them
+backups/

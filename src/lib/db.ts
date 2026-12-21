@@ -228,6 +228,12 @@ async function init(client: Client) {
     }
     await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:premium-theme', '1')");
   }
+  // one-time: a 1.1 MB product photo now has a 20 KB copy; only that exact path is changed
+  const webp = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:webp-images'");
+  if (!webp.rows.length) {
+    await client.execute("UPDATE products SET images = REPLACE(images, '/images/jd-almond-oil-detail.png', '/images/jd-almond-oil-detail.webp') WHERE images LIKE '%/images/jd-almond-oil-detail.png%'");
+    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:webp-images', '1')");
+  }
 }
 
 /** English and Urdu come built in. Urdu texts shipped with the code fill only keys that have no value yet,

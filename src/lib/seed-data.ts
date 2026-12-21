@@ -49,7 +49,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     howToUse: "Hair: warm a few drops and massage into the scalp, leave for at least an hour or overnight. Skin: massage 3–4 drops on clean, slightly damp skin.",
     ingredients: "100% sweet almond oil (Prunus amygdalus dulcis).",
     precautions: OIL_PRECAUTION + " Avoid if you have a nut allergy.",
-    images: ["/images/jd-almond-oil-60ml.jpg", "/images/jd-almonds-with-oil.jpg", "/images/jd-almond-oil-detail.png", "/images/jd-sweet-almond-oil-120ml.jpg"],
+    images: ["/images/jd-almond-oil-60ml.jpg", "/images/jd-almonds-with-oil.jpg", "/images/jd-almond-oil-detail.webp", "/images/jd-sweet-almond-oil-120ml.jpg"],
     badge: "Best Seller",
     rating: 4.8,
     reviews: 214,
@@ -517,7 +517,7 @@ export const STITCH_IMAGES: Record<string, string[]> = {
   "almond-oil": [
     "/images/jd-almond-oil-60ml.jpg",
     "/images/jd-almonds-with-oil.jpg",
-    "/images/jd-almond-oil-detail.png",
+    "/images/jd-almond-oil-detail.webp",
     "/images/jd-sweet-almond-oil-120ml.jpg"
   ],
   "olive-oil": [

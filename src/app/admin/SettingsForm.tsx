@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { BODY_FONTS, DEFAULT_SETTINGS, HEADING_FONTS, THEME_PRESETS, fontStack, googleFontsUrl, isPkMobile, toWhatsApp, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
 import { saveSettingsAction } from "./actions";
 import { btnClass } from "@/components/ui";

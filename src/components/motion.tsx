@@ -6,12 +6,13 @@ import { useEffect, useRef, useState } from "react";
 export const EASE_ENTER = [0.16, 1, 0.3, 1] as const;
 export const EASE_STD = [0.2, 0, 0, 1] as const;
 
-export function Reveal({ children, className, delay = 0, y = 24, as = "div" }: { children: React.ReactNode; className?: string; delay?: number; y?: number; as?: "div" | "section" | "li" | "span" }) {
+/** Fades and slides in when scrolled into view. `fade={false}` only slides, for the first thing on a page (so it paints at once). */
+export function Reveal({ children, className, delay = 0, y = 24, as = "div", fade = true }: { children: React.ReactNode; className?: string; delay?: number; y?: number; as?: "div" | "section" | "li" | "span"; fade?: boolean }) {
   const M = motion[as];
   return (
     <M
       className={className}
-      initial={{ opacity: 0, y }}
+      initial={{ opacity: fade ? 0 : 1, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
       transition={{ duration: 0.4, delay, ease: EASE_ENTER }}

@@ -101,8 +101,8 @@ export function PackageBanner({ product, label, compact, t }: { product: Product
             </Reveal>
           </div>
 
-          <Reveal delay={0.15} className="relative order-first mx-auto w-full max-w-[540px] px-4 pt-4 sm:px-0 lg:order-none lg:pt-0">
-            <Link href={`/product/${product.slug}`} className="group relative block" aria-label={t("view_name", { name: product.name })}>
+          <Reveal fade={false} delay={0.15} className="relative order-first mx-auto w-full max-w-[540px] px-4 pt-4 sm:px-0 lg:order-none lg:pt-0">
+            <Link href={`/product/${product.slug}`} className="group relative block">
               <div className="absolute -inset-3 border border-gold-500/45 sm:-inset-4" aria-hidden />
               <div className="relative aspect-[5/4] overflow-hidden bg-ink-900 sm:aspect-[4/5] shadow-[0_50px_120px_-40px_rgba(0,0,0,0.75)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -138,11 +138,13 @@ export function CartDrawer() {
                           key={key}
                           layout
                           initial={{ opacity: 0, y: 12 }}
-                          animate={{ opacity: 1, y: 0, backgroundColor: lastChanged === key ? ["#EEF6EC", "#FFFFFF"] : "#FFFFFF" }}
+                          animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, height: 0, marginTop: 0, paddingTop: 0, paddingBottom: 0, transition: { duration: 0.25 } }}
-                          transition={{ duration: 0.3, backgroundColor: { duration: 1.2 } }}
-                          className="flex gap-3 overflow-hidden rounded-2xl border border-ink-200 bg-white p-3"
+                          transition={{ duration: 0.3 }}
+                          className="relative flex gap-3 overflow-hidden rounded-2xl border border-ink-200 bg-white p-3"
                         >
+                          {/* a soft flash in the theme's green on the line that just changed */}
+                          {lastChanged === key ? <motion.span key={`${key}-${l.qty}`} aria-hidden className="pointer-events-none absolute inset-0 bg-herb-500/15" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 1.2 }} /> : null}
                           <Link href={`/product/${l.slug}`} onClick={() => setCartOpen(false)} className="shrink-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={l.image} alt={l.name} className="h-20 w-20 rounded-xl object-cover" />

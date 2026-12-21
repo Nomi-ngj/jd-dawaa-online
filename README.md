@@ -41,9 +41,11 @@ See `.env.example` for a template.
 ## Project layout
 
 ```
-src/app/(store)/     customer pages
+src/app/[lang]/(store)/  customer pages, one copy per language (/en/…, /ur/…)
 src/app/admin/       admin panel + server actions
-src/app/api/         orders, consultations, messages, search, tracking
+src/app/api/         orders, consultations, messages, search, tracking, t (visit counter)
+src/lib/i18n/        languages, translation keys, Urdu file (ur.json)
+scripts/             checks, backup, translation key generator
 src/components/      UI components (header, cards, cart, motion helpers…)
 src/lib/             database, queries, catalog settings, content, validation
 data/                SQLite database + uploaded images (not committed)
@@ -52,8 +54,32 @@ public/images/       product and site images
 
 Products, prices and stock are edited in the admin panel. Blog posts, FAQs, concern pages and testimonials live in `src/lib/content.ts` and `src/lib/catalog.ts`.
 
+## Checks
+
+| Command | What it proves |
+| --- | --- |
+| `npm run check` | Types, lint, every UI text has an Urdu translation with the same `{placeholders}`, and no storefront component uses a fixed colour. |
+| `npm run check:orders -- http://localhost:3000` | With the site running locally: orders are priced on the server, stock can't go below zero, a repeated request makes one order, bad input is refused. Cleans up after itself. |
+| `npm run backup` | Safe copy of the database into `backups/` (keeps 30). `npm run backup -- --check backups/FILE.db` opens a backup and counts its rows. |
+
+GitHub runs the first two on every push (`.github/workflows/ci.yml`).
+
+## How to change things
+
+- **A colour or font:** Admin → Appearance & Settings → Look. Every page uses the theme colours, nothing else.
+- **A phone number, address, delivery fee or WhatsApp message:** Admin → Appearance & Settings.
+- **A word on the site (any language):** Admin → Translations → pick the language → find the key → save.
+- **Add a language:** Admin → Languages → Add, download the English JSON, translate it, import it, turn the language on when it reaches 100%.
+- **Search titles and descriptions:** Admin → Search engines. Set the website address there once the site is live.
+- **A new UI text in code:** add the key to `scripts/i18n/ui/<group>.json` and to `src/lib/i18n/ur.json`, run `npm run i18n:ui`, use `t("key")`.
+- **A new page:** create `src/app/[lang]/(store)/<name>/page.tsx` with `generateMetadata` → `seoMeta(lang, "<id>", "/<name>")`, add the id to `src/lib/i18n/seo-pages.ts`, and the path to `src/app/sitemap.ts`.
+- **Tracking ads and posts:** Admin → Analytics → Make a tracked link. Google Analytics / Meta / TikTok ids are optional, on the same page.
+
+Decisions and known trade-offs are in `docs/decisions.md`.
+
 ## Going live — notes
 
+- **Back up before every update:** `npm run backup`. To restore: stop the site, copy the backup over `data/jd.db`, start again.
 - **Prices are placeholders.** Update every product price in Admin → Products.
 - **Hosting:** a VPS or any Node host works as-is (`npm run build && npm start`). On Vercel, the local SQLite file and image uploads won't persist — use a Turso database (`DATABASE_URL` + `DATABASE_AUTH_TOKEN`) and add images to `public/images/` instead of uploading.
 - **Online card payments** are not connected yet; JazzCash / Easypaisa / Bank are handled manually over WhatsApp.

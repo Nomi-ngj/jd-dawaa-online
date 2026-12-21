@@ -70,9 +70,9 @@ export function Gallery({ images, name, dark, slug }: { images: string[]; name: 
         ) : null}
       </div>
       {images.length > 1 ? (
-        <div className="flex flex-wrap gap-3">
+        <div className="grid max-w-[368px] grid-cols-4 gap-2 sm:gap-3">
           {images.map((src, i) => (
-            <button key={src + i} type="button" onClick={() => go(i)} aria-label={t("show_image_n", { n: i + 1 })} className={`relative h-20 w-20 overflow-hidden rounded-xl transition-opacity duration-200 ${i === idx ? "opacity-100" : "opacity-60 hover:opacity-90"}`}>
+            <button key={src + i} type="button" onClick={() => go(i)} aria-label={t("show_image_n", { n: i + 1 })} className={`relative aspect-square w-full overflow-hidden rounded-xl transition-opacity duration-200 ${i === idx ? "opacity-100" : "opacity-60 hover:opacity-90"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt="" className="h-full w-full object-cover" />
               {i === idx ? <motion.span layoutId="thumb-ring" className={`absolute inset-0 rounded-xl border-2 ${dark ? "border-gold-500" : "border-herb-500"}`} transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}

@@ -113,7 +113,10 @@ function forward(kind: Kind, value: number) {
   try {
     if (pixels.ga4 && w.gtag) w.gtag("event", ga, kind === "view" ? { page_location: window.location.href } : money);
     if (pixels.meta && w.fbq) w.fbq("track", fb, kind === "view" ? undefined : money);
-    if (pixels.tiktok && w.ttq) (kind === "view" ? w.ttq.page() : w.ttq.track(tt, money));
+    if (pixels.tiktok && w.ttq) {
+      if (kind === "view") w.ttq.page();
+      else w.ttq.track(tt, money);
+    }
   } catch {}
 }
 

@@ -1,0 +1,34 @@
+# Runs on every push and pull request. A red result means something below is broken.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # test-only values; the real ones live in .env on the server and are never committed
+      SESSION_SECRET: ci-only-secret-at-least-32-characters-long
+      ADMIN_EMAIL: ci@example.com
+      ADMIN_PASSWORD: ci-only-password
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types, lint, translations, theme colours
+        run: npm run check
+      - name: Build
+        run: npm run build
+      - name: Order safety check
+        run: |
+          npm start &
+          npx --yes wait-on http://localhost:3000/en --timeout 60000
+          npm run check:orders -- http://localhost:3000

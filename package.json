@@ -6,10 +6,14 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "preview": "next build && next start",
     "check:orders": "node scripts/check-orders.mjs",
-    "i18n:ui": "python3 scripts/i18n/genui.py"
+    "i18n:ui": "python3 scripts/i18n/genui.py",
+    "backup": "node scripts/backup-db.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check:colors": "node scripts/check-colors.mjs",
+    "check": "tsc --noEmit && eslint . && node scripts/check-i18n.mjs && node scripts/check-colors.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.15.0",
@@ -25,11 +29,14 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.31",
     "tailwindcss": "^4.1.0",
     "typescript": "^5"
   }

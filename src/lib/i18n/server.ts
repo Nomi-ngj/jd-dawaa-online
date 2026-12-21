@@ -4,6 +4,7 @@ import { TAG, cached } from "../cache";
 import { getSettings } from "../settings";
 import { makeT, type Dict, type LangInfo, type T } from "./core";
 import { allEntries, CLIENT_SOURCES, type Entry } from "./registry";
+import URDU from "./ur.json";
 
 export type Language = LangInfo & { enabled: boolean; isDefault: boolean; headingFont: string | null; bodyFont: string | null; sort: number };
 
@@ -36,7 +37,9 @@ async function loadTexts(lang: string): Promise<Dict> {
   const r = await db.execute({ sql: "SELECT key, value FROM texts WHERE lang = ?", args: [lang] });
   return Object.fromEntries(r.rows.map((x) => [String(x.key), String(x.value)]));
 }
-export const getTexts = cached(loadTexts, "i18n:texts", [TAG.texts]);
+// The bundled translation file is part of the cache key, so a new version of it is never hidden by an old cache.
+const SEED = `${Object.keys(URDU).length}-${JSON.stringify(URDU).length}`;
+export const getTexts = cached(loadTexts, `i18n:texts:${SEED}`, [TAG.texts]);
 
 /** Every text of a language: its own value, else the default language's, else the English base. */
 async function buildDict(lang: string): Promise<{ all: Dict; client: Dict }> {
@@ -54,7 +57,7 @@ async function buildDict(lang: string): Promise<{ all: Dict; client: Dict }> {
   }
   return { all, client };
 }
-export const getDict = cached(buildDict, "i18n:dict", [TAG.texts, TAG.products, TAG.settings]);
+export const getDict = cached(buildDict, `i18n:dict:${SEED}`, [TAG.texts, TAG.products, TAG.settings]);
 
 export async function getT(lang: string): Promise<T> {
   return makeT((await getDict(lang)).all);
