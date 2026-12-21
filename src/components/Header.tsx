@@ -228,8 +228,11 @@ export function Header() {
             </ul>
           </nav>
           <div className="flex items-center justify-end gap-0.5">
-            <LanguageSwitch />
-            <ThemeToggle />
+            {/* on phones these two live in the menu, so the header never runs off screen */}
+            <div className="hidden items-center gap-0.5 sm:flex">
+              <LanguageSwitch />
+              <ThemeToggle />
+            </div>
             <button type="button" onClick={() => setSearch(true)} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink-100" aria-label={t("search")}>
               <Icon name="search" size={20} />
             </button>
@@ -280,6 +283,10 @@ export function Header() {
                   <Link href={account ? "/account" : "/account/login"} className="flex items-center gap-3"><Icon name="user" size={18} /> {account ? t("my_account_points", { points: account.points.toLocaleString("en-PK") }) : t("sign_in_or_create")}</Link>
                   <Link href="/consult" className="flex items-center gap-3"><Icon name="leaf" size={18} /> {t("book_a_hakeem")}</Link>
                   <Link href="/track-order" className="flex items-center gap-3"><Icon name="truck" size={18} /> {t("track_an_order")}</Link>
+                  <div className="-ms-3 flex items-center gap-1 sm:hidden">
+                    <LanguageSwitch />
+                    <ThemeToggle />
+                  </div>
                 </motion.li>
               </motion.ul>
               <div className="p-6">

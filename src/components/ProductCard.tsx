@@ -192,9 +192,9 @@ export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: bool
           <QuickAdd p={p} dark={dark} />
         </div>
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 px-1 pt-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-1 pt-4">
         <div className="flex items-start justify-between gap-4">
-          <Link href={`/product/${p.slug}`} className={`font-display text-[18px] leading-snug tracking-[-0.015em] ${dark ? "text-ink-0" : "text-ink-800"}`}>
+          <Link href={`/product/${p.slug}`} className={`min-w-0 [overflow-wrap:anywhere] font-display text-[18px] leading-snug tracking-[-0.015em] ${dark ? "text-ink-0" : "text-ink-800"}`}>
             {shortName}
           </Link>
           <Price price={p.price} oldPrice={null} dark={dark} className="shrink-0 pt-0.5" />
