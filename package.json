@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "preview": "next build && next start"
+    "preview": "next build && next start",
+    "check:orders": "node scripts/check-orders.mjs",
+    "i18n:ui": "python3 scripts/i18n/genui.py"
   },
   "dependencies": {
     "@libsql/client": "^0.15.0",

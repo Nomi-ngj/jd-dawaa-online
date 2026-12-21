@@ -3,7 +3,7 @@ import type { Row } from "@libsql/client";
 import { getDb } from "./db";
 import type { Consultation, Order, OrderItem, OrderStatus, Product, Variant } from "./types";
 import { deliveryFor, maxRedeemable, pointsFor, pointsValue } from "./catalog";
-import { addLedger, getBalance, onOrderStatusChange } from "./customer";
+import { onOrderStatusChange } from "./customer";
 import { getSettings } from "./settings";
 import { TAG, cached, refreshStore } from "./cache";
 
@@ -224,10 +224,39 @@ export type NewOrder = {
   landmark?: string | null;
   payment: string;
   notes?: string | null;
+  /** Random id made once per checkout. The same id twice returns the first order. */
+  key?: string;
   items: { slug: string; size?: string; vi?: number; qty: number }[];
 };
 
-export async function createOrder(input: NewOrder) {
+type PlacedOrder = { orderNo: string; total: number; orderId: number; earned: number };
+
+export const OUT_OF_STOCK = "Some items in your cart are no longer in stock. Please update your cart.";
+
+// Orders are written one at a time, so stock and points can't be spent twice.
+let queue: Promise<unknown> = Promise.resolve();
+const inFlight = new Map<string, Promise<PlacedOrder>>();
+
+async function orderByKey(key: string): Promise<PlacedOrder | null> {
+  const db = await getDb();
+  const r = await db.execute({ sql: "SELECT id, order_no, total, points_earned FROM orders WHERE idem_key = ?", args: [key] });
+  const o = r.rows[0];
+  return o ? { orderNo: String(o.order_no), total: Number(o.total), orderId: Number(o.id), earned: Number(o.points_earned) } : null;
+}
+
+export function createOrder(input: NewOrder): Promise<PlacedOrder> {
+  const key = input.key;
+  if (key && inFlight.has(key)) return inFlight.get(key)!;
+  const run = queue.then(async () => (key && (await orderByKey(key))) || writeOrder(input));
+  queue = run.catch(() => undefined);
+  if (key) {
+    inFlight.set(key, run);
+    run.finally(() => inFlight.delete(key)).catch(() => undefined);
+  }
+  return run;
+}
+
+async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
   const db = await getDb();
   await getSettings();
   const products = await getProducts({ slugs: input.items.map((i) => i.slug) });
@@ -244,43 +273,59 @@ export async function createOrder(input: NewOrder) {
   }
   if (!items.length) throw new Error("Cart is empty");
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const wanted = new Map<string, number>();
+  for (const i of items) wanted.set(i.slug, (wanted.get(i.slug) ?? 0) + i.qty);
 
-  // loyalty points: spend (members only) and earn
-  let redeemed = 0;
-  if (input.customerId && input.redeemPoints && input.redeemPoints > 0) {
-    const bal = await getBalance(input.customerId);
-    const max = maxRedeemable(bal.available, subtotal);
-    if (input.redeemPoints > max) throw new Error("You can't use that many points on this order.");
-    redeemed = Math.floor(input.redeemPoints);
-  }
-  const discount = pointsValue(redeemed);
-  const delivery = deliveryFor(subtotal);
-  const total = subtotal - discount + delivery;
-  const earned = pointsFor(subtotal - discount);
-  const pointsStatus = input.customerId ? "claimed" : earned > 0 ? "unclaimed" : "none";
-  const name = `${input.firstName} ${input.lastName}`.trim();
+  const tx = await db.transaction("write");
+  try {
+    // stock is read inside the transaction, so it is the real, current stock
+    for (const [slug, qty] of wanted) {
+      const r = await tx.execute({ sql: "SELECT stock FROM products WHERE slug = ? AND active = 1", args: [slug] });
+      if (!r.rows.length || Number(r.rows[0].stock) < qty) throw new Error(OUT_OF_STOCK);
+    }
 
-  let orderNo = makeOrderNo();
-  for (let tries = 0; tries < 5; tries++) {
-    const exists = await db.execute({ sql: "SELECT 1 FROM orders WHERE order_no = ?", args: [orderNo] });
-    if (!exists.rows.length) break;
-    orderNo = makeOrderNo();
+    // loyalty points: spend (members only) and earn
+    let redeemed = 0;
+    if (input.customerId && input.redeemPoints && input.redeemPoints > 0) {
+      const b = await tx.execute({ sql: "SELECT COALESCE(SUM(CASE WHEN status='available' THEN points END),0) a FROM points_ledger WHERE customer_id = ?", args: [input.customerId] });
+      const max = maxRedeemable(Number(b.rows[0].a), subtotal);
+      if (input.redeemPoints > max) throw new Error("You can't use that many points on this order.");
+      redeemed = Math.floor(input.redeemPoints);
+    }
+    const discount = pointsValue(redeemed);
+    const delivery = deliveryFor(subtotal);
+    const total = subtotal - discount + delivery;
+    const earned = pointsFor(subtotal - discount);
+    const pointsStatus = input.customerId ? "claimed" : earned > 0 ? "unclaimed" : "none";
+    const name = `${input.firstName} ${input.lastName}`.trim();
+
+    let orderNo = makeOrderNo();
+    for (let tries = 0; tries < 5; tries++) {
+      const exists = await tx.execute({ sql: "SELECT 1 FROM orders WHERE order_no = ?", args: [orderNo] });
+      if (!exists.rows.length) break;
+      orderNo = makeOrderNo();
+    }
+    const r = await tx.execute({
+      sql: `INSERT INTO orders (order_no,name,first_name,last_name,phone,email,city,area,address,landmark,payment,items,subtotal,delivery,total,notes,customer_id,discount,points_earned,points_redeemed,points_status,idem_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      args: [orderNo, name, input.firstName, input.lastName, input.phone, input.email || null, input.city, input.area, input.address, input.landmark || null, input.payment, JSON.stringify(items), subtotal, delivery, total, input.notes || null, input.customerId ?? null, discount, earned, redeemed, pointsStatus, input.key ?? null],
+    });
+    const orderId = Number(r.lastInsertRowid);
+    await tx.execute({ sql: "INSERT INTO order_events (order_id,status) VALUES (?, 'Pending')", args: [orderId] });
+    for (const [slug, qty] of wanted) await tx.execute({ sql: "UPDATE products SET stock = stock - ? WHERE slug = ?", args: [qty, slug] });
+    if (input.customerId) {
+      const ledger = "INSERT INTO points_ledger (customer_id, order_id, points, type, status, note) VALUES (?,?,?,?,?,?)";
+      if (redeemed) await tx.execute({ sql: ledger, args: [input.customerId, orderId, -redeemed, "redeem", "available", `Used on order ${orderNo}`] });
+      if (earned) await tx.execute({ sql: ledger, args: [input.customerId, orderId, earned, "earn", "pending", `Order ${orderNo}`] });
+    }
+    await tx.commit();
+    refreshStore(TAG.products); // stock changed
+    return { orderNo, total, orderId, earned };
+  } catch (e) {
+    await tx.rollback().catch(() => undefined);
+    throw e;
+  } finally {
+    tx.close();
   }
-  const r = await db.execute({
-    sql: `INSERT INTO orders (order_no,name,first_name,last_name,phone,email,city,area,address,landmark,payment,items,subtotal,delivery,total,notes,customer_id,discount,points_earned,points_redeemed,points_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    args: [orderNo, name, input.firstName, input.lastName, input.phone, input.email || null, input.city, input.area, input.address, input.landmark || null, input.payment, JSON.stringify(items), subtotal, delivery, total, input.notes || null, input.customerId ?? null, discount, earned, redeemed, pointsStatus],
-  });
-  const orderId = Number(r.lastInsertRowid);
-  await db.execute({ sql: "INSERT INTO order_events (order_id,status) VALUES (?, 'Pending')", args: [orderId] });
-  for (const i of items) {
-    await db.execute({ sql: "UPDATE products SET stock = MAX(0, stock - ?) WHERE slug = ?", args: [i.qty, i.slug] });
-  }
-  refreshStore(TAG.products); // stock changed
-  if (input.customerId) {
-    if (redeemed) await addLedger({ customerId: input.customerId, orderId, points: -redeemed, type: "redeem", status: "available", note: `Used on order ${orderNo}` });
-    if (earned) await addLedger({ customerId: input.customerId, orderId, points: earned, type: "earn", status: "pending", note: `Order ${orderNo}` });
-  }
-  return { orderNo, total, orderId, earned };
 }
 
 export async function getOrderByNo(orderNo: string) {

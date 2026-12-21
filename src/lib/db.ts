@@ -163,6 +163,7 @@ const MIGRATIONS: { table: string; column: string; def: string }[] = [
   { table: "orders", column: "points_earned", def: "INTEGER NOT NULL DEFAULT 0" },
   { table: "orders", column: "points_redeemed", def: "INTEGER NOT NULL DEFAULT 0" },
   { table: "orders", column: "points_status", def: "TEXT NOT NULL DEFAULT 'none'" },
+  { table: "orders", column: "idem_key", def: "TEXT" },
 ];
 
 async function init(client: Client) {
@@ -171,6 +172,8 @@ async function init(client: Client) {
     const cols = await client.execute(`PRAGMA table_info(${m.table})`);
     if (!cols.rows.some((r) => r.name === m.column)) await client.execute(`ALTER TABLE ${m.table} ADD COLUMN ${m.column} ${m.def}`);
   }
+  // one order per checkout request, even when the request is sent twice
+  await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS orders_idem_key ON orders(idem_key) WHERE idem_key IS NOT NULL");
   await seedLanguages(client);
   const r = await client.execute("SELECT COUNT(*) AS n FROM products");
   if (Number(r.rows[0].n) === 0) await insertProducts(client, SEED_PRODUCTS, true);

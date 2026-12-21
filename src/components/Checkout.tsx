@@ -4,7 +4,7 @@ import Link from "./Link";
 import { useLangRouter } from "./useLangRouter";
 import { useI18n, useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { S, CITIES, PAYMENT_METHODS, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
@@ -147,6 +147,8 @@ export function CheckoutView() {
   const [payment, setPayment] = useState("cod");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  // one id per checkout, so a double click or a network retry can't make two orders
+  const orderKey = useRef(typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const [serverErr, setServerErr] = useState("");
   const [showSummary, setShowSummary] = useState(false);
   const [me, setMe] = useState<{ customer: { firstName: string; lastName: string; email: string; phone: string | null } | null; balance?: { available: number; pending: number } } | null>(null);
@@ -190,7 +192,7 @@ export function CheckoutView() {
       const r = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, payment, redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
+        body: JSON.stringify({ ...d, key: orderKey.current, payment, redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error || "Could not place order");

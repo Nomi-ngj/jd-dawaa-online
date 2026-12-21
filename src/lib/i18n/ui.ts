@@ -166,7 +166,8 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "error_we_couldnt_find_an_order_with_these_details_please_check_and": "We couldn't find an order with these details. Please check and try again.",
     "error_we_couldnt_find_this_order_on_this_device": "We couldn't find this order on this device.",
     "error_you_cant_use_that_many_points_on_this_order": "You can't use that many points on this order.",
-    "error_your_cart_is_empty": "Your cart is empty"
+    "error_your_cart_is_empty": "Your cart is empty",
+    "error_some_items_in_your_cart_are_no_longer_in_stock_please_update": "Some items in your cart are no longer in stock. Please update your cart."
 } },
   { id: "product_card", label: "Product cards and buttons", texts: {
     "remove_from_wishlist": "Remove from wishlist",
