@@ -20,7 +20,14 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-500 font-display font-bold text-white">JD</span>
             <span className="font-display text-lg font-bold text-white">Admin</span>
           </Link>
-          <Link href="/" target="_blank" className="text-xs text-ink-300 hover:text-white lg:hidden">View store ↗</Link>
+          <div className="flex items-center gap-1 lg:hidden">
+            <Link href="/" target="_blank" className="rounded-lg px-2 py-2 text-xs text-ink-300 hover:text-white">View store ↗</Link>
+            <form action={logoutAction}>
+              <button className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs text-ink-300 hover:bg-ink-700 hover:text-white">
+                <Icon name="logout" size={14} /> Sign out
+              </button>
+            </form>
+          </div>
         </div>
         <AdminNav />
         <div className="mt-auto hidden space-y-2 p-4 lg:block">

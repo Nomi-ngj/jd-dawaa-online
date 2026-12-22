@@ -2,6 +2,9 @@ import { getDb } from "@/lib/db";
 import { emailMode } from "@/lib/email";
 import { Card, PageTitle, fmtDate } from "../../ui";
 
+/** Once real emails are sent, sign-in codes in the log are hidden (they are only for the customer). */
+const hideCodes = (s: string) => s.replace(/\b\d{6}\b/g, "••••••");
+
 export const metadata = { title: "Email log" };
 
 export default async function EmailsPage() {
@@ -27,7 +30,7 @@ export default async function EmailsPage() {
                 <span className="flex-1 font-medium">{String(r.subject)}</span>
                 <span className="text-ink-500">{String(r.to_email)} • {fmtDate(String(r.created_at))}</span>
               </summary>
-              <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-ink-50 p-3 text-xs text-ink-700">{String(r.body)}{r.error ? `\n\nError: ${String(r.error)}` : ""}</pre>
+              <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-ink-50 p-3 text-xs text-ink-700">{mode === "outbox" ? String(r.body) : hideCodes(String(r.body))}{r.error ? `\n\nError: ${String(r.error)}` : ""}</pre>
             </details>
           ))
         ) : (

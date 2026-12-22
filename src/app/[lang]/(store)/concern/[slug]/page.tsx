@@ -21,7 +21,7 @@ type P = { params: Promise<{ lang: string; slug: string }> };
 export async function generateMetadata({ params }: P) {
   const { lang, slug } = await params;
   const base = concernBySlug(slug);
-  if (!base) return {};
+  if (!base) notFound();
   const c = localConcern(base, await getT(lang));
   return { title: c.name, description: c.intro, alternates: await alternates(lang, `/concern/${slug}`) };
 }

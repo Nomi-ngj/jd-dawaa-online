@@ -39,7 +39,16 @@ function Text({ label, value, onChange, hint, area, type = "text" }: { label: st
   return (
     <label className="block">
       <span className="label">{label}</span>
-      {area ? <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} className="input" /> : <input type={type} value={value} onChange={(e) => onChange(e.target.value)} className="input" step="any" />}
+      {area ? <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} className="input" /> : <input
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          // numbers: typing replaces the old amount, and "0500" is tidied to "500"
+          onFocus={type === "number" ? (e) => e.currentTarget.select() : undefined}
+          onBlur={type === "number" ? (e) => { const n = e.currentTarget.value; if (n !== "" && String(Number(n)) !== n) e.currentTarget.value = String(Number(n)); } : undefined}
+          className="input"
+          step="any"
+        />}
       {hint ? <span className="mt-1.5 block text-xs text-ink-500">{hint}</span> : null}
     </label>
   );

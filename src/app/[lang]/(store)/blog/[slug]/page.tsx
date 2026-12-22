@@ -22,9 +22,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: P) {
   const { lang, slug } = await params;
   const base = postBySlug(slug);
-  if (!base) return {};
+  if (!base) notFound();
   const p = localPost(base, await getT(lang));
-  return { title: p.title, description: p.excerpt, alternates: await alternates(lang, `/blog/${slug}`), openGraph: { title: p.title, description: p.excerpt, images: [p.image], type: "article", locale: lang } };
+  return { title: p.title, description: p.excerpt, alternates: await alternates(lang, `/blog/${slug}`), openGraph: { title: p.title, description: p.excerpt, images: [p.image], type: "article", locale: lang, siteName: "JD Dawaa Online" }, twitter: { card: "summary_large_image", images: [p.image] } };
 }
 
 export default async function PostPage({ params }: P) {

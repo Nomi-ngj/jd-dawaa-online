@@ -16,6 +16,20 @@
 - Quantity number visible on dark Men's Vitality pages
 - Admin shows a warning while the live site's address is still localhost
 
+## Fixed from the admin test report (23 Dec)
+- Hidden products (and any missing product, article, remedy, category or page) answer with a real 404; their names no longer reach the page title
+- Share picture on every page (and Twitter/X cards)
+- Admin on phones: Sign out in the top bar; Products and Customers as cards; product search, category and hidden/low-stock filters
+- Visitors chart with dates and numbers; Analytics explains that your own admin visits aren't counted
+- Product form labels linked for screen readers; number boxes select on focus (no "0500")
+- Email log hides sign-in codes once a real email service is connected
+- (Fixed earlier the same day) delivery amount from one setting; ratings only from real reviews
+
+## Owner settings still needed (from the admin report)
+- Email: add RESEND_API_KEY (or SMTP settings) to `.env` yourself, then remove EMAIL_TEST_TO so emails go to customers, not your Gmail
+- Website address in Admin → Search engines
+- Real stock numbers for each product (all show 100)
+
 ## Pending / owner decisions
 0. Add real customer reviews in Admin → Reviews (ask customers first; a first name and city is enough)
 1. Set the real website address in Admin → Search engines once the domain is live, then add the site to Google Search Console and submit /sitemap.xml

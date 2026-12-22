@@ -1,18 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { cloneElement, isValidElement, useActionState, useId, useState } from "react";
 import type { Product } from "@/lib/types";
 import { CATEGORIES, CONCERN_TAGS } from "@/lib/catalog";
 import { saveProductAction } from "./actions";
 import { btnClass } from "@/components/ui";
 
+/** A labelled field. A single input/textarea/select is linked to its label (and hint) for screen readers; several controls become a named group. */
 function F({ label, children, hint, className = "" }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {
+  const id = useId();
+  const single = isValidElement<{ id?: string }>(children) && typeof children.type === "string" && ["input", "textarea", "select"].includes(children.type);
+  if (single) {
+    const fieldId = children.props.id ?? id;
+    return (
+      <div className={className}>
+        <label className="label" htmlFor={fieldId}>{label}</label>
+        {cloneElement(children as React.ReactElement<Record<string, unknown>>, { id: fieldId, "aria-describedby": hint ? `${id}-hint` : undefined })}
+        {hint ? <p id={`${id}-hint`} className="mt-1 text-xs text-ink-500">{hint}</p> : null}
+      </div>
+    );
+  }
   return (
-    <div className={className}>
-      <label className="label">{label}</label>
+    <div className={className} role="group" aria-labelledby={`${id}-label`} aria-describedby={hint ? `${id}-hint` : undefined}>
+      <p id={`${id}-label`} className="label">{label}</p>
       {children}
-      {hint ? <p className="mt-1 text-xs text-ink-500">{hint}</p> : null}
+      {hint ? <p id={`${id}-hint`} className="mt-1 text-xs text-ink-500">{hint}</p> : null}
     </div>
   );
 }

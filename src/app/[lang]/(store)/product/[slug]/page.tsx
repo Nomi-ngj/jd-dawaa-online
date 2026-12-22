@@ -23,10 +23,11 @@ type P = { params: Promise<{ lang: string; slug: string }> };
 export async function generateMetadata({ params }: P) {
   const { lang, slug } = await params;
   const raw = await getProduct(slug);
-  if (!raw) return {};
+  // hidden products don't exist for customers: a real 404, and their name never reaches the page title
+  if (!raw || !raw.active) notFound();
   const t = await getT(lang);
   const p = localProduct(raw, t);
-  return { title: p.name, description: p.short, alternates: await alternates(lang, `/product/${slug}`), openGraph: { title: p.name, description: p.short, images: p.images.slice(0, 1), locale: lang } };
+  return { title: p.name, description: p.short, alternates: await alternates(lang, `/product/${slug}`), openGraph: { title: p.name, description: p.short, images: p.images.slice(0, 1), locale: lang, siteName: "JD Dawaa Online" }, twitter: { card: "summary_large_image", images: p.images.slice(0, 1) } };
 }
 
 export default async function ProductPage({ params }: P) {

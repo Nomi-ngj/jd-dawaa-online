@@ -37,7 +37,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
     <>
       <PageTitle
         title="Analytics"
-        sub="Who visits, where they come from and how many order. No names, phone numbers or IP addresses are stored."
+        sub="Who visits, where they come from and how many order. No names, phone numbers or IP addresses are stored. Your own visits while signed in to admin are not counted: to test, use a private window."
         action={
           <div className="flex gap-1 rounded-full border border-ink-200 bg-white p-1">
             {RANGES.map((r) => (
@@ -64,10 +64,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: SP
         <section className="rounded-2xl border border-ink-200 bg-white p-5">
           <h2 className="mb-4 font-semibold">Visitors per day</h2>
           {st.daily.length ? (
-            <div className="flex h-40 items-end gap-1" role="img" aria-label="Visitors per day">
+            <div className="flex h-48 items-end gap-1.5 overflow-x-auto pb-1" role="list" aria-label="Visitors per day">
               {st.daily.map((d) => (
-                <div key={d.d} className="group relative flex h-full flex-1 items-end" title={`${d.d}: ${d.visitors} visitors, ${d.orders} orders`}>
-                  <div className="w-full rounded-t bg-ink-800/80 group-hover:bg-ink-800" style={{ height: `${Math.max(3, (d.visitors / max) * 100)}%` }} />
+                <div key={d.d} role="listitem" className="flex h-full w-full min-w-[22px] max-w-[48px] flex-col items-center justify-end gap-1" title={`${d.d}: ${d.visitors} visitors, ${d.orders} orders`}>
+                  <span className="text-[11px] font-medium tabular-nums text-ink-600">{d.visitors}</span>
+                  <div className="w-full rounded-t bg-ink-800/80 hover:bg-ink-800" style={{ height: `${Math.max(3, (d.visitors / max) * 100)}%` }} />
+                  <span className="text-[10px] tabular-nums text-ink-500">{new Date(`${d.d}T00:00:00`).toLocaleDateString("en-PK", { day: "numeric", month: "short" })}</span>
                 </div>
               ))}
             </div>

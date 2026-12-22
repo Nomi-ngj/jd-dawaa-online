@@ -19,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: P) {
   const { lang, category } = await params;
   const base = categoryBySlug(category);
-  if (!base) return {};
+  if (!base) notFound();
   const c = localCategory(base, await getT(lang));
   return { title: c.name, description: c.blurb, alternates: await alternates(lang, `/shop/${category}`) };
 }
