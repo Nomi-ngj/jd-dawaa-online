@@ -194,6 +194,24 @@ const MIGRATIONS: { table: string; column: string; def: string }[] = [
   { table: "orders", column: "idem_key", def: "TEXT" },
 ];
 
+/** A build runs several workers that open the same file at once: wait for each other instead of failing. */
+async function setUp(client: Client, local: boolean) {
+  if (local) {
+    await client.execute("PRAGMA busy_timeout = 20000");
+    // readers keep working while another process writes
+    await client.execute("PRAGMA journal_mode = WAL").catch(() => undefined);
+  }
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await init(client);
+    } catch (e) {
+      const busy = /SQLITE_BUSY|database is locked/i.test(String((e as Error)?.message ?? e));
+      if (!busy || attempt >= 6) throw e;
+      await new Promise((r) => setTimeout(r, 250 * attempt + Math.random() * 250));
+    }
+  }
+}
+
 async function init(client: Client) {
   for (const sql of SCHEMA) await client.execute(sql);
   for (const m of MIGRATIONS) {
@@ -240,10 +258,15 @@ async function init(client: Client) {
     }
     await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:premium-theme', '1')");
   }
-  // stars and review counts always equal the real reviews (the starting product list had made-up numbers)
-  await client.execute(`UPDATE products SET
-    reviews = (SELECT COUNT(*) FROM reviews r WHERE r.product_id = products.id),
-    rating = COALESCE((SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = products.id), 0)`);
+  // stars and review counts always equal the real reviews (the starting product list had made-up numbers);
+  // only written when something is off, so start-up stays read-only on a healthy database
+  const off = await client.execute(`SELECT 1 FROM products p WHERE p.reviews <> (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id)
+    OR p.rating <> COALESCE((SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = p.id), 0) LIMIT 1`);
+  if (off.rows.length) {
+    await client.execute(`UPDATE products SET
+      reviews = (SELECT COUNT(*) FROM reviews r WHERE r.product_id = products.id),
+      rating = COALESCE((SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = products.id), 0)`);
+  }
   // one-time: texts that had "Rs. 2,000" typed in now follow the free-delivery setting
   const amounts = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:delivery-amounts'");
   if (!amounts.rows.length) {
@@ -287,8 +310,10 @@ async function seedLanguages(client: Client) {
   }
   const ur = await client.execute("SELECT 1 FROM languages WHERE code = 'ur'");
   if (!ur.rows.length) return;
+  // add only bundled Urdu texts the database doesn't have yet (never overwrites the owner's edits)
+  const have = new Set((await client.execute("SELECT key FROM texts WHERE lang = 'ur'")).rows.map((r) => String(r.key)));
   const stmts = Object.entries(URDU as Record<string, string>)
-    .filter(([, v]) => v)
+    .filter(([k, v]) => v && !have.has(k))
     .map(([k, v]) => ({ sql: "INSERT OR IGNORE INTO texts (key, lang, value) VALUES (?, 'ur', ?)", args: [k, v] }));
   for (let i = 0; i < stmts.length; i += 400) await client.batch(stmts.slice(i, i + 400), "write");
 }
@@ -315,7 +340,8 @@ export async function getDb(): Promise<Client> {
       url: process.env.DATABASE_URL || "file:./data/jd.db",
       authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
     });
-    global.__jdDb = { client, ready: init(client) };
+    const url = process.env.DATABASE_URL || "file:./data/jd.db";
+    global.__jdDb = { client, ready: setUp(client, url.startsWith("file:")) };
   }
   try {
     await global.__jdDb.ready;

@@ -33,6 +33,11 @@ Short notes on choices that shape the code: why, what else was possible, and the
 **Why:** "Rs. 2,000" typed into the banner and FAQ drifted from the real free-delivery setting.
 **How:** any text can use `{free_over}` and `{fee}`; `makeT` fills them from the store settings everywhere.
 
+## SQLite waits instead of failing, in WAL mode (Dec 2026)
+**Why:** `next build` runs one worker per CPU core; on an 8-core Mac they opened `data/jd.db` together and start-up writes failed with "database is locked" ("Failed to collect page data").
+**How:** `busy_timeout` 20 s, WAL journal, start-up retries on a busy database, and start-up only writes when something is missing (Urdu texts, review counts).
+**Trade-off:** the database is now three files (`jd.db`, `jd.db-wal`, `jd.db-shm`). Copy them together, or better use `npm run backup`, which makes one consistent file.
+
 # Tech debt (found, not fixed yet)
 
 - **Next.js 15.5.31 has 2 reported security issues** (postcss in Next, moderate + high). The fix is Next 16, a major upgrade: do it as its own step with a full test.

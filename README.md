@@ -79,7 +79,7 @@ Decisions and known trade-offs are in `docs/decisions.md`.
 
 ## Going live — notes
 
-- **Back up before every update:** `npm run backup`. To restore: stop the site, copy the backup over `data/jd.db`, start again.
+- **Back up before every update:** `npm run backup`. To restore: stop the site, delete `data/jd.db-wal` and `data/jd.db-shm` if present, copy the backup over `data/jd.db`, start again.
 - **Prices are placeholders.** Update every product price in Admin → Products.
 - **Hosting:** a VPS or any Node host works as-is (`npm run build && npm start`). On Vercel, the local SQLite file and image uploads won't persist — use a Turso database (`DATABASE_URL` + `DATABASE_AUTH_TOKEN`) and add images to `public/images/` instead of uploading.
 - **Online card payments** are not connected yet; JazzCash / Easypaisa / Bank are handled manually over WhatsApp.
