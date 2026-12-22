@@ -49,3 +49,28 @@ export async function saveAnalyticsSettings(form: FormData) {
   await saveSettings(s);
   back("/admin/analytics", "Saved.");
 }
+
+/** Admin → Reviews: add a real review a customer sent (e.g. on WhatsApp). */
+export async function addReviewAction(form: FormData) {
+  await requireAdmin();
+  const { addReview } = await import("@/lib/reviews");
+  const productId = Number(form.get("productId"));
+  const name = String(form.get("name") || "").trim().slice(0, 60);
+  const city = String(form.get("city") || "").trim().slice(0, 40);
+  const rating = Math.round(Number(form.get("rating")));
+  const text = String(form.get("text") || "").trim().slice(0, 1000);
+  const orderNo = String(form.get("orderNo") || "").trim().slice(0, 30);
+  if (!productId) back("/admin/reviews", "error:Choose the product.");
+  if (!name) back("/admin/reviews", "error:Write the customer's name (first name is enough).");
+  if (!(rating >= 1 && rating <= 5)) back("/admin/reviews", "error:Choose 1 to 5 stars.");
+  if (text.length < 5) back("/admin/reviews", "error:Write what the customer said.");
+  await addReview({ productId, name, city, rating, text, orderNo });
+  back("/admin/reviews", "Review added. The product's stars are updated.");
+}
+
+export async function deleteReviewAction(form: FormData) {
+  await requireAdmin();
+  const { deleteReview } = await import("@/lib/reviews");
+  await deleteReview(Number(form.get("id")));
+  back("/admin/reviews", "Review deleted.");
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { Product } from "@/lib/types";
 import { CATEGORIES, CONCERN_TAGS } from "@/lib/catalog";
@@ -98,10 +99,9 @@ export function ProductForm({ p }: { p?: Product }) {
             </div>
           </div>
           <F label="Badge" hint="e.g. Best Seller, New, Save 15%"><input name="badge" defaultValue={p?.badge ?? ""} className="input" /></F>
-          <div className="grid grid-cols-2 gap-4">
-            <F label="Rating"><input name="rating" type="number" step="0.1" min={0} max={5} defaultValue={p?.rating ?? 4.5} className="input" /></F>
-            <F label="Review count"><input name="reviews" type="number" min={0} defaultValue={p?.reviews ?? 0} className="input" /></F>
-          </div>
+          <p className="rounded-xl bg-ink-50 p-3 text-sm text-ink-600">
+            Rating: {p && p.reviews ? `${p.rating.toFixed(1)} from ${p.reviews} review${p.reviews === 1 ? "" : "s"}` : "no reviews yet"}. Stars come only from real reviews added in <Link href="/admin/reviews" className="underline">Reviews</Link>.
+          </p>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-herb-500" /> Show in Best Sellers on home page</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} className="accent-herb-500" /> Visible in store</label>
         </section>

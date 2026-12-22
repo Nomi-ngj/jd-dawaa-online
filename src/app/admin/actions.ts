@@ -130,8 +130,8 @@ export async function saveProductAction(_: unknown, form: FormData) {
     precautions: String(form.get("precautions") ?? "").trim(),
     images,
     badge: String(form.get("badge") ?? "").trim() || null,
-    rating: Math.min(5, Math.max(0, Number(form.get("rating") || 4.5))),
-    reviews: Math.max(0, Number(form.get("reviews") || 0)),
+    rating: 0, // not saved: comes from Admin → Reviews
+    reviews: 0,
     stock: Math.max(0, Number(form.get("stock") || 0)),
     featured: form.get("featured") === "on",
     active: form.get("active") === "on",

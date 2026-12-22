@@ -1,4 +1,5 @@
 import { Icon } from "@/components/Icon";
+import { getLatestReviews } from "@/lib/reviews";
 import { CountUp, Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { ConsultBand, Reviews } from "@/components/sections";
 import { SectionHeader } from "@/components/ui";
@@ -90,7 +91,7 @@ export default async function AboutPage({ params }: P) {
           ))}
         </div>
       </section>
-      <Reviews t={t} />
+      <Reviews t={t} reviews={await getLatestReviews(3)} />
       <div className="section"><ConsultBand t={t} /></div>
     </>
   );

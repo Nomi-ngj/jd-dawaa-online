@@ -88,12 +88,6 @@ export function postBySlug(slug: string) {
   return POSTS.find((p) => p.slug === slug);
 }
 
-export const TESTIMONIALS = [
-  { name: "Ayesha K.", city: "Lahore", rating: 5, text: "The almond oil is so pure — no smell of chemicals at all. My hair feels softer after just two weeks." },
-  { name: "Muhammad Usman", city: "Karachi", rating: 5, text: "Ordered COD, parcel came in 3 days, packed very neatly. The Roghan Badam is exactly like the old desi quality." },
-  { name: "Sana R.", city: "Islamabad", rating: 5, text: "Spoke to the hakeem on WhatsApp — very patient and helpful. The amla + taramira routine really works for me." },
-  { name: "Bilal A.", city: "Multan", rating: 4, text: "Pain relief oil is great for my father's knees in winter. Will order again." },
-];
 
 export const FAQS: { group: string; items: { q: string; a: string }[] }[] = [
   {
@@ -107,7 +101,7 @@ export const FAQS: { group: string; items: { q: string; a: string }[] }[] = [
     group: "Delivery",
     items: [
       { q: "How long does delivery take?", a: "Usually 2–5 working days across Pakistan. Major cities are often faster." },
-      { q: "How much is delivery?", a: "Delivery is free on orders above Rs. 2,000. Otherwise a flat Rs. 200 applies." },
+      { q: "How much is delivery?", a: "Delivery is free on orders above {free_over}. Otherwise a flat {fee} applies." },
     ],
   },
   {

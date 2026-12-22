@@ -141,7 +141,7 @@ export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omi
 export const DEFAULT_SETTINGS: SiteSettings = {
   theme: { preset: "shahi-dawakhana", ...THEME_PRESETS[0].theme, motion: "full", defaultMode: "light", allowToggle: true, allowPalettes: true },
   content: {
-    announcement: "Free delivery on orders above Rs. 2,000 — Cash on Delivery all over Pakistan",
+    announcement: "Free delivery on orders above {free_over} — Cash on Delivery all over Pakistan",
     heroTitle: "Pure oils and old remedies, made for today",
     heroSubtitle: "Cold-pressed oils and Unani formulas from JD — bottled by hand, checked by our hakeem, delivered to your door.",
     heroImage: "/images/jd-hero-oils-lineup.jpg",

@@ -2,10 +2,16 @@ import Link from "next/link";
 import { AdminNav } from "./AdminNav";
 import { logoutAction } from "../actions";
 import { Icon } from "@/components/Icon";
+import { getSettings } from "@/lib/settings";
+import { siteUrl } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
-export default function PanelLayout({ children }: { children: React.ReactNode }) {
+export default async function PanelLayout({ children }: { children: React.ReactNode }) {
+  // a live site that still calls itself localhost gives Google and share previews broken links
+  const live = process.env.NODE_ENV === "production";
+  const address = siteUrl(await getSettings());
+  const wrongAddress = live && /\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(address + "/");
   return (
     <div className="lg:grid lg:min-h-screen lg:grid-cols-[240px_1fr]">
       <aside className="tone-fixed flex flex-col bg-ink-800 text-ink-100 lg:sticky lg:top-0 lg:h-screen">
@@ -28,7 +34,15 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
           </form>
         </div>
       </aside>
-      <main className="min-w-0 p-4 md:p-8">{children}</main>
+      <main className="min-w-0 p-4 md:p-8">
+        {wrongAddress ? (
+          <p role="alert" className="mb-6 rounded-xl border border-brand-300 bg-brand-50 p-4 text-sm text-brand-700">
+            <b>The website address is still {address}.</b> Google links, the sitemap and share previews use it. Set your real domain in{" "}
+            <Link href="/admin/seo" className="font-semibold underline">Search engines</Link>.
+          </p>
+        ) : null}
+        {children}
+      </main>
     </div>
   );
 }

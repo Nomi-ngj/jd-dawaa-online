@@ -256,7 +256,7 @@ export function SettingsForm({ initial, products = [] }: { initial: SiteSettings
           {tab === "home" ? (
             <div className="space-y-6">
               <Section title="Announcement bar" sub="The thin line at the very top of every page. Leave empty to hide it.">
-                <Text label="Text" value={s.content.announcement} onChange={(v) => set("content", { announcement: v })} />
+                <Text label="Text" value={s.content.announcement} onChange={(v) => set("content", { announcement: v })} hint="Write {free_over} or {fee} and the site fills in the amounts from Store settings, so they always match the cart." />
               </Section>
               <Section title="Package banner" sub="The big banner at the top of the Home and Products pages. Pick the package or kit to show — its photo, price and saving come from the product.">
                 <div className="grid gap-4 md:grid-cols-2">

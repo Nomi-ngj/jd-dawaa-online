@@ -3,7 +3,8 @@ import { siteUrl } from "@/lib/site-settings";
 import { notFound } from "next/navigation";
 import { categoryBySlug, waLink } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
-import { localCategory, localProduct, localTestimonials } from "@/lib/i18n/localize";
+import { localCategory, localProduct } from "@/lib/i18n/localize";
+import { getProductReviews, starShares } from "@/lib/reviews";
 import { alternates } from "@/lib/i18n/meta";
 import { getProduct, getProducts, getRelated } from "@/lib/queries";
 import { BoughtTogether, BuyBox, Gallery, ProductTabs } from "@/components/ProductDetail";
@@ -40,8 +41,9 @@ export default async function ProductPage({ params }: P) {
   const cat = base ? localCategory(base, t) : null;
   const related = (await getRelated(raw, 4)).map((x) => localProduct(x, t));
   const fbt = [p, ...(await getProducts({ category: p.category })).filter((x) => x.slug !== p.slug).slice(0, 2).map((x) => localProduct(x, t))];
-  const dist = [5, 4, 3, 2, 1].map((s) => ({ s, pct: s === 5 ? 78 : s === 4 ? 15 : s === 3 ? 5 : s === 2 ? 1 : 1 }));
-  const reviews = localTestimonials(t).slice(0, 3);
+  // only real reviews for this product (Admin → Reviews); no made-up numbers
+  const reviews = await getProductReviews(raw.id);
+  const dist = starShares(reviews);
   // where this product lives in the store
   const crumbs = dark
     ? [{ href: "/mens-vitality", label: t("nav_mens_vitality") }, { label: p.name }]
@@ -57,7 +59,12 @@ export default async function ProductPage({ params }: P) {
     name: p.name,
     description: p.short,
     image: p.images.map(abs),
-    aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviews },
+    ...(reviews.length
+      ? {
+          aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: reviews.length, bestRating: 5, worstRating: 1 },
+          review: reviews.slice(0, 5).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.name }, reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 }, reviewBody: r.text, datePublished: r.createdAt.slice(0, 10) })),
+        }
+      : {}),
     brand: { "@type": "Brand", name: "JD Dawaa" },
     sku: p.slug,
     offers: { "@type": "Offer", priceCurrency: "PKR", price: p.price, url: abs(`/${lang}/product/${p.slug}`), availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
@@ -96,42 +103,51 @@ export default async function ProductPage({ params }: P) {
 
         <section id="reviews" className="mt-16 scroll-mt-32">
           <SectionHeader dark={dark} overline={t("reviews")} title={t("what_customers_say")} />
-          <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
-            <div className={`rounded-2xl border p-6 ${dark ? "border-gold-700/30 bg-ink-800" : "border-ink-200 bg-white"}`}>
-              <p className="font-display text-5xl font-bold">{p.rating.toFixed(1)}</p>
-              <Stars rating={p.rating} size={18} className="mt-2" />
-              <p className={`mt-1 text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>{t("based_on_n_reviews", { count: p.reviews })}</p>
-              <div className="mt-5 space-y-2">
-                {dist.map((d) => (
-                  <div key={d.s} className="flex items-center gap-2 text-sm">
-                    <span className="w-3">{d.s}</span>
-                    <Icon name="star" size={12} className="text-gold-500" fill="currentColor" />
-                    <div className={`h-2 flex-1 overflow-hidden rounded-full ${dark ? "bg-ink-700" : "bg-ink-100"}`}>
-                      <div className="h-full rounded-full bg-gold-500" style={{ width: `${d.pct}%` }} />
+          {reviews.length ? (
+            <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
+              <div className={`rounded-2xl border p-6 ${dark ? "border-gold-700/30 bg-ink-800" : "border-ink-200 bg-white"}`}>
+                <p className="font-display text-5xl font-bold">{p.rating.toFixed(1)}</p>
+                <Stars rating={p.rating} size={18} className="mt-2" />
+                <p className={`mt-1 text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>{t("based_on_n_reviews", { count: reviews.length })}</p>
+                <div className="mt-5 space-y-2">
+                  {dist.map((d) => (
+                    <div key={d.s} className="flex items-center gap-2 text-sm">
+                      <span className="w-3">{d.s}</span>
+                      <Icon name="star" size={12} className="text-gold-500" fill="currentColor" />
+                      <div className={`h-2 flex-1 overflow-hidden rounded-full ${dark ? "bg-ink-700" : "bg-ink-100"}`}>
+                        <div className="h-full rounded-full bg-gold-500" style={{ width: `${d.pct}%` }} />
+                      </div>
+                      <span className={`w-9 text-end ${dark ? "text-ink-300" : "text-ink-500"}`}>{d.pct}%</span>
                     </div>
-                    <span className={`w-9 text-end ${dark ? "text-ink-300" : "text-ink-500"}`}>{d.pct}%</span>
-                  </div>
+                  ))}
+                </div>
+                <div className="mt-6">
+                  <WhatsAppButton href={waLink(t("whatsapp_review", { product: p.name }))} size="sm">
+                    {t("write_a_review")}
+                  </WhatsAppButton>
+                </div>
+              </div>
+              <Stagger className="grid gap-4">
+                {reviews.slice(0, 6).map((r) => (
+                  <StaggerItem key={r.id} className={`rounded-2xl border p-5 ${dark ? "border-gold-700/30 bg-ink-800" : "border-ink-200 bg-white"}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold">{r.name}</span>
+                      <Stars rating={r.rating} />
+                    </div>
+                    <p className={`mt-2 whitespace-pre-line ${dark ? "text-ink-200" : "text-ink-600"}`} dir="auto">{r.text}</p>
+                    {r.city ? <p className={`mt-2 text-xs ${dark ? "text-ink-400" : "text-ink-400"}`}>{r.city}</p> : null}
+                  </StaggerItem>
                 ))}
-              </div>
-              <div className="mt-6">
-                <WhatsAppButton href={waLink(t("whatsapp_review", { product: p.name }))} size="sm">
-                  {t("write_a_review")}
-                </WhatsAppButton>
-              </div>
+              </Stagger>
             </div>
-            <Stagger className="grid gap-4">
-              {reviews.map((r) => (
-                <StaggerItem key={r.name} className={`rounded-2xl border p-5 ${dark ? "border-gold-700/30 bg-ink-800" : "border-ink-200 bg-white"}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold">{r.name}</span>
-                    <Stars rating={r.rating} />
-                  </div>
-                  <p className={`mt-2 ${dark ? "text-ink-200" : "text-ink-600"}`}>{r.text}</p>
-                  <p className={`mt-2 text-xs ${dark ? "text-ink-400" : "text-ink-400"}`}>{r.city} • {t("verified_buyer")}</p>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
+          ) : (
+            <div className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-6 ${dark ? "border-gold-700/30 bg-ink-800" : "border-ink-200 bg-white"}`}>
+              <p className={dark ? "text-ink-200" : "text-ink-600"}>{t("no_reviews_yet")}</p>
+              <WhatsAppButton href={waLink(t("whatsapp_review", { product: p.name }))} size="sm">
+                {t("write_a_review")}
+              </WhatsAppButton>
+            </div>
+          )}
         </section>
 
         {related.length ? (

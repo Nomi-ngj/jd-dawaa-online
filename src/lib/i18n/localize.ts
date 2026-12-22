@@ -1,6 +1,6 @@
 import type { Category, Concern } from "../catalog";
 import type { Post } from "../content";
-import { FAQS, TESTIMONIALS } from "../content";
+import { FAQS } from "../content";
 import type { Product } from "../types";
 import type { T } from "./core";
 
@@ -9,7 +9,7 @@ const k = (s: string) => s.replace(/-/g, "_");
 /** t(key), or the English value when the key doesn't exist (e.g. a product added after the last translation). */
 const tr = (t: T, key: string, base: string) => {
   const v = t(key);
-  return v === key ? base : v;
+  return v === key ? t(base) : v; // t() also fills {free_over} and {fee} in the English text
 };
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
@@ -67,6 +67,3 @@ export function localFaqs(t: T) {
   });
 }
 
-export function localTestimonials(t: T) {
-  return TESTIMONIALS.map((r, i) => ({ ...r, text: tr(t, `review_${i + 1}_text`, r.text), city: tr(t, `review_${i + 1}_city`, r.city) }));
-}

@@ -24,6 +24,15 @@ Short notes on choices that shape the code: why, what else was possible, and the
 **Why:** Next.js and the theme script need small inline scripts; nonces would make every page dynamic and lose caching.
 **Trade-off:** weaker protection against injected scripts than a nonce-based policy. Sources are still limited to this site and the three tracker domains.
 
+## Stars and ratings only from real reviews (Dec 2026)
+**Why:** the starting product list had typed-in ratings and the same three reviews on every product; that misleads customers and Google.
+**How:** a `reviews` table filled from Admin → Reviews; each product's `rating` and `reviews` are recomputed from it (on every change and at start-up) and can no longer be typed in.
+**Trade-off:** the site shows no stars until real reviews are added. Customers send reviews on WhatsApp; there is no public review form yet (it would need spam protection and moderation).
+
+## Amounts in texts are placeholders (Dec 2026)
+**Why:** "Rs. 2,000" typed into the banner and FAQ drifted from the real free-delivery setting.
+**How:** any text can use `{free_over}` and `{fee}`; `makeT` fills them from the store settings everywhere.
+
 # Tech debt (found, not fixed yet)
 
 - **Next.js 15.5.31 has 2 reported security issues** (postcss in Next, moderate + high). The fix is Next 16, a major upgrade: do it as its own step with a full test.

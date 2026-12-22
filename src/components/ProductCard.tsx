@@ -202,8 +202,8 @@ export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: bool
         <p className={`line-clamp-1 text-sm ${dark ? "text-ink-0/60" : "text-ink-500"}`}>{p.short}</p>
         <p className={`flex items-center gap-2 text-[13px] ${dark ? "text-ink-0/50" : "text-ink-400"}`}>
           <span>{p.size}</span>
-          <span aria-hidden className="h-1 w-1 rounded-full bg-current opacity-50" />
-          <span className="flex items-center gap-1"><Icon name="star" size={12} fill="currentColor" className="text-gold-500" /> {p.rating.toFixed(1)}</span>
+          {p.reviews > 0 || (p.oldPrice && p.oldPrice > p.price) ? <span aria-hidden className="h-1 w-1 rounded-full bg-current opacity-50" /> : null}
+          {p.reviews > 0 ? <span className="flex items-center gap-1"><Icon name="star" size={12} fill="currentColor" className="text-gold-500" /> {p.rating.toFixed(1)}</span> : null}
           {p.oldPrice && p.oldPrice > p.price ? <span className="line-through">{formatPrice(p.oldPrice)}</span> : null}
         </p>
       </div>

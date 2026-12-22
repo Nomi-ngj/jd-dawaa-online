@@ -129,9 +129,11 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
           </p>
         ) : null}
         <p className={`mt-3 text-base ${muted}`}>{p.short}</p>
+        {p.reviews > 0 ? (
         <a href="#reviews" className={`mt-3 inline-flex items-center gap-2 text-sm ${muted} hover:underline`}>
           <Stars rating={p.rating} /> {p.rating.toFixed(1)} • {t("reviews_count", { count: p.reviews })}
         </a>
+        ) : null}
       </div>
       <div className="flex flex-wrap items-baseline gap-3">
         <span className={`font-display text-3xl font-bold ${dark ? "text-gold-300" : "text-brand-500"}`}>

@@ -2,7 +2,8 @@ import Link from "./Link";
 import { waLink } from "@/lib/catalog";
 import { POSTS } from "@/lib/content";
 import type { T } from "@/lib/i18n/core";
-import { localPost, localTestimonials } from "@/lib/i18n/localize";
+import { localPost } from "@/lib/i18n/localize";
+import type { Review } from "@/lib/reviews";
 import { Icon } from "./Icon";
 import { Reveal, Stagger, StaggerItem } from "./motion";
 import { Aurora } from "./PageTransition";
@@ -46,23 +47,26 @@ export function ConsultBand({ t }: { t: T }) {
   );
 }
 
-export function Reviews({ t }: { t: T }) {
+/** Newest real reviews (Admin → Reviews). Shows nothing until there are some. */
+export function Reviews({ t, reviews }: { t: T; reviews: Review[] }) {
+  if (!reviews.length) return null;
   return (
     <section className="section">
       <div className="container-site">
         <SectionHeader title={t("reviews_title")} />
         <Stagger className="grid gap-x-12 gap-y-14 md:grid-cols-3">
-          {localTestimonials(t).slice(0, 3).map((r) => (
-            <StaggerItem key={r.name}>
+          {reviews.slice(0, 3).map((r) => (
+            <StaggerItem key={r.id}>
               <figure className="flex h-full flex-col">
                 <span className="mb-6 flex gap-0.5 text-gold-500" role="img" aria-label={t("stars_count", { count: r.rating })}>
                   {Array.from({ length: r.rating }).map((_, i) => (
                     <Icon key={i} name="star" size={15} fill="currentColor" strokeWidth={1} />
                   ))}
                 </span>
-                <blockquote className="flex-1 font-display text-[22px] leading-[1.35] tracking-[-0.015em] text-ink-800">&ldquo;{r.text}&rdquo;</blockquote>
+                <blockquote dir="auto" className="flex-1 font-display text-[22px] leading-[1.35] tracking-[-0.015em] text-ink-800">&ldquo;{r.text}&rdquo;</blockquote>
                 <figcaption className="mt-6 text-sm text-ink-500">
-                  {r.name}, {r.city}
+                  {[r.name, r.city].filter(Boolean).join(", ")}
+                  {r.product && r.slug ? <> · <Link href={`/product/${r.slug}`} className="underline underline-offset-2">{r.product}</Link></> : null}
                 </figcaption>
               </figure>
             </StaggerItem>

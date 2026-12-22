@@ -14,7 +14,7 @@ export function QtyStepper({ value, onChange, size = "md" }: { value: number; on
   const t = useT();
   const h = size === "sm" ? "h-9" : "h-11";
   return (
-    <div className={`inline-flex ${h} items-center rounded-full border border-ink-200 bg-white`}>
+    <div className={`inline-flex ${h} items-center rounded-full border border-ink-200 bg-white text-ink-800`}>
       <button type="button" aria-label={t("decrease_quantity")} onClick={() => onChange(value - 1)} disabled={value <= 1} className="grid h-full w-9 place-items-center rounded-s-full text-ink-700 hover:bg-ink-50 disabled:opacity-40">
         <Icon name="minus" size={16} />
       </button>

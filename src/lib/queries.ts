@@ -177,19 +177,20 @@ export async function saveProduct(input: ProductInput, id?: number) {
   const args = [
     input.slug, input.name, input.urduName, input.category, JSON.stringify(input.concerns), input.size, input.price,
     input.oldPrice, JSON.stringify(input.variants), input.short, input.description, JSON.stringify(input.benefits),
-    input.howToUse, input.ingredients, input.precautions, JSON.stringify(input.images), input.badge, input.rating,
-    input.reviews, input.stock, input.featured ? 1 : 0, input.active ? 1 : 0,
+    input.howToUse, input.ingredients, input.precautions, JSON.stringify(input.images), input.badge,
+    input.stock, input.featured ? 1 : 0, input.active ? 1 : 0,
   ];
+  // rating and review count are never typed in: they come from real reviews (lib/reviews.ts)
   if (id) {
     await db.execute({
-      sql: `UPDATE products SET slug=?,name=?,urdu_name=?,category=?,concerns=?,size=?,price=?,old_price=?,variants=?,short=?,description=?,benefits=?,how_to_use=?,ingredients=?,precautions=?,images=?,badge=?,rating=?,reviews=?,stock=?,featured=?,active=? WHERE id=?`,
+      sql: `UPDATE products SET slug=?,name=?,urdu_name=?,category=?,concerns=?,size=?,price=?,old_price=?,variants=?,short=?,description=?,benefits=?,how_to_use=?,ingredients=?,precautions=?,images=?,badge=?,stock=?,featured=?,active=? WHERE id=?`,
       args: [...args, id],
     });
     refreshStore(TAG.products);
     return id;
   }
   const r = await db.execute({
-    sql: `INSERT INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    sql: `INSERT INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,?,?,?)`,
     args,
   });
   refreshStore(TAG.products);

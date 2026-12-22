@@ -1,5 +1,7 @@
 /** Shared by server and browser: no database access here. */
 
+import { S } from "../site-settings";
+
 export type Dict = Record<string, string>;
 export type LangInfo = { code: string; name: string; dir: "ltr" | "rtl" };
 
@@ -11,8 +13,15 @@ export function fill(s: string, vars?: Record<string, string | number>) {
 
 export type T = (key: string, vars?: Record<string, string | number>) => string;
 
+/** Values any text may use, always taken from Admin → Appearance & Settings → Store, so a text can't drift from the real setting. */
+function shared(): Record<string, string> {
+  const { freeDeliveryOver, deliveryFee } = S().store;
+  const rs = (n: number) => "Rs. " + Math.round(n).toLocaleString("en-PK");
+  return { free_over: rs(freeDeliveryOver), fee: rs(deliveryFee) };
+}
+
 export function makeT(dict: Dict): T {
-  return (key, vars) => fill(dict[key] ?? key, vars);
+  return (key, vars) => fill(dict[key] ?? key, { ...shared(), ...vars });
 }
 
 /** Paths that are not part of the multi-language store. */

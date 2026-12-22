@@ -164,6 +164,18 @@ const SCHEMA = [
     value INTEGER NOT NULL DEFAULT 0
   )`,
   `CREATE INDEX IF NOT EXISTS idx_events_ts ON events(ts)`,
+  // real customer reviews, added by the shop (e.g. from WhatsApp) — the only source of stars and ratings
+  `CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    city TEXT NOT NULL DEFAULT '',
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    text TEXT NOT NULL,
+    order_no TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id)`,
   `CREATE INDEX IF NOT EXISTS idx_products_category ON products(category)`,
   `CREATE INDEX IF NOT EXISTS idx_ledger_customer ON points_ledger(customer_id)`,
   `CREATE INDEX IF NOT EXISTS idx_codes_email ON verification_codes(email, purpose)`,
@@ -227,6 +239,30 @@ async function init(client: Client) {
       } catch {}
     }
     await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:premium-theme', '1')");
+  }
+  // stars and review counts always equal the real reviews (the starting product list had made-up numbers)
+  await client.execute(`UPDATE products SET
+    reviews = (SELECT COUNT(*) FROM reviews r WHERE r.product_id = products.id),
+    rating = COALESCE((SELECT ROUND(AVG(r.rating), 1) FROM reviews r WHERE r.product_id = products.id), 0)`);
+  // one-time: texts that had "Rs. 2,000" typed in now follow the free-delivery setting
+  const amounts = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:delivery-amounts'");
+  if (!amounts.rows.length) {
+    const site = await client.execute("SELECT value FROM settings WHERE key = 'site'");
+    if (site.rows.length) {
+      const v = JSON.parse(String(site.rows[0].value));
+      if (v?.content?.announcement === "Free delivery on orders above Rs. 2,000 — Cash on Delivery all over Pakistan") {
+        v.content.announcement = "Free delivery on orders above {free_over} — Cash on Delivery all over Pakistan";
+        await client.execute({ sql: "UPDATE settings SET value = ? WHERE key = 'site'", args: [JSON.stringify(v)] });
+      }
+    }
+    const old: [string, string, string][] = [
+      ["announcement_bar", "ur", "2,000 روپے سے زائد کے آرڈر پر مفت ڈیلیوری — پورے پاکستان میں کیش آن ڈیلیوری"],
+      ["faq_delivery_2_answer", "ur", "2,000 روپے سے زائد کے آرڈر پر ڈیلیوری مفت ہے۔ ورنہ 200 روپے۔"],
+    ];
+    for (const [key, lang, value] of old) {
+      await client.execute({ sql: "UPDATE texts SET value = ? WHERE key = ? AND lang = ? AND value = ?", args: [URDU[key as keyof typeof URDU] as string, key, lang, value] });
+    }
+    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:delivery-amounts', '1')");
   }
   // one-time: a 1.1 MB product photo now has a 20 KB copy; only that exact path is changed
   const webp = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:webp-images'");

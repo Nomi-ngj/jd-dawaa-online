@@ -1,7 +1,7 @@
 import "server-only";
 import { S } from "../site-settings";
 import { CATEGORIES, CONCERNS } from "../catalog";
-import { FAQS, POSTS, TESTIMONIALS } from "../content";
+import { FAQS, POSTS } from "../content";
 import { getProducts } from "../queries";
 import { UI_GROUPS } from "./ui";
 import { SEO_PAGES } from "./seo-pages";
@@ -90,10 +90,6 @@ export function contentEntries(): Entry[] {
       add("Questions", `${p}_${i + 1}_question`, `${g.group}: question ${i + 1}`, it.q);
       add("Questions", `${p}_${i + 1}_answer`, `${g.group}: answer ${i + 1}`, it.a);
     });
-  });
-  TESTIMONIALS.forEach((r, i) => {
-    add("Reviews", `review_${i + 1}_text`, `Review ${i + 1} (${r.name})`, r.text);
-    add("Reviews", `review_${i + 1}_city`, `Review ${i + 1}: city`, r.city);
   });
   return out;
 }

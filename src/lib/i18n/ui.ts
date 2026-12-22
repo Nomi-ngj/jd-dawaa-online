@@ -280,8 +280,8 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "what_customers_say": "What customers say",
     "based_on_n_reviews": "Based on {count} reviews",
     "write_a_review": "Write a review",
-    "verified_buyer": "Verified buyer",
-    "you_may_also_like": "You may also like"
+    "you_may_also_like": "You may also like",
+    "no_reviews_yet": "No reviews for this product yet. If you've used it, we'd love to hear how it went."
 } },
   { id: "checkout", label: "Cart and checkout", texts: {
     "points_discount": "Points discount",

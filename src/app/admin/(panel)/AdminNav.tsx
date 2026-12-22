@@ -15,6 +15,7 @@ const items = [
   { href: "/admin/emails", label: "Email log", icon: "mail" },
   { href: "/admin/settings", label: "Appearance & Settings", icon: "sparkle" },
   { href: "/admin/languages", label: "Languages", icon: "globe" },
+  { href: "/admin/reviews", label: "Reviews", icon: "star" },
   { href: "/admin/translations", label: "Translations", icon: "edit" },
   { href: "/admin/seo", label: "Search engines", icon: "search" },
   { href: "/admin/analytics", label: "Analytics", icon: "bolt" },
