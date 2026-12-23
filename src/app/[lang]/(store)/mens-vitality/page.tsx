@@ -1,4 +1,5 @@
 import { getSettings } from "@/lib/settings";
+import { concernChoices } from "@/lib/content";
 import { getProducts, getProduct } from "@/lib/queries";
 import { toShop } from "@/lib/shop";
 import { ShopView } from "@/components/ShopView";
@@ -6,7 +7,7 @@ import { ConsultForm, FormNote } from "@/components/forms";
 import { Icon } from "@/components/Icon";
 import { Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { ButtonLink, SectionHeader, WhatsAppButton } from "@/components/ui";
-import { S, formatPrice, waLink } from "@/lib/catalog";
+import { S, formatPrice, pageImage, waLink } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
@@ -24,7 +25,7 @@ export default async function MensPage({ params }: P) {
   await getSettings();
   const t = await getT(lang);
   const products = (await getProducts({ category: "mens-vitality" })).concat((await getProduct("vitality-kit")) ?? []).map((p) => localProduct(p, t));
-  const spotlight = products.find((p) => p.slug === "king-power-syrup") ?? products[0];
+  const spotlight = products.find((p) => p.slug === S().pages.mensSpotlight) ?? products[0];
   const kit = products.find((p) => p.slug === "vitality-kit");
   return (
     <div className="tone-fixed bg-ink-900 text-ink-50">
@@ -45,7 +46,7 @@ export default async function MensPage({ params }: P) {
           <Reveal delay={0.1} className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-banner)] border border-gold-700/30">
             <Parallax className="absolute -inset-y-8 inset-x-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/jd-king-power-syrup-120ml.jpg" alt={t("mens_hero_image_alt")} className="h-full w-full object-cover" />
+              <img src={pageImage("mensHero")} alt={t("mens_hero_image_alt")} className="h-full w-full object-cover" />
             </Parallax>
             <div className="absolute inset-0 bg-gradient-to-t from-ink-900/60 to-transparent" />
           </Reveal>
@@ -177,7 +178,7 @@ export default async function MensPage({ params }: P) {
           </Reveal>
           <Reveal delay={0.1} className="rounded-2xl bg-ink-50 p-6 text-ink-800">
             <FormNote />
-            <ConsultForm compact defaultConcern="Men's Vitality" />
+            <ConsultForm compact defaultConcern="Men's Vitality" concerns={await concernChoices()} />
           </Reveal>
         </div>
       </section>

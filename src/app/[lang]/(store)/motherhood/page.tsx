@@ -1,6 +1,7 @@
 import { getSettings } from "@/lib/settings";
+import { concernChoices } from "@/lib/content";
 import { getProduct, getProducts } from "@/lib/queries";
-import { S, waLink } from "@/lib/catalog";
+import { S, pageImage, waLink } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
@@ -69,7 +70,7 @@ export default async function MotherhoodPage({ params }: P) {
             <div className="relative aspect-[4/5] overflow-hidden shadow-[0_50px_120px_-40px_rgba(0,0,0,0.75)]">
               <Parallax className="absolute -inset-y-10 inset-x-0" distance={40}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/jd-rose-oil.jpg" alt={t("motherhood_image_alt")} className="h-full w-full object-cover" />
+                <img src={pageImage("motherhoodHero")} alt={t("motherhood_image_alt")} className="h-full w-full object-cover" />
               </Parallax>
               <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
             </div>
@@ -157,7 +158,7 @@ export default async function MotherhoodPage({ params }: P) {
             </Reveal>
             <Reveal delay={0.1} className="rounded-[var(--radius-card)] bg-ink-50 p-6 text-ink-800 md:p-9">
               <FormNote />
-              <ConsultForm defaultConcern="Trying to conceive" />
+              <ConsultForm defaultConcern="Trying to conceive" concerns={await concernChoices()} />
             </Reveal>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getProducts } from "@/lib/queries";
-import { CATEGORIES, formatPrice } from "@/lib/catalog";
+import { allCategories, formatPrice } from "@/lib/catalog";
+import { getSettings } from "@/lib/settings";
 import type { Product } from "@/lib/types";
 import { Card, PageTitle } from "../../ui";
 import { toggleProductAction } from "../../actions";
@@ -11,7 +12,7 @@ export const metadata = { title: "Products" };
 
 type SP = Promise<{ saved?: string; q?: string; category?: string; show?: string }>;
 
-const catName = (slug: string) => CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
+const catName = (slug: string) => allCategories().find((c) => c.slug === slug)?.name ?? slug;
 
 function Toggle({ p, field, label }: { p: Product; field: "featured" | "active"; label: string }) {
   return (
@@ -27,6 +28,7 @@ function Toggle({ p, field, label }: { p: Product; field: "featured" | "active";
 
 export default async function ProductsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
+  await getSettings();
   const all = await getProducts({ includeInactive: true, sort: "newest" });
   const q = (sp.q ?? "").trim().toLowerCase();
   const products = all.filter(
@@ -47,7 +49,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
         <label className="sr-only" htmlFor="pc">Category</label>
         <select id="pc" name="category" defaultValue={sp.category ?? ""} className="input w-auto">
           <option value="">All categories</option>
-          {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+          {allCategories().map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
         <label className="sr-only" htmlFor="ps">Show</label>
         <select id="ps" name="show" defaultValue={sp.show ?? ""} className="input w-auto">

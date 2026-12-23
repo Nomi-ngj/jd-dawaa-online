@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { siteUrl } from "@/lib/site-settings";
 import { getSettings } from "@/lib/settings";
-import { POSTS, postBySlug } from "@/lib/content";
+import { getPost, getPosts } from "@/lib/content";
 import { getProducts } from "@/lib/queries";
 import { getT } from "@/lib/i18n/server";
 import { localPost, localProduct } from "@/lib/i18n/localize";
@@ -15,21 +15,22 @@ import { WhatsAppIcon } from "@/components/Icon";
 
 type P = { params: Promise<{ lang: string; slug: string }> };
 
-export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getPosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: P) {
   const { lang, slug } = await params;
-  const base = postBySlug(slug);
+  const base = await getPost(slug);
   if (!base) notFound();
-  const p = localPost(base, await getT(lang));
-  return { title: p.title, description: p.excerpt, alternates: await alternates(lang, `/blog/${slug}`), openGraph: { title: p.title, description: p.excerpt, images: [p.image], type: "article", locale: lang, siteName: "JD Dawaa Online" }, twitter: { card: "summary_large_image", images: [p.image] } };
+  const t = await getT(lang);
+  const p = localPost(base, t);
+  return { title: p.title, description: p.excerpt, alternates: await alternates(lang, `/blog/${slug}`), openGraph: { title: p.title, description: p.excerpt, images: [p.image], type: "article", locale: lang, siteName: t("brand_name") }, twitter: { card: "summary_large_image", images: [p.image] } };
 }
 
 export default async function PostPage({ params }: P) {
   const { lang, slug } = await params;
-  const base = postBySlug(slug);
+  const base = await getPost(slug);
   if (!base) notFound();
   const t = await getT(lang);
   const post = localPost(base, t);

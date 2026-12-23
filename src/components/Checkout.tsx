@@ -1,12 +1,13 @@
 "use client";
 
+import { cityKey } from "@/lib/i18n/core";
 import Link from "./Link";
 import { useLangRouter } from "./useLangRouter";
 import { useI18n, useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { track } from "./Analytics";
-import { S, CITIES, PAYMENT_METHODS, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
+import { S, cities, paymentMethods, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
 import { Field } from "./forms";
@@ -278,8 +279,8 @@ export function CheckoutView() {
                 <option value="" disabled>
                   {t("select_your_city")}
                 </option>
-                {CITIES.map((c) => (
-                  <option key={c}>{c}</option>
+                {cities().map((c) => (
+                  <option key={c} value={c}>{t(cityKey(c))}</option>
                 ))}
               </select>
             </Field>
@@ -296,7 +297,7 @@ export function CheckoutView() {
             <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">3</span> {t("step_payment")}
           </h2>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3" role="radiogroup">
-            {PAYMENT_METHODS.map((m) => {
+            {paymentMethods().map((m) => {
               const on = payment === m.id;
               return (
                 <button key={m.id} type="button" role="radio" aria-checked={on} onClick={() => setPayment(m.id)} className={`relative flex items-start gap-3 rounded-2xl border p-4 text-start transition-colors ${on ? "border-herb-500 bg-herb-50" : "border-ink-200 hover:border-herb-300"}`}>

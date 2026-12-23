@@ -16,7 +16,7 @@
   "footer_ask_hakeem_first": "Not sure what you need? Ask our hakeem first.",
   "talk_to_us": "Talk to us",
   "footer_copyright": "© {year} JD Dawaa Online. Herbal products support wellbeing and are not a substitute for medical advice.",
-  "footer_payment_methods": "Pay by Cash on Delivery, JazzCash, Easypaisa or bank transfer",
+  "footer_payment_methods": "Pay by {payment_methods}",
   "skip_to_content": "Skip to content"
  }
 }

@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useTransition } from "react";
-import { BODY_FONTS, DEFAULT_SETTINGS, HEADING_FONTS, THEME_PRESETS, fontStack, googleFontsUrl, isPkMobile, toWhatsApp, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
+import { ImageField } from "./ImageField";
+import { BODY_FONTS, DEFAULT_SETTINGS, PAGE_IMAGES, type CategorySetting, type PageImage, HEADING_FONTS, THEME_PRESETS, fontStack, googleFontsUrl, isPkMobile, toWhatsApp, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
 import { saveSettingsAction } from "./actions";
 import { btnClass } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -14,6 +15,8 @@ const TABS = [
   { id: "contact", label: "Contact" },
   { id: "whatsapp", label: "WhatsApp" },
   { id: "store", label: "Delivery & points" },
+  { id: "catalog", label: "Catalog" },
+  { id: "pages", label: "Pages & pictures" },
 ] as const;
 
 const COLOR_FIELDS: { k: keyof Palette; label: string; hint: string }[] = [
@@ -122,7 +125,7 @@ function Preview({ theme, palette, label }: { theme: ThemeSettings; palette: Pal
   );
 }
 
-export function SettingsForm({ initial, products = [] }: { initial: SiteSettings; products?: { slug: string; name: string; active: boolean }[] }) {
+export function SettingsForm({ initial, products = [], images = [] }: { initial: SiteSettings; products?: { slug: string; name: string; active: boolean; category?: string }[]; images?: string[] }) {
   const router = useRouter();
   const [s, setS] = useState<SiteSettings>(initial);
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("look");
@@ -329,6 +332,13 @@ export function SettingsForm({ initial, products = [] }: { initial: SiteSettings
 
           {tab === "contact" ? (
             <div className="space-y-6">
+              <Section title="Shop name" sub="Used in the logo, page titles, Google results and emails. Other languages: Translations → Settings texts.">
+                <div className="grid gap-4 md:grid-cols-3">
+                  <Text label="Full name" value={s.brand.name} onChange={(v) => set("brand", { name: v })} hint="Page titles, Google, emails" />
+                  <Text label="Name in the logo" value={s.brand.short} onChange={(v) => set("brand", { short: v })} />
+                  <Text label="Letters in the logo circle" value={s.brand.initials} onChange={(v) => set("brand", { initials: v.slice(0, 3) })} hint="Up to 3" />
+                </div>
+              </Section>
               <Section title="Contact details" sub="Shown in the footer, contact page, mobile menu and every WhatsApp button. Changes show on the website as soon as you save.">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="md:col-span-2">
@@ -374,6 +384,104 @@ export function SettingsForm({ initial, products = [] }: { initial: SiteSettings
                   <Text type="number" label="Minimum points to redeem" value={s.loyalty.minRedeem} onChange={(v) => set("loyalty", { minRedeem: Number(v) })} />
                   <Text type="number" label="Max share of an order paid by points" value={s.loyalty.maxShare} onChange={(v) => set("loyalty", { maxShare: Number(v) })} hint="0.5 = up to 50% of the products total" />
                 </div>
+              </Section>
+            </div>
+          ) : null}
+          {tab === "catalog" ? (
+            <div className="space-y-6">
+              <Section title="Categories" sub="Shop sections. Each product belongs to one. Names here are English; translate them in Translations → Categories. Hidden categories keep their products but don't show in the shop.">
+                <div className="space-y-4">
+                  {s.catalog.categories.map((c, i) => {
+                    const upd = (patch: Partial<CategorySetting>) => set("catalog", { categories: s.catalog.categories.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+                    const move = (d: number) => {
+                      const list = [...s.catalog.categories];
+                      const [it] = list.splice(i, 1);
+                      list.splice(Math.max(0, Math.min(list.length, i + d)), 0, it);
+                      set("catalog", { categories: list });
+                    };
+                    const used = products.filter((p) => p.category === c.slug).length;
+                    return (
+                      <fieldset key={i} className="grid gap-4 rounded-xl border border-ink-200 p-4 md:grid-cols-2">
+                        <legend className="px-1 text-sm font-semibold">{c.name || "New category"}</legend>
+                        <Text label="Name" value={c.name} onChange={(v) => upd({ name: v })} />
+                        <Text label="Web address" value={c.slug} onChange={(v) => upd({ slug: v.toLowerCase().replace(/[^a-z0-9-]+/g, "-") })} hint={`/shop/${c.slug || "…"} — changing it breaks old links`} />
+                        <div className="md:col-span-2"><Text area label="Short text" value={c.blurb} onChange={(v) => upd({ blurb: v })} /></div>
+                        <div className="md:col-span-2"><ImageField label="Picture" value={c.image} onChange={(v) => upd({ image: v })} images={images} /></div>
+                        <div className="flex flex-wrap items-center gap-4 md:col-span-2">
+                          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!c.hidden} onChange={(e) => upd({ hidden: !e.target.checked })} className="h-4 w-4" /> Show in shop</label>
+                          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(c.dark)} onChange={(e) => upd({ dark: e.target.checked })} className="h-4 w-4" /> Dark product pages</label>
+                          <span className="ms-auto flex gap-2">
+                            <button type="button" onClick={() => move(-1)} disabled={i === 0} className="rounded-lg border border-ink-200 px-3 py-1.5 text-sm disabled:opacity-40" aria-label={`Move ${c.name} up`}>↑</button>
+                            <button type="button" onClick={() => move(1)} disabled={i === s.catalog.categories.length - 1} className="rounded-lg border border-ink-200 px-3 py-1.5 text-sm disabled:opacity-40" aria-label={`Move ${c.name} down`}>↓</button>
+                            <button type="button" disabled={used > 0} title={used ? `${used} products use it: move them first, or hide it` : ""} onClick={() => set("catalog", { categories: s.catalog.categories.filter((_, j) => j !== i) })} className="rounded-lg border border-ink-200 px-3 py-1.5 text-sm text-danger disabled:opacity-40">Remove</button>
+                          </span>
+                        </div>
+                      </fieldset>
+                    );
+                  })}
+                  <button type="button" onClick={() => set("catalog", { categories: [...s.catalog.categories, { slug: "", name: "", blurb: "", image: "" }] })} className={btnClass("secondary", "md")}>
+                    <Icon name="plus" size={16} /> Add a category
+                  </button>
+                </div>
+              </Section>
+              <Section title="Health concerns" sub="The 'Health concern' filter in the shop, and the boxes you tick on each product. The id is saved on products: don't change it once used.">
+                <div className="space-y-3">
+                  {s.catalog.tags.map((x, i) => (
+                    <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+                      <Text label={i === 0 ? "Name" : ""} value={x.label} onChange={(v) => set("catalog", { tags: s.catalog.tags.map((y, j) => (j === i ? { ...y, label: v } : y)) })} />
+                      <Text label={i === 0 ? "Id" : ""} value={x.tag} onChange={(v) => set("catalog", { tags: s.catalog.tags.map((y, j) => (j === i ? { ...y, tag: v.toLowerCase().replace(/[^a-z0-9-]+/g, "-") } : y)) })} />
+                      <button type="button" onClick={() => set("catalog", { tags: s.catalog.tags.filter((_, j) => j !== i) })} className="h-11 rounded-xl border border-ink-200 px-3 text-sm text-danger" aria-label={`Remove ${x.label}`}>Remove</button>
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => set("catalog", { tags: [...s.catalog.tags, { tag: "", label: "" }] })} className={btnClass("secondary", "md")}><Icon name="plus" size={16} /> Add a health concern</button>
+                </div>
+              </Section>
+              <Section title="Cities" sub="One per line, in English, for checkout and consultation forms. 'Other' is always added at the end. Translate names in Translations → Cities.">
+                <textarea value={s.catalog.cities.join("\n")} onChange={(e) => set("catalog", { cities: e.target.value.split("\n") })} rows={10} className="input !h-auto py-2.5" aria-label="Cities, one per line" />
+              </Section>
+              <Section title="Payment methods" sub="Turn methods on or off and change what customers read. Translate in Translations → Payment methods.">
+                <div className="space-y-4">
+                  {s.catalog.payments.map((m, i) => {
+                    const upd = (patch: Partial<typeof m>) => set("catalog", { payments: s.catalog.payments.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+                    return (
+                      <div key={m.id} className="grid items-end gap-3 md:grid-cols-[auto_1fr_2fr]">
+                        <label className="flex h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.enabled} onChange={(e) => upd({ enabled: e.target.checked })} className="h-4 w-4" /> On</label>
+                        <Text label={`Name (${m.id})`} value={m.name} onChange={(v) => upd({ name: v })} />
+                        <Text label="Note under it" value={m.note} onChange={(v) => upd({ note: v })} />
+                      </div>
+                    );
+                  })}
+                </div>
+              </Section>
+            </div>
+          ) : null}
+
+          {tab === "pages" ? (
+            <div className="space-y-6">
+              <Section title="Pictures" sub="Upload a new one or pick one already on the site. Wide pictures (about 1600 px) look best.">
+                <div className="grid gap-5 md:grid-cols-2">
+                  {(Object.keys(PAGE_IMAGES) as PageImage[]).map((k) => (
+                    <ImageField key={k} label={PAGE_IMAGES[k]} value={s.pages.images[k]} onChange={(v) => set("pages", { images: { ...s.pages.images, [k]: v } })} images={images} />
+                  ))}
+                </div>
+              </Section>
+              <Section title="About page numbers" sub="Shown as counters, with a + after each.">
+                <div className="grid gap-4 md:grid-cols-3">
+                  <Text type="number" label="Customers served" value={s.pages.stats.customers} onChange={(v) => set("pages", { stats: { ...s.pages.stats, customers: Number(v) } })} />
+                  <Text type="number" label="Pure products" value={s.pages.stats.products} onChange={(v) => set("pages", { stats: { ...s.pages.stats, products: Number(v) } })} />
+                  <Text type="number" label="Cities delivered to" value={s.pages.stats.cities} onChange={(v) => set("pages", { stats: { ...s.pages.stats, cities: Number(v) } })} />
+                </div>
+              </Section>
+              <Section title="Hakeem" sub="Photo on the Consult page. The name, title, experience and languages are texts: change them in Translations (our_hakeem, unani_practitioner, years_of_experience, languages_spoken).">
+                <ImageField label="Photo (optional)" value={s.pages.hakeemPhoto} onChange={(v) => set("pages", { hakeemPhoto: v })} images={images} hint="Leave empty to show the first letter of the name instead." />
+              </Section>
+              <Section title="Men's Vitality page" sub="The product shown large on the page.">
+                <label className="block">
+                  <span className="label">Featured product</span>
+                  <select value={s.pages.mensSpotlight} onChange={(e) => set("pages", { mensSpotlight: e.target.value })} className="input">
+                    {products.filter((p) => p.active).map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
+                  </select>
+                </label>
               </Section>
             </div>
           ) : null}

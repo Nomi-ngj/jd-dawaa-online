@@ -5,7 +5,7 @@ import { localProduct } from "@/lib/i18n/localize";
 import { getProducts } from "@/lib/queries";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { PAYMENT_METHODS, formatPrice } from "@/lib/catalog";
+import { formatPrice, pageImage, S } from "@/lib/catalog";
 import { getOrderByNo, getOrderEvents } from "@/lib/queries";
 import { Timeline } from "@/components/Tracking";
 import { Reveal } from "@/components/motion";
@@ -30,7 +30,7 @@ export default async function OrderPage({ params }: P) {
   if (!mine) redirect(`/${lang}/track-order?no=${o.orderNo}`);
   const events = await getOrderEvents(o.id);
   const me = await currentCustomer();
-  const pay = PAYMENT_METHODS.some((m) => m.id === o.payment) ? t(`pay_${o.payment}`) : o.payment;
+  const pay = S().catalog.payments.some((m) => m.id === o.payment) ? t(`pay_${o.payment}`) : o.payment;
   // item names in the visitor's language
   const names = Object.fromEntries((await getProducts({ slugs: o.items.map((i) => i.slug), includeInactive: true })).map((p) => [p.slug, localProduct(p, t).name]));
   return (
@@ -39,7 +39,7 @@ export default async function OrderPage({ params }: P) {
       <Reveal className="flex flex-col items-center gap-4 text-center">
         <div className="relative h-40 w-56 overflow-hidden rounded-2xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/jd-herbal-parcel-confirmed.jpg" alt="" className="h-full w-full object-cover" />
+          <img src={pageImage("orderConfirmed")} alt="" className="h-full w-full object-cover" />
         </div>
         <p className="text-overline text-herb-600">{t("thank_you_name", { name: o.name.split(" ")[0] })}</p>
         <h1 className="text-h1">{t("your_order_is_confirmed")}</h1>

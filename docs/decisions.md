@@ -38,6 +38,11 @@ Short notes on choices that shape the code: why, what else was possible, and the
 **How:** `busy_timeout` 20 s, WAL journal, start-up retries on a busy database, and start-up only writes when something is missing (Urdu texts, review counts).
 **Trade-off:** the database is now three files (`jd.db`, `jd.db-wal`, `jd.db-shm`). Copy them together, or better use `npm run backup`, which makes one consistent file.
 
+## Everything editable in admin, in two places (Dec 2026)
+**Why:** the owner must be able to change any text, list, picture or number without a developer, in every language.
+**How:** small lists the browser needs (categories, health concerns, cities, payment methods, page pictures, numbers, shop name) live in the site settings; longer content (articles, remedies, questions) lives in the `content` table and only reaches the browser on its own page. Starting content is copied in on first run (`src/lib/seed-content.ts`). Every item added in admin creates its translation keys automatically.
+**Trade-off:** translation keys of article parts and remedy facts follow their position; after reordering, the owner should re-check those translations. New or removed addresses can take up to 30 seconds to switch between 404 and live (the middleware's list); a newly published page is checked again at once.
+
 # Tech debt (found, not fixed yet)
 
 - **Next.js 15.5.31 has 2 reported security issues** (postcss in Next, moderate + high). The fix is Next 16, a major upgrade: do it as its own step with a full test.

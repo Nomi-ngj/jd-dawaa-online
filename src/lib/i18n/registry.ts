@@ -1,9 +1,12 @@
 import "server-only";
 import { S } from "../site-settings";
-import { CATEGORIES, CONCERNS } from "../catalog";
-import { FAQS, POSTS } from "../content";
+import { allCategories } from "../catalog";
+import { getSettings } from "../settings";
+import { adminList, type Concern, type FaqGroup, type Post } from "../content";
+import { faqGroupKey, faqItemId } from "./localize";
 import { getProducts } from "../queries";
 import { UI_GROUPS } from "./ui";
+import { cityKey } from "./core";
 import { SEO_PAGES } from "./seo-pages";
 
 /**
@@ -28,6 +31,8 @@ export function settingsEntries(): Entry[] {
   const G = "Settings texts";
   const e = (key: string, label: string, base: string): Entry => ({ key, group: G, label, base, source: "settings", editIn: "/admin/settings" });
   return [
+    e("brand_name", "Shop name (page titles, Google, emails)", s.brand.name),
+    e("brand_short", "Shop name in the logo", s.brand.short),
     e("announcement_bar", "Announcement bar", s.content.announcement),
     e("package_banner_label", "Package banner: small line above the name", s.content.packageLabel),
     e("promises", "Promises under the banner (one per line)", s.content.promises),
@@ -48,49 +53,69 @@ export function settingsEntries(): Entry[] {
   ];
 }
 
+/** Lists from Admin → Settings → Catalog: health concerns, cities and payment methods. */
+export function catalogEntries(): Entry[] {
+  const c = S().catalog;
+  const e = (group: string, key: string, label: string, base: string): Entry => ({ key, group, label, base, source: "settings", editIn: "/admin/settings" });
+  return [
+    ...c.tags.map((x) => e("Health concerns (shop filter)", `tag_${k(x.tag)}`, x.label, x.label)),
+    ...c.payments.flatMap((m) => [e("Payment methods", `pay_${m.id}`, `${m.name}: name`, m.name), e("Payment methods", `pay_${m.id}_note`, `${m.name}: note`, m.note)]),
+    ...c.cities.map((city) => e("Cities", cityKey(city), city, city)),
+    e("Cities", "city_other", "Other", "Other"),
+  ];
+}
+
 export function categoryEntries(): Entry[] {
-  return CATEGORIES.flatMap((c) => [
+  return allCategories().flatMap((c) => [
     { key: `category_${k(c.slug)}_name`, group: "Categories", label: `${c.name}: name`, base: c.name, source: "category" as const },
     { key: `category_${k(c.slug)}_blurb`, group: "Categories", label: `${c.name}: short text`, base: c.blurb, source: "category" as const },
   ]);
 }
 
-export function contentEntries(): Entry[] {
+/** Remedies, articles and questions from the database (hidden ones too, so they can be translated before they go live). */
+export async function contentEntries(): Promise<Entry[]> {
   const out: Entry[] = [];
-  const add = (group: string, key: string, label: string, base: string) => base && out.push({ key, group, label, base, source: "content" });
-  for (const c of CONCERNS) {
+  const concerns = (await adminList<Concern>("concern")).map((x) => x.data);
+  const posts = (await adminList<Post>("post")).map((x) => x.data);
+  const faqs = (await adminList<FaqGroup[]>("faqs"))[0]?.data ?? [];
+  const adder = (group: string, editIn: string) => (key: string, label: string, base: string | undefined) => {
+    if (base) out.push({ key, group, label, base, source: "content", editIn });
+  };
+  for (const c of concerns) {
     const p = `concern_${k(c.slug)}`;
-    const G = "Remedies";
-    add(G, `${p}_name`, `${c.name}: name`, c.name);
-    add(G, `${p}_intro`, `${c.name}: intro`, c.intro);
-    add(G, `${p}_understanding`, `${c.name}: Unani view`, c.understanding);
-    c.facts.forEach((f, i) => { add(G, `${p}_fact_${i + 1}_title`, `${c.name}: fact ${i + 1} title`, f.title); add(G, `${p}_fact_${i + 1}_text`, `${c.name}: fact ${i + 1}`, f.text); });
-    c.routine.forEach((r, i) => { add(G, `${p}_routine_${i + 1}_when`, `${c.name}: routine ${i + 1} time`, r.when); add(G, `${p}_routine_${i + 1}_text`, `${c.name}: routine ${i + 1}`, r.text); });
-    c.tips.forEach((f, i) => { add(G, `${p}_tip_${i + 1}_title`, `${c.name}: tip ${i + 1} title`, f.title); add(G, `${p}_tip_${i + 1}_text`, `${c.name}: tip ${i + 1}`, f.text); });
+    const add = adder("Remedies", `/admin/remedies/${c.slug}`);
+    add(`${p}_name`, `${c.name}: name`, c.name);
+    add(`${p}_intro`, `${c.name}: intro`, c.intro);
+    add(`${p}_understanding`, `${c.name}: Unani view`, c.understanding);
+    c.facts.forEach((f, i) => { add(`${p}_fact_${i + 1}_title`, `${c.name}: fact ${i + 1} title`, f.title); add(`${p}_fact_${i + 1}_text`, `${c.name}: fact ${i + 1}`, f.text); });
+    c.routine.forEach((r, i) => { add(`${p}_routine_${i + 1}_when`, `${c.name}: routine ${i + 1} time`, r.when); add(`${p}_routine_${i + 1}_text`, `${c.name}: routine ${i + 1}`, r.text); });
+    c.tips.forEach((f, i) => { add(`${p}_tip_${i + 1}_title`, `${c.name}: tip ${i + 1} title`, f.title); add(`${p}_tip_${i + 1}_text`, `${c.name}: tip ${i + 1}`, f.text); });
   }
-  for (const post of POSTS) {
+  for (const post of posts) {
     const p = `post_${k(post.slug)}`;
-    const G = "Journal";
-    add(G, `${p}_title`, `${post.title}: title`, post.title);
-    add(G, `${p}_excerpt`, `${post.title}: summary`, post.excerpt);
-    add(G, `${p}_category`, `${post.title}: category`, post.category);
-    add(G, `${p}_read_time`, `${post.title}: reading time`, post.readTime);
-    add(G, `${p}_author`, `${post.title}: author`, post.author);
+    const add = adder("Journal", `/admin/articles/${post.slug}`);
+    add(`${p}_title`, `${post.title}: title`, post.title);
+    add(`${p}_excerpt`, `${post.title}: summary`, post.excerpt);
+    add(`${p}_category`, `${post.title}: category`, post.category);
+    add(`${p}_read_time`, `${post.title}: reading time`, post.readTime);
+    add(`${p}_author`, `${post.title}: author`, post.author);
     post.body.forEach((b, i) => {
-      if (b.h) add(G, `${p}_block_${i + 1}_heading`, `${post.title}: part ${i + 1} heading`, b.h);
-      if (b.p) add(G, `${p}_block_${i + 1}_text`, `${post.title}: part ${i + 1} text`, b.p);
-      if (b.quote) add(G, `${p}_block_${i + 1}_quote`, `${post.title}: part ${i + 1} quote`, b.quote);
-      if (b.list) add(G, `${p}_block_${i + 1}_list`, `${post.title}: part ${i + 1} list (one per line)`, b.list.join("\n"));
+      add(`${p}_block_${i + 1}_heading`, `${post.title}: part ${i + 1} heading`, b.h);
+      add(`${p}_block_${i + 1}_text`, `${post.title}: part ${i + 1} text`, b.p);
+      add(`${p}_block_${i + 1}_quote`, `${post.title}: part ${i + 1} quote`, b.quote);
+      add(`${p}_block_${i + 1}_list`, `${post.title}: part ${i + 1} list (one per line)`, b.list?.join("\n"));
     });
   }
-  FAQS.forEach((g) => {
-    const p = `faq_${k(g.group.toLowerCase())}`;
-    add("Questions", `${p}_group`, `Questions: ${g.group} heading`, g.group);
+  const addQ = adder("Questions", "/admin/questions");
+  for (const g of faqs) {
+    const p = faqGroupKey(g);
+    addQ(`${p}_group`, `Questions: ${g.group} heading`, g.group);
     g.items.forEach((it, i) => {
-      add("Questions", `${p}_${i + 1}_question`, `${g.group}: question ${i + 1}`, it.q);
-      add("Questions", `${p}_${i + 1}_answer`, `${g.group}: answer ${i + 1}`, it.a);
+      const id = faqItemId(it, i);
+      addQ(`${p}_${id}_question`, `${g.group}: question ${i + 1}`, it.q);
+      addQ(`${p}_${id}_answer`, `${g.group}: answer ${i + 1}`, it.a);
     });
-  });
+  }
   return out;
 }
 
@@ -145,7 +170,8 @@ export function seoEntries(): Entry[] {
 }
 
 export async function allEntries(): Promise<Entry[]> {
-  const list = [...uiEntries(), ...settingsEntries(), ...categoryEntries(), ...contentEntries(), ...(await productEntries()), ...seoEntries()];
+  await getSettings();
+  const list = [...uiEntries(), ...settingsEntries(), ...catalogEntries(), ...categoryEntries(), ...(await contentEntries()), ...(await productEntries()), ...seoEntries()];
   const seen = new Set<string>();
   return list.filter((e) => (seen.has(e.key) ? false : (seen.add(e.key), true)));
 }

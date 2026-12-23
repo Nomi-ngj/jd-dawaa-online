@@ -44,7 +44,7 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "footer_ask_hakeem_first": "Not sure what you need? Ask our hakeem first.",
     "talk_to_us": "Talk to us",
     "footer_copyright": "© {year} JD Dawaa Online. Herbal products support wellbeing and are not a substitute for medical advice.",
-    "footer_payment_methods": "Pay by Cash on Delivery, JazzCash, Easypaisa or bank transfer",
+    "footer_payment_methods": "Pay by {payment_methods}",
     "skip_to_content": "Skip to content"
 } },
   { id: "common", label: "Common words", texts: {
@@ -167,7 +167,8 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "error_we_couldnt_find_this_order_on_this_device": "We couldn't find this order on this device.",
     "error_you_cant_use_that_many_points_on_this_order": "You can't use that many points on this order.",
     "error_your_cart_is_empty": "Your cart is empty",
-    "error_some_items_in_your_cart_are_no_longer_in_stock_please_update": "Some items in your cart are no longer in stock. Please update your cart."
+    "error_some_items_in_your_cart_are_no_longer_in_stock_please_update": "Some items in your cart are no longer in stock. Please update your cart.",
+    "error_this_payment_method_isnt_available_right_now_please_choose_a": "This payment method isn't available right now. Please choose another."
 } },
   { id: "product_card", label: "Product cards and buttons", texts: {
     "remove_from_wishlist": "Remove from wishlist",
@@ -237,14 +238,6 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "close_filters": "Close filters",
     "reset": "Reset",
     "show_count": "Show {count}",
-    "tag_hair": "Hair",
-    "tag_skin": "Skin",
-    "tag_joints": "Joints & Muscles",
-    "tag_digestion": "Digestion",
-    "tag_sleep": "Sleep & Calm",
-    "tag_energy": "Energy & Stamina",
-    "tag_fertility": "Trying to conceive",
-    "tag_pregnancy": "During pregnancy",
     "products_title": "Every remedy, one shelf",
     "products_intro": "Pure oils, traditional syrups and complete packages, all with Cash on Delivery across Pakistan."
 } },
@@ -325,15 +318,7 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "placing_order": "Placing order…",
     "place_order": "Place Order",
     "pay_on_delivery": "Pay on delivery",
-    "genuine_100": "100% genuine",
-    "pay_cod": "Cash on Delivery",
-    "pay_cod_note": "Pay when your parcel arrives",
-    "pay_jazzcash": "JazzCash",
-    "pay_jazzcash_note": "We'll share account details on WhatsApp",
-    "pay_easypaisa": "Easypaisa",
-    "pay_easypaisa_note": "We'll share account details on WhatsApp",
-    "pay_bank": "Bank Transfer",
-    "pay_bank_note": "We'll share bank details on WhatsApp"
+    "genuine_100": "100% genuine"
 } },
   { id: "about", label: "About page", texts: {
     "about_title": "Rooted in Tradition, Made with Care",
@@ -476,6 +461,16 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "frequently_asked_questions_title": "Frequently Asked Questions",
     "still_have_a_question": "Still have a question?",
     "ask_us_on_whatsapp": "Ask us on WhatsApp"
+} },
+  { id: "emails", label: "Emails to customers", texts: {
+    "email_hello": "Assalam o Alaikum {name},",
+    "email_intro_reset": "Use this code to reset your {brand} password.",
+    "email_intro_claim": "Use this code to verify your email and save your {points} loyalty points.",
+    "email_intro_register": "Use this code to verify your email and finish creating your {brand} account.",
+    "email_subject_reset": "Your password reset code: {code}",
+    "email_subject_verify": "Your verification code: {code}",
+    "email_code": "Code",
+    "email_expires": "This code expires in 10 minutes. If you didn't request it, you can ignore this email."
 } },
   { id: "home", label: "Home page", texts: {
     "explore_mens_vitality": "Explore Men's Vitality",
@@ -622,8 +617,8 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "policy_delivery_2": "Orders are usually dispatched within 24 hours (working days) and delivered in 2–5 working days.",
     "policy_delivery_3": "Delivery is free on orders above {free_over}. Otherwise a flat delivery charge of {fee} applies.",
     "policy_payment": "Payment",
-    "policy_payment_1": "Cash on Delivery is available everywhere we deliver.",
-    "policy_payment_2": "You can also pay via JazzCash, Easypaisa or bank transfer. We'll share account details on WhatsApp after you order.",
+    "policy_payment_1": "You can pay by {payment_methods}.",
+    "policy_payment_2": "If you choose a mobile wallet or bank transfer, we'll share the account details on WhatsApp after you order.",
     "policy_packaging": "Packaging",
     "policy_packaging_1": "All products are sealed and packed securely. Men's vitality products are shipped in plain, unbranded packaging for your privacy.",
     "policy_returns": "Returns & Replacements",

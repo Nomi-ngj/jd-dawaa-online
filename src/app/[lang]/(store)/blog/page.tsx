@@ -1,5 +1,5 @@
 import Link from "@/components/Link";
-import { POSTS } from "@/lib/content";
+import { getPosts } from "@/lib/content";
 import { getT } from "@/lib/i18n/server";
 import { localPost } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
@@ -17,7 +17,9 @@ export async function generateMetadata({ params }: P) {
 export default async function BlogPage({ params }: P) {
   const { lang } = await params;
   const t = await getT(lang);
-  const feat = localPost(POSTS[0], t);
+  const posts = await getPosts();
+  if (!posts.length) return <div className="container-site section pt-12"><h1 className="text-h1">{t("journal_title")}</h1></div>;
+  const feat = localPost(posts[0], t);
   return (
     <div className="container-site section pt-12">
       <h1 className="text-h1">{t("journal_title")}</h1>

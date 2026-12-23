@@ -2,7 +2,7 @@
 
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { useMemo, useState, useEffect } from "react";
-import { CATEGORIES, CONCERN_TAGS, formatPrice } from "@/lib/catalog";
+import { categories, concernTags, formatPrice } from "@/lib/catalog";
 import { ProductCard, type CardProduct } from "./ProductCard";
 import { Icon } from "./Icon";
 import { btnClass } from "./ui";
@@ -80,8 +80,8 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
   const [drawer, setDrawer] = useState(false);
 
   const priceCap = useMemo(() => Math.max(500, ...products.map((p) => p.price)), [products]);
-  const usedCats = useMemo(() => CATEGORIES.filter((c) => products.some((p) => p.category === c.slug)), [products]);
-  const usedConcerns = useMemo(() => CONCERN_TAGS.filter((c) => products.some((p) => p.concerns.includes(c.tag))), [products]);
+  const usedCats = useMemo(() => categories().filter((c) => products.some((p) => p.category === c.slug)), [products]);
+  const usedConcerns = useMemo(() => concernTags().filter((c) => products.some((p) => p.concerns.includes(c.tag))), [products]);
 
   const list = useMemo(() => {
     let l = products.filter((p) => (cats.length ? cats.includes(p.category) : true) && (concerns.length ? concerns.some((c) => p.concerns.includes(c)) : true) && (maxPrice ? p.price <= maxPrice : true) && (inStock ? p.stock > 0 : true));

@@ -3,7 +3,7 @@ import { getT } from "@/lib/i18n/server";
 import { localConcern, localProduct } from "@/lib/i18n/localize";
 import { alternates } from "@/lib/i18n/meta";
 import { notFound } from "next/navigation";
-import { CONCERNS, concernBySlug } from "@/lib/catalog";
+import { getConcern, getConcerns } from "@/lib/content";
 import { getProducts } from "@/lib/queries";
 import { ProductCard } from "@/components/ProductCard";
 import { toCard } from "@/lib/shop";
@@ -12,15 +12,15 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { BlogCards, ConsultBand } from "@/components/sections";
 import { Breadcrumb, SectionHeader } from "@/components/ui";
 
-export function generateStaticParams() {
-  return CONCERNS.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getConcerns()).map((c) => ({ slug: c.slug }));
 }
 
 type P = { params: Promise<{ lang: string; slug: string }> };
 
 export async function generateMetadata({ params }: P) {
   const { lang, slug } = await params;
-  const base = concernBySlug(slug);
+  const base = await getConcern(slug);
   if (!base) notFound();
   const c = localConcern(base, await getT(lang));
   return { title: c.name, description: c.intro, alternates: await alternates(lang, `/concern/${slug}`) };
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: P) {
 
 export default async function ConcernPage({ params }: P) {
   const { lang, slug } = await params;
-  const base = concernBySlug(slug);
+  const base = await getConcern(slug);
   if (!base) notFound();
   const t = await getT(lang);
   const c = localConcern(base, t);
@@ -44,7 +44,7 @@ export default async function ConcernPage({ params }: P) {
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-500">{c.intro}</p>
             </Reveal>
             <div className="mt-6 flex flex-wrap gap-2">
-              {CONCERNS.map((x) => (
+              {(await getConcerns()).map((x) => (
                 <Link key={x.slug} href={`/concern/${x.slug}`} className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${x.slug === c.slug ? "border-herb-500 bg-herb-500 text-white" : "border-ink-200 text-ink-700 hover:border-herb-300"}`}>
                   {t(`concern_${x.slug.replace(/-/g, "_")}_name`)}
                 </Link>

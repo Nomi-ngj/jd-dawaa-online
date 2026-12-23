@@ -1,0 +1,13 @@
+{
+ "label": "Emails to customers",
+ "texts": {
+  "email_hello": "Assalam o Alaikum {name},",
+  "email_intro_reset": "Use this code to reset your {brand} password.",
+  "email_intro_claim": "Use this code to verify your email and save your {points} loyalty points.",
+  "email_intro_register": "Use this code to verify your email and finish creating your {brand} account.",
+  "email_subject_reset": "Your password reset code: {code}",
+  "email_subject_verify": "Your verification code: {code}",
+  "email_code": "Code",
+  "email_expires": "This code expires in 10 minutes. If you didn't request it, you can ignore this email."
+ }
+}

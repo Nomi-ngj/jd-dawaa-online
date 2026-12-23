@@ -1,4 +1,5 @@
 import "server-only";
+import { S } from "./site-settings";
 import type { Row } from "@libsql/client";
 import { getDb } from "./db";
 import type { Consultation, Order, OrderItem, OrderStatus, Product, Variant } from "./types";
@@ -232,6 +233,7 @@ export type NewOrder = {
 
 type PlacedOrder = { orderNo: string; total: number; orderId: number; earned: number };
 
+export const PAYMENT_OFF = "This payment method isn't available right now. Please choose another.";
 export const OUT_OF_STOCK = "Some items in your cart are no longer in stock. Please update your cart.";
 
 // Orders are written one at a time, so stock and points can't be spent twice.
@@ -273,6 +275,7 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
     items.push({ slug: p.slug, name: p.name, size, price, qty, image: p.images[0] ?? "" });
   }
   if (!items.length) throw new Error("Cart is empty");
+  if (!S().catalog.payments.some((m) => m.id === input.payment && m.enabled)) throw new Error(PAYMENT_OFF);
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
   const wanted = new Map<string, number>();
   for (const i of items) wanted.set(i.slug, (wanted.get(i.slug) ?? 0) + i.qty);

@@ -12,7 +12,7 @@ export function I18nProvider({ lang, dir, langs, dict, children }: { lang: strin
       lang,
       dir,
       langs,
-      t: makeT(dict),
+      t: makeT(dict, dir === "rtl"),
       // a message from the server (in English) shown in the visitor's language when it has a translation
       tm: (m: string) => dict[`error_${toKey(m)}`] ?? m,
       href: (p: string) => withLang(p, lang),

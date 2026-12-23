@@ -67,8 +67,14 @@ GitHub runs the first two on every push (`.github/workflows/ci.yml`).
 ## How to change things
 
 - **A colour or font:** Admin → Appearance & Settings → Look. Every page uses the theme colours, nothing else.
+- **Shop name, logo letters:** Admin → Appearance & Settings → Contact → Shop name.
+- **Categories, health concerns, cities, payment methods:** Admin → Appearance & Settings → Catalog.
+- **Page pictures, About numbers, hakeem photo, Men's Vitality featured product:** Admin → Appearance & Settings → Pages & pictures.
+- **Articles, remedies, questions page:** Admin → Articles / Remedies / Questions (add, edit, hide, delete).
+- **Reviews and star ratings:** Admin → Reviews (real reviews only).
 - **A phone number, address, delivery fee or WhatsApp message:** Admin → Appearance & Settings.
-- **A word on the site (any language):** Admin → Translations → pick the language → find the key → save.
+- **A word on the site (any language):** Admin → Translations → pick the language → find the key → save. Anything added in admin (a category, article, city…) shows up there by itself, ready to translate.
+- **Amounts inside texts:** write `{free_over}`, `{fee}` or `{payment_methods}`; they are filled from the settings in every language.
 - **Add a language:** Admin → Languages → Add, download the English JSON, translate it, import it, turn the language on when it reaches 100%.
 - **Search titles and descriptions:** Admin → Search engines. Set the website address there once the site is live.
 - **A new UI text in code:** add the key to `scripts/i18n/ui/<group>.json` and to `src/lib/i18n/ur.json`, run `npm run i18n:ui`, use `t("key")`.

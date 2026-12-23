@@ -1,3 +1,4 @@
+import { S, pageImage } from "@/lib/catalog";
 import { Icon } from "@/components/Icon";
 import { getLatestReviews } from "@/lib/reviews";
 import { CountUp, Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
@@ -32,7 +33,7 @@ export default async function AboutPage({ params }: P) {
           <Reveal className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-banner)]">
             <Parallax className="absolute -inset-y-6 inset-x-0" distance={30}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/jd-hero-oils-lineup.jpg" alt={t("about_image_alt")} className="h-full w-full object-cover" />
+              <img src={pageImage("about")} alt={t("about_image_alt")} className="h-full w-full object-cover" />
             </Parallax>
           </Reveal>
           <Reveal delay={0.1} className="space-y-4 text-[17px] leading-relaxed text-ink-600">
@@ -83,7 +84,7 @@ export default async function AboutPage({ params }: P) {
       </section>
       <section className="bg-ink-800 text-white">
         <div className="container-site grid grid-cols-1 gap-8 py-14 text-center sm:grid-cols-3">
-          {[{ n: 25000, s: "+", l: t("customers_served") }, { n: 20, s: "+", l: t("pure_products") }, { n: 120, s: "+", l: t("cities_delivered") }].map((x) => (
+          {[{ n: S().pages.stats.customers, s: "+", l: t("customers_served") }, { n: S().pages.stats.products, s: "+", l: t("pure_products") }, { n: S().pages.stats.cities, s: "+", l: t("cities_delivered") }].map((x) => (
             <div key={x.l}>
               <CountUp to={x.n} suffix={x.s} className="font-display text-5xl font-bold text-gold-300" />
               <p className="mt-1 text-ink-200">{x.l}</p>

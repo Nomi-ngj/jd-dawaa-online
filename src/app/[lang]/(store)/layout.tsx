@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { getConcerns } from "@/lib/content";
 import { StoreProvider } from "@/components/StoreProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -29,7 +30,7 @@ export default async function StoreLayout({ children, params }: { children: Reac
         <SmoothScroll />
         <Header />
         <main id="main" className="min-h-[60vh]">{children}</main>
-        <Footer t={t} />
+        <Footer t={t} concerns={await getConcerns()} />
         <CartDrawer />
         <FloatingWhatsApp />
         <Analytics />

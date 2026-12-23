@@ -26,7 +26,7 @@ export async function seoMeta(lang: string, id: string, path: string, opts: { ab
     description,
     keywords: keywords.split(",").map((k) => k.trim()).filter(Boolean),
     alternates: await alternates(lang, path),
-    openGraph: { title, description, locale: lang, siteName: "JD Dawaa Online", type: "website", url: `/${lang}${path === "/" ? "" : path}`, images: [image] },
+    openGraph: { title, description, locale: lang, siteName: t("brand_name"), type: "website", url: `/${lang}${path === "/" ? "" : path}`, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }

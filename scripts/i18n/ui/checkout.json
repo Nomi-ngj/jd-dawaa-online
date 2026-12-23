@@ -42,14 +42,6 @@
   "placing_order": "Placing order…",
   "place_order": "Place Order",
   "pay_on_delivery": "Pay on delivery",
-  "genuine_100": "100% genuine",
-  "pay_cod": "Cash on Delivery",
-  "pay_cod_note": "Pay when your parcel arrives",
-  "pay_jazzcash": "JazzCash",
-  "pay_jazzcash_note": "We'll share account details on WhatsApp",
-  "pay_easypaisa": "Easypaisa",
-  "pay_easypaisa_note": "We'll share account details on WhatsApp",
-  "pay_bank": "Bank Transfer",
-  "pay_bank_note": "We'll share bank details on WhatsApp"
+  "genuine_100": "100% genuine"
  }
 }

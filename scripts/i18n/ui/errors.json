@@ -41,6 +41,7 @@
   "error_we_couldnt_find_this_order_on_this_device": "We couldn't find this order on this device.",
   "error_you_cant_use_that_many_points_on_this_order": "You can't use that many points on this order.",
   "error_your_cart_is_empty": "Your cart is empty",
-  "error_some_items_in_your_cart_are_no_longer_in_stock_please_update": "Some items in your cart are no longer in stock. Please update your cart."
+  "error_some_items_in_your_cart_are_no_longer_in_stock_please_update": "Some items in your cart are no longer in stock. Please update your cart.",
+  "error_this_payment_method_isnt_available_right_now_please_choose_a": "This payment method isn't available right now. Please choose another."
  }
 }

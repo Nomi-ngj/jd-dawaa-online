@@ -1,10 +1,11 @@
 import { getSettings } from "@/lib/settings";
+import { concernChoices } from "@/lib/content";
 import { ConsultForm } from "@/components/forms";
 import { FaqList } from "@/components/FaqList";
 import { Icon } from "@/components/Icon";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { ButtonLink, SectionHeader, WhatsAppButton } from "@/components/ui";
-import { waLink } from "@/lib/catalog";
+import { S, pageImage, waLink } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { seoMeta } from "@/lib/i18n/meta";
 
@@ -36,7 +37,7 @@ export default async function ConsultPage({ params }: P) {
           </div>
           <Reveal delay={0.1} className="overflow-hidden rounded-[var(--radius-banner)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/jd-about-herbs-apothecary.jpg" alt={t("consult_image_alt")} className="aspect-[4/3] w-full object-cover" />
+            <img src={pageImage("consult")} alt={t("consult_image_alt")} className="aspect-[4/3] w-full object-cover" />
           </Reveal>
         </div>
       </section>
@@ -66,7 +67,12 @@ export default async function ConsultPage({ params }: P) {
           <div className="space-y-6">
             <Reveal className="rounded-2xl border border-ink-200 bg-ink-25 p-6">
               <div className="flex items-center gap-4">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-gold-100 font-display text-2xl font-bold text-gold-700">H</span>
+                {S().pages.hakeemPhoto ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={S().pages.hakeemPhoto} alt={t("our_hakeem")} className="h-16 w-16 rounded-full object-cover" />
+                ) : (
+                  <span aria-hidden className="grid h-16 w-16 place-items-center rounded-full bg-gold-100 font-display text-2xl font-bold text-gold-700">{t("our_hakeem").trim().charAt(0)}</span>
+                )}
                 <div>
                   <p className="font-display text-xl font-semibold">{t("our_hakeem")}</p>
                   <p className="text-sm text-ink-500">{t("unani_practitioner")}</p>
@@ -86,7 +92,7 @@ export default async function ConsultPage({ params }: P) {
           </div>
           <Reveal delay={0.1} className="rounded-2xl border border-ink-200 bg-white p-6 md:p-8">
             <h2 className="mb-6 font-display text-2xl font-semibold">{t("request_a_consultation")}</h2>
-            <ConsultForm />
+            <ConsultForm concerns={await concernChoices()} />
           </Reveal>
         </div>
       </section>

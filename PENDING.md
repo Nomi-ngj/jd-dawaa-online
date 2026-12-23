@@ -25,6 +25,12 @@
 - Email log hides sign-in codes once a real email service is connected
 - (Fixed earlier the same day) delivery amount from one setting; ratings only from real reviews
 
+## Everything from admin (23 Dec)
+- New in Admin: Articles, Remedies, Questions (add / edit / hide / delete), Catalog tab (categories, health concerns, cities, payment methods), Pages & pictures tab (page pictures with upload, About numbers, hakeem photo, featured product), Shop name
+- Every new item appears in Translations automatically; cities and payment names translatable; emails go out in the visitor's language with the shop's name and colours
+- Footer and policy texts list only the payment methods switched on; a switched-off method can't be ordered
+- Picture uploads checked by their real content, not just the file name
+
 ## Owner settings still needed (from the admin report)
 - Email: add RESEND_API_KEY (or SMTP settings) to `.env` yourself, then remove EMAIL_TEST_TO so emails go to customers, not your Gmail
 - Website address in Admin → Search engines

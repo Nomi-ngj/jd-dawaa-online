@@ -3,6 +3,7 @@ import { createClient, type Client } from "@libsql/client";
 import { MOTHERHOOD_PRODUCTS, SEED_PRODUCTS, STITCH_IMAGES, type SeedProduct } from "./seed-data";
 import { THEME_PRESETS } from "./site-settings";
 import URDU from "./i18n/ur.json";
+import { SEED_CONCERNS, SEED_FAQS, SEED_POSTS } from "./seed-content";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -176,6 +177,16 @@ const SCHEMA = [
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
   `CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id)`,
+  // articles, remedies and the questions page, edited in admin (texts are English; translations live in texts)
+  `CREATE TABLE IF NOT EXISTS content (
+    kind TEXT NOT NULL,
+    slug TEXT NOT NULL,
+    sort INTEGER NOT NULL DEFAULT 0,
+    visible INTEGER NOT NULL DEFAULT 1,
+    data TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (kind, slug)
+  )`,
   `CREATE INDEX IF NOT EXISTS idx_products_category ON products(category)`,
   `CREATE INDEX IF NOT EXISTS idx_ledger_customer ON points_ledger(customer_id)`,
   `CREATE INDEX IF NOT EXISTS idx_codes_email ON verification_codes(email, purpose)`,
@@ -258,6 +269,15 @@ async function init(client: Client) {
     }
     await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:premium-theme', '1')");
   }
+  // first run: copy the starting articles, remedies and questions into the database
+  const kinds = await client.execute("SELECT kind, COUNT(*) n FROM content GROUP BY kind");
+  const have = new Set(kinds.rows.map((r) => String(r.kind)));
+  const seed: { sql: string; args: (string | number)[] }[] = [];
+  const row = (kind: string, slug: string, sort: number, data: unknown) => ({ sql: "INSERT OR IGNORE INTO content (kind, slug, sort, visible, data) VALUES (?,?,?,1,?)", args: [kind, slug, sort, JSON.stringify(data)] });
+  if (!have.has("post")) SEED_POSTS.forEach((p, i) => seed.push(row("post", p.slug, i, p)));
+  if (!have.has("concern")) SEED_CONCERNS.forEach((c, i) => seed.push(row("concern", c.slug, i, c)));
+  if (!have.has("faqs")) seed.push(row("faqs", "all", 0, SEED_FAQS));
+  if (seed.length) await client.batch(seed, "write");
   // stars and review counts always equal the real reviews (the starting product list had made-up numbers);
   // only written when something is off, so start-up stays read-only on a healthy database
   const off = await client.execute(`SELECT 1 FROM products p WHERE p.reviews <> (SELECT COUNT(*) FROM reviews r WHERE r.product_id = p.id)
@@ -286,6 +306,15 @@ async function init(client: Client) {
       await client.execute({ sql: "UPDATE texts SET value = ? WHERE key = ? AND lang = ? AND value = ?", args: [URDU[key as keyof typeof URDU] as string, key, lang, value] });
     }
     await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:delivery-amounts', '1')");
+  }
+  // one-time: payment texts that named every method now follow the methods switched on in admin
+  const payTexts = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:payment-texts'");
+  if (!payTexts.rows.length) {
+    const was: Record<string, string> = {"footer_payment_methods": "کیش آن ڈیلیوری، جاز کیش، ایزی پیسہ یا بینک ٹرانسفر سے ادائیگی کریں", "policy_payment_1": "جہاں بھی ہم ڈیلیوری کرتے ہیں وہاں کیش آن ڈیلیوری دستیاب ہے۔", "policy_payment_2": "آپ جاز کیش، ایزی پیسہ یا بینک ٹرانسفر سے بھی ادائیگی کر سکتے ہیں۔ آرڈر کے بعد ہم اکاؤنٹ کی تفصیلات واٹس ایپ پر بھیج دیں گے۔"};
+    for (const [key, value] of Object.entries(was)) {
+      await client.execute({ sql: "UPDATE texts SET value = ? WHERE key = ? AND lang = 'ur' AND value = ?", args: [URDU[key as keyof typeof URDU] as string, key, value] });
+    }
+    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:payment-texts', '1')");
   }
   // one-time: a 1.1 MB product photo now has a 20 KB copy; only that exact path is changed
   const webp = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:webp-images'");

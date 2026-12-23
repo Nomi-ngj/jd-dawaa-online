@@ -74,6 +74,22 @@ export type SiteSettings = {
     shareImage: string; // picture shown when a page is shared
     indexing: boolean; // off = ask search engines not to list the site (for a test copy)
   };
+  /** The shop's name. Other languages: Translations → Settings texts (brand_name, brand_short). */
+  brand: { name: string; short: string; initials: string };
+  /** Lists the shop is built from. Names are English; other languages come from Admin → Translations. */
+  catalog: {
+    categories: CategorySetting[];
+    tags: { tag: string; label: string }[]; // health concerns used to filter products
+    cities: string[]; // checkout and consultation city lists ("Other" is added at the end)
+    payments: PaymentSetting[];
+  };
+  /** Pictures and numbers on the pages. */
+  pages: {
+    images: Record<PageImage, string>;
+    stats: { customers: number; products: number; cities: number }; // About page counters ("+" is added)
+    hakeemPhoto: string; // empty = a letter in a circle
+    mensSpotlight: string; // product slug featured on the Men's Vitality page
+  };
   analytics: {
     enabled: boolean; // our own visit counter (no personal data)
     ga4: string; // Google Analytics 4 id, e.g. G-XXXXXXX (optional)
@@ -95,6 +111,21 @@ export function toWhatsApp(phone: string) {
 export function isPkMobile(phone: string) {
   return /^923\d{9}$/.test(toWhatsApp(phone));
 }
+
+export type CategorySetting = { slug: string; name: string; blurb: string; image: string; dark?: boolean; hidden?: boolean };
+export type PaymentId = "cod" | "jazzcash" | "easypaisa" | "bank";
+export type PaymentSetting = { id: PaymentId; name: string; note: string; enabled: boolean; popular?: boolean };
+export const PAGE_IMAGES = {
+  homeMens: "Home: Men's Vitality section",
+  homeMotherhood: "Home: Motherhood section",
+  mensHero: "Men's Vitality page: top picture",
+  motherhoodHero: "Motherhood page: top picture",
+  about: "About page: story picture",
+  consult: "Consult page: top picture",
+  orderConfirmed: "Order confirmed page",
+  notFound: "Page not found",
+} as const;
+export type PageImage = keyof typeof PAGE_IMAGES;
 
 export const HEADING_FONTS = ["Bodoni Moda", "Bricolage Grotesque", "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Outfit", "Syne", "Lora"];
 export const BODY_FONTS = ["Jost", "Figtree", "DM Sans", "Manrope", "Plus Jakarta Sans", "Nunito Sans", "Work Sans", "Lato"];
@@ -175,6 +206,53 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   loyalty: { enabled: true, pointsPerRupee: 1, pointValue: 0.1, minRedeem: 500, maxShare: 0.5 },
   seo: { siteUrl: "", shareImage: "/images/jd-hero-oils-lineup.jpg", indexing: true },
   analytics: { enabled: true, ga4: "", metaPixel: "", tiktokPixel: "" },
+  brand: { name: "JD Dawaa Online", short: "JD Dawaa", initials: "JD" },
+  catalog: {
+    categories: [
+      { slug: "herbal-oils", name: "Herbal Oils", blurb: "Pure, cold-pressed oils for hair, skin and everyday wellness — bottled the traditional way.", image: "/images/jd-hero-oils-lineup.jpg" },
+      { slug: "hair-care", name: "Hair Care", blurb: "Time-tested herbal oils and blends for stronger, shinier hair.", image: "/images/jd-herbal-hair-oil-blend.jpg" },
+      { slug: "syrups", name: "Herbal Syrups", blurb: "Traditional Unani syrups prepared from carefully chosen herbs.", image: "/images/jd-herbal-digestive-syrup.jpg" },
+      { slug: "mens-vitality", name: "Men's Vitality", blurb: "Discreet, time-tested herbal formulas for strength and stamina.", image: "/images/jd-mens-vitality-jar-roots.jpg", dark: true },
+      { slug: "motherhood", name: "Motherhood Care", blurb: "Gentle herbal support while trying to conceive and through pregnancy — with a hakeem to guide you.", image: "/images/jd-rose-oil.jpg" },
+      { slug: "bundles", name: "Bundles & Kits", blurb: "Curated sets of our best sellers at a better price.", image: "/images/jd-hero-oils-lineup.jpg" },
+    ],
+    tags: [
+      { tag: "hair", label: "Hair" },
+      { tag: "skin", label: "Skin" },
+      { tag: "joints", label: "Joints & Muscles" },
+      { tag: "digestion", label: "Digestion" },
+      { tag: "sleep", label: "Sleep & Calm" },
+      { tag: "energy", label: "Energy & Stamina" },
+      { tag: "fertility", label: "Trying to conceive" },
+      { tag: "pregnancy", label: "During pregnancy" },
+    ],
+    cities: [
+      "Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Hyderabad", "Peshawar",
+      "Quetta", "Sialkot", "Gujranwala", "Sukkur", "Larkana", "Bahawalpur", "Sargodha", "Abbottabad",
+      "Mardan", "Mirpur Khas", "Nawabshah", "Rahim Yar Khan", "Sahiwal", "Jhang", "Okara",
+    ],
+    payments: [
+      { id: "cod", name: "Cash on Delivery", note: "Pay when your parcel arrives", enabled: true, popular: true },
+      { id: "jazzcash", name: "JazzCash", note: "We'll share account details on WhatsApp", enabled: true },
+      { id: "easypaisa", name: "Easypaisa", note: "We'll share account details on WhatsApp", enabled: true },
+      { id: "bank", name: "Bank Transfer", note: "We'll share bank details on WhatsApp", enabled: true },
+    ],
+  },
+  pages: {
+    images: {
+      homeMens: "/images/jd-mens-vitality-jar-roots.jpg",
+      homeMotherhood: "/images/jd-rose-oil.jpg",
+      mensHero: "/images/jd-king-power-syrup-120ml.jpg",
+      motherhoodHero: "/images/jd-rose-oil.jpg",
+      about: "/images/jd-hero-oils-lineup.jpg",
+      consult: "/images/jd-about-herbs-apothecary.jpg",
+      orderConfirmed: "/images/jd-herbal-parcel-confirmed.jpg",
+      notFound: "/images/jd-404-illustration.webp",
+    },
+    stats: { customers: 25000, products: 20, cities: 120 },
+    hakeemPhoto: "",
+    mensSpotlight: "king-power-syrup",
+  },
   whatsapp: {
     general: "Assalam o Alaikum, I have a question.",
     hakeem: "Assalam o Alaikum, I'd like advice from the hakeem.",
@@ -207,6 +285,14 @@ export function mergeSettings(saved: Partial<SiteSettings> | null | undefined): 
     whatsapp: { ...DEFAULT_SETTINGS.whatsapp, ...(s.whatsapp ?? {}) },
     seo: { ...DEFAULT_SETTINGS.seo, ...(s.seo ?? {}) },
     analytics: { ...DEFAULT_SETTINGS.analytics, ...(s.analytics ?? {}) },
+    brand: { ...DEFAULT_SETTINGS.brand, ...(s.brand ?? {}) },
+    catalog: { ...DEFAULT_SETTINGS.catalog, ...(s.catalog ?? {}) },
+    pages: {
+      ...DEFAULT_SETTINGS.pages,
+      ...(s.pages ?? {}),
+      images: { ...DEFAULT_SETTINGS.pages.images, ...(s.pages?.images ?? {}) },
+      stats: { ...DEFAULT_SETTINGS.pages.stats, ...(s.pages?.stats ?? {}) },
+    },
   };
 }
 

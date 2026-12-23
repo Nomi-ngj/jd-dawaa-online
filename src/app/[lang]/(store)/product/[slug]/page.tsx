@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: P) {
   if (!raw || !raw.active) notFound();
   const t = await getT(lang);
   const p = localProduct(raw, t);
-  return { title: p.name, description: p.short, alternates: await alternates(lang, `/product/${slug}`), openGraph: { title: p.name, description: p.short, images: p.images.slice(0, 1), locale: lang, siteName: "JD Dawaa Online" }, twitter: { card: "summary_large_image", images: p.images.slice(0, 1) } };
+  return { title: p.name, description: p.short, alternates: await alternates(lang, `/product/${slug}`), openGraph: { title: p.name, description: p.short, images: p.images.slice(0, 1), locale: lang, siteName: t("brand_name") }, twitter: { card: "summary_large_image", images: p.images.slice(0, 1) } };
 }
 
 export default async function ProductPage({ params }: P) {
@@ -66,7 +66,7 @@ export default async function ProductPage({ params }: P) {
           review: reviews.slice(0, 5).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.name }, reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 }, reviewBody: r.text, datePublished: r.createdAt.slice(0, 10) })),
         }
       : {}),
-    brand: { "@type": "Brand", name: "JD Dawaa" },
+    brand: { "@type": "Brand", name: t("brand_short") },
     sku: p.slug,
     offers: { "@type": "Offer", priceCurrency: "PKR", price: p.price, url: abs(`/${lang}/product/${p.slug}`), availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
   };

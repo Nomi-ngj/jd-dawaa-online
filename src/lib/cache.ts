@@ -16,6 +16,7 @@ export const TAG = {
   products: "products",
   settings: "settings",
   texts: "texts", // languages and translations
+  content: "content", // articles, questions, remedies
 } as const;
 export type CacheTag = (typeof TAG)[keyof typeof TAG];
 

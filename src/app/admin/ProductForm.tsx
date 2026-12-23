@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { cloneElement, isValidElement, useActionState, useId, useState } from "react";
 import type { Product } from "@/lib/types";
-import { CATEGORIES, CONCERN_TAGS } from "@/lib/catalog";
+import { allCategories, concernTags } from "@/lib/catalog";
 import { saveProductAction } from "./actions";
 import { btnClass } from "@/components/ui";
 
@@ -97,13 +97,13 @@ export function ProductForm({ p }: { p?: Product }) {
           <h2 className="font-display text-xl font-semibold">Organisation</h2>
           <F label="Category">
             <select name="category" defaultValue={p?.category ?? "herbal-oils"} className="input">
-              {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+              {allCategories().map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           </F>
           <div>
             <p className="label">Health concerns</p>
             <div className="flex flex-wrap gap-2">
-              {CONCERN_TAGS.map((c) => (
+              {concernTags().map((c) => (
                 <label key={c.tag} className="flex cursor-pointer items-center gap-2 rounded-full border border-ink-200 px-3 py-1.5 text-sm has-[:checked]:border-herb-500 has-[:checked]:bg-herb-50">
                   <input type="checkbox" name="concerns" value={c.tag} defaultChecked={p?.concerns.includes(c.tag)} className="accent-herb-500" />
                   {c.label}

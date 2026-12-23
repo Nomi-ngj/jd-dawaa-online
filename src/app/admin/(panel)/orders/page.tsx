@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listOrders } from "@/lib/queries";
 import { ORDER_STATUSES } from "@/lib/types";
-import { PAYMENT_METHODS, formatPrice } from "@/lib/catalog";
+import { formatPrice, paymentName } from "@/lib/catalog";
 import { Card, PageTitle, StatusPill, fmtDate } from "../../ui";
 import { quickStatusAction } from "../../actions";
 import { AutoSubmitSelect } from "../../AutoSubmitSelect";
@@ -48,7 +48,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     <td className="px-4 py-3 text-ink-500">{fmtDate(o.createdAt)}</td>
                     <td className="px-4 py-3"><span className="font-medium">{o.name}</span><span className="block text-ink-500">{o.phone}</span></td>
                     <td className="px-4 py-3">{o.city}</td>
-                    <td className="px-4 py-3">{PAYMENT_METHODS.find((m) => m.id === o.payment)?.name ?? o.payment}</td>
+                    <td className="px-4 py-3">{paymentName(o.payment)}</td>
                     <td className="px-4 py-3 text-right font-semibold">{formatPrice(o.total)}</td>
                     <td className="px-4 py-3">
                       <form action={quickStatusAction} className="flex items-center gap-2">

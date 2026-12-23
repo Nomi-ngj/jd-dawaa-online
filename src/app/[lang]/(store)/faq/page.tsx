@@ -4,6 +4,7 @@ import { WhatsAppButton } from "@/components/ui";
 import { waLink } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localFaqs } from "@/lib/i18n/localize";
+import { getFaqs } from "@/lib/content";
 import { seoMeta } from "@/lib/i18n/meta";
 
 type P = { params: Promise<{ lang: string }> };
@@ -17,7 +18,7 @@ export default async function FaqPage({ params }: P) {
   const { lang } = await params;
   await getSettings();
   const t = await getT(lang);
-  const faqs = localFaqs(t);
+  const faqs = localFaqs(await getFaqs(), t);
   const jsonLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.flatMap((g) => g.items.map((it) => ({ "@type": "Question", name: it.q, acceptedAnswer: { "@type": "Answer", text: it.a } }))) };
   return (
     <div className="container-site section max-w-4xl pt-12">

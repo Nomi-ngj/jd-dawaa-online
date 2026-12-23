@@ -2,9 +2,8 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { saveImage } from "@/lib/uploads";
 import { revalidatePath } from "next/cache";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { SESSION_COOKIE, checkCredentials, createSession, verifySession } from "@/lib/auth";
 import { deleteProduct, saveProduct, setConsultationStatus, updateOrder, type ProductInput } from "@/lib/queries";
 import { ORDER_STATUSES, type OrderStatus, type Variant } from "@/lib/types";
@@ -90,17 +89,10 @@ export async function saveProductAction(_: unknown, form: FormData) {
   // uploads
   const images = lines(form.get("images"));
   const files = form.getAll("upload").filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length) {
-    const dir = path.join(process.cwd(), "data", "uploads");
-    await mkdir(dir, { recursive: true });
-    for (const f of files) {
-      if (!/^image\/(jpeg|png|webp|avif)$/.test(f.type)) return { error: `${f.name}: only JPG, PNG, WebP or AVIF images` };
-      if (f.size > 5 * 1024 * 1024) return { error: `${f.name} is larger than 5 MB` };
-      const ext = f.type.split("/")[1].replace("jpeg", "jpg");
-      const fname = `${slugify(name)}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
-      await writeFile(path.join(dir, fname), Buffer.from(await f.arrayBuffer()));
-      images.push(`/uploads/${fname}`);
-    }
+  for (const f of files) {
+    const r = await saveImage(f, slugify(name));
+    if ("error" in r) return { error: r.error };
+    images.push(r.path);
   }
   if (!images.length) return { error: "Add at least one image (upload or path)" };
 
@@ -180,7 +172,7 @@ export async function adjustPointsAction(form: FormData) {
 
 export async function saveSettingsAction(json: string) {
   await requireAdmin();
-  const { mergeSettings } = await import("@/lib/site-settings");
+  const { mergeSettings, DEFAULT_SETTINGS } = await import("@/lib/site-settings");
   const { saveSettings } = await import("@/lib/settings");
   let parsed: unknown;
   try {
@@ -211,6 +203,50 @@ export async function saveSettingsAction(json: string) {
   s.whatsapp.showFloating = s.whatsapp.showFloating !== false;
   s.whatsapp.showMens = s.whatsapp.showMens !== false;
   s.whatsapp.showMotherhood = s.whatsapp.showMotherhood !== false;
+
+  s.brand = { name: String(s.brand.name ?? "").trim().slice(0, 60), short: String(s.brand.short ?? "").trim().slice(0, 40), initials: String(s.brand.initials ?? "").trim().slice(0, 3) };
+  if (!s.brand.name || !s.brand.short || !s.brand.initials) return { error: "Fill in the shop name, the logo name and the logo letters" };
+
+  // catalog lists
+  const slugRe = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  const img = (v: unknown) => {
+    const x = String(v ?? "").trim();
+    return /^(\/(images|uploads)\/[\w./-]+|https:\/\/\S+)$/.test(x) ? x : "";
+  };
+  const cats = (Array.isArray(s.catalog.categories) ? s.catalog.categories : []).map((c) => ({
+    slug: String(c.slug ?? "").trim().toLowerCase(),
+    name: String(c.name ?? "").trim().slice(0, 60),
+    blurb: String(c.blurb ?? "").trim().slice(0, 300),
+    image: img(c.image),
+    ...(c.dark ? { dark: true } : {}),
+    ...(c.hidden ? { hidden: true } : {}),
+  }));
+  for (const c of cats) {
+    if (!slugRe.test(c.slug)) return { error: `Category address "${c.slug}" may use only small letters, numbers and dashes` };
+    if (!c.name) return { error: "Every category needs a name" };
+    if (!c.image) return { error: `Category "${c.name}" needs a picture (/images/… or /uploads/…)` };
+  }
+  if (new Set(cats.map((c) => c.slug)).size !== cats.length) return { error: "Two categories have the same address" };
+  if (!cats.length) return { error: "Keep at least one category" };
+  s.catalog.categories = cats;
+  const tags = (Array.isArray(s.catalog.tags) ? s.catalog.tags : []).map((x) => ({ tag: String(x.tag ?? "").trim().toLowerCase(), label: String(x.label ?? "").trim().slice(0, 40) })).filter((x) => x.tag && x.label);
+  for (const x of tags) if (!/^[a-z0-9-]+$/.test(x.tag)) return { error: `Health concern id "${x.tag}" may use only small letters, numbers and dashes` };
+  s.catalog.tags = tags;
+  s.catalog.cities = [...new Set((Array.isArray(s.catalog.cities) ? s.catalog.cities : []).map((c) => String(c).trim().slice(0, 40)).filter((c) => c && c.toLowerCase() !== "other"))];
+  if (!s.catalog.cities.length) return { error: "Add at least one city" };
+  const ids = ["cod", "jazzcash", "easypaisa", "bank"] as const;
+  s.catalog.payments = ids.map((id) => {
+    const m = s.catalog.payments.find((x) => x.id === id) ?? DEFAULT_SETTINGS.catalog.payments.find((x) => x.id === id)!;
+    return { id, name: String(m.name || id).trim().slice(0, 40), note: String(m.note ?? "").trim().slice(0, 120), enabled: m.enabled !== false, ...(m.popular ? { popular: true } : {}) };
+  });
+  if (!s.catalog.payments.some((m) => m.enabled)) return { error: "Keep at least one payment method on" };
+
+  // page pictures and numbers
+  for (const k of Object.keys(DEFAULT_SETTINGS.pages.images) as (keyof typeof DEFAULT_SETTINGS.pages.images)[]) s.pages.images[k] = img(s.pages.images[k]) || DEFAULT_SETTINGS.pages.images[k];
+  s.pages.stats = { customers: num(s.pages.stats.customers, 0, 100_000_000), products: num(s.pages.stats.products, 0, 100_000), cities: num(s.pages.stats.cities, 0, 10_000) };
+  s.pages.hakeemPhoto = img(s.pages.hakeemPhoto);
+  s.pages.mensSpotlight = String(s.pages.mensSpotlight ?? "").trim();
+
   await saveSettings(s);
   revalidatePath("/", "layout");
   return { ok: true };

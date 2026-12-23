@@ -1,6 +1,5 @@
-import type { Category, Concern } from "../catalog";
-import type { Post } from "../content";
-import { FAQS } from "../content";
+import type { Category } from "../catalog";
+import type { Concern, FaqGroup, Post } from "../seed-content";
 import type { Product } from "../types";
 import type { T } from "./core";
 
@@ -60,10 +59,13 @@ export function localPost(post: Post, t: T): Post {
   };
 }
 
-export function localFaqs(t: T) {
-  return FAQS.map((g) => {
-    const p = `faq_${k(g.group.toLowerCase())}`;
-    return { group: tr(t, `${p}_group`, g.group), items: g.items.map((it, i) => ({ q: tr(t, `${p}_${i + 1}_question`, it.q), a: tr(t, `${p}_${i + 1}_answer`, it.a) })) };
+export const faqGroupKey = (g: FaqGroup) => `faq_${k(g.id || g.group.toLowerCase())}`;
+export const faqItemId = (it: FaqGroup["items"][number], i: number) => it.id || String(i + 1);
+
+export function localFaqs(faqs: FaqGroup[], t: T) {
+  return faqs.map((g) => {
+    const p = faqGroupKey(g);
+    return { group: tr(t, `${p}_group`, g.group), items: g.items.map((it, i) => ({ q: tr(t, `${p}_${faqItemId(it, i)}_question`, it.q), a: tr(t, `${p}_${faqItemId(it, i)}_answer`, it.a) })) };
   });
 }
 

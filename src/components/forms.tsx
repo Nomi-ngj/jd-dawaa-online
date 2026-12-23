@@ -1,8 +1,9 @@
 "use client";
 
+import { cityKey } from "@/lib/i18n/core";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { CITIES, CONCERNS } from "@/lib/catalog";
+import { cities } from "@/lib/catalog";
 import { Icon } from "./Icon";
 import { btnClass } from "./ui";
 import { useT, useTm } from "./I18nProvider";
@@ -93,7 +94,8 @@ export function FormNote() {
   );
 }
 
-export function ConsultForm({ defaultConcern, compact }: { defaultConcern?: string; compact?: boolean }) {
+/** `concerns`: the published remedies (passed from the page), shown as choices. */
+export function ConsultForm({ defaultConcern, compact, concerns = [] }: { defaultConcern?: string; compact?: boolean; concerns?: { slug: string; name: string }[] }) {
   const t = useT();
   const tm = useTm();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
@@ -136,8 +138,8 @@ export function ConsultForm({ defaultConcern, compact }: { defaultConcern?: stri
           <Field label={t("city")} name="city">
             <select id="city" name="city" className="input" defaultValue="">
               <option value="">{t("select_city")}</option>
-              {CITIES.map((c) => (
-                <option key={c}>{c}</option>
+              {cities().map((c) => (
+                <option key={c} value={c}>{t(cityKey(c))}</option>
               ))}
             </select>
           </Field>
@@ -148,7 +150,7 @@ export function ConsultForm({ defaultConcern, compact }: { defaultConcern?: stri
           <option value="" disabled>
             {t("select_a_concern")}
           </option>
-          {CONCERNS.map((c) => (
+          {concerns.map((c) => (
             <option key={c.slug} value={c.name}>{t(`concern_${c.slug.replace(/-/g, "_")}_name`)}</option>
           ))}
           <option value="Men's Vitality">{t("concern_mens_vitality")}</option>

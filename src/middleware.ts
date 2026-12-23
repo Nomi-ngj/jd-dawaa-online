@@ -4,8 +4,8 @@ import { SESSION_COOKIE, verifySession } from "@/lib/auth";
 /* ---------- languages: every store address starts with one (/en/shop, /ur/shop) ---------- */
 type Known = Record<string, string[]>;
 let langCache: { codes: string[]; def: string; pages: string[] | null; known: Known; at: number } | null = null;
-async function languages(origin: string) {
-  if (langCache && Date.now() - langCache.at < 30_000) return langCache;
+async function languages(origin: string, maxAge = 30_000) {
+  if (langCache && Date.now() - langCache.at < maxAge) return langCache;
   try {
     const r = await fetch(`${origin}/api/i18n`, { cache: "no-store" });
     const j = (await r.json()) as { codes: string[]; default: string; pages?: string[]; known?: Known };
@@ -44,11 +44,18 @@ export async function middleware(req: NextRequest) {
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) return adminGuard(req);
   if (pathname === "/") return NextResponse.next(); // app/route.ts picks the language
 
-  const { codes, def, pages, known } = await languages(req.nextUrl.origin);
+  const { codes, def } = await languages(req.nextUrl.origin);
   const first = pathname.split("/")[1];
   if (codes.includes(first)) {
-    // pages already know how to show "not found"; this makes the answer a real 404 for browsers and Google
-    const res = missing(pathname.split("/").slice(2).filter(Boolean), pages, known) ? NextResponse.rewrite(req.nextUrl, { status: 404 }) : NextResponse.next();
+    // pages already know how to show "not found"; this makes the answer a real 404 for browsers and Google.
+    // Something just added in admin may not be in the list yet: before saying 404, re-read a list older than 2 s.
+    const parts = pathname.split("/").slice(2).filter(Boolean);
+    let gone = missing(parts, langCache?.pages ?? null, langCache?.known ?? {});
+    if (gone) {
+      const fresh = await languages(req.nextUrl.origin, 2_000);
+      gone = missing(parts, fresh.pages, fresh.known);
+    }
+    const res = gone ? NextResponse.rewrite(req.nextUrl, { status: 404 }) : NextResponse.next();
     // remember the language, so "/" and old links open it next time
     if (req.cookies.get("jd-lang")?.value !== first) res.cookies.set("jd-lang", first, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
     return res;

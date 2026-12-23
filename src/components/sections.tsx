@@ -1,6 +1,6 @@
 import Link from "./Link";
 import { waLink } from "@/lib/catalog";
-import { POSTS } from "@/lib/content";
+import { getPosts } from "@/lib/content";
 import type { T } from "@/lib/i18n/core";
 import { localPost } from "@/lib/i18n/localize";
 import type { Review } from "@/lib/reviews";
@@ -77,8 +77,8 @@ export function Reviews({ t, reviews }: { t: T; reviews: Review[] }) {
   );
 }
 
-export function BlogCards({ t, limit = 3, exclude }: { t: T; limit?: number; exclude?: string }) {
-  const posts = POSTS.filter((p) => p.slug !== exclude).slice(0, limit).map((p) => localPost(p, t));
+export async function BlogCards({ t, limit = 3, exclude }: { t: T; limit?: number; exclude?: string }) {
+  const posts = (await getPosts()).filter((p) => p.slug !== exclude).slice(0, limit).map((p) => localPost(p, t));
   return (
     <Stagger className="grid gap-x-8 gap-y-14 md:grid-cols-3">
       {posts.map((p) => (

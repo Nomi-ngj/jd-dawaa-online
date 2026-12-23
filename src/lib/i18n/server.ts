@@ -60,7 +60,8 @@ async function buildDict(lang: string): Promise<{ all: Dict; client: Dict }> {
 export const getDict = cached(buildDict, `i18n:dict:${SEED}`, [TAG.texts, TAG.products, TAG.settings]);
 
 export async function getT(lang: string): Promise<T> {
-  return makeT((await getDict(lang)).all);
+  const info = (await getLanguages()).find((l) => l.code === lang);
+  return makeT((await getDict(lang)).all, info?.dir === "rtl");
 }
 
 export async function langInfo(code: string): Promise<Language | null> {

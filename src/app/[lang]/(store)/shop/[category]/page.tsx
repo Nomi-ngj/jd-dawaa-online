@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
+import { getSettings } from "@/lib/settings";
 import Link from "@/components/Link";
-import { CATEGORIES, categoryBySlug, categoryHref } from "@/lib/catalog";
+import { categories, categoryBySlug, categoryHref } from "@/lib/catalog";
 import { getProducts } from "@/lib/queries";
 import { toShop } from "@/lib/shop";
 import { getT } from "@/lib/i18n/server";
@@ -12,8 +13,9 @@ import { Reveal } from "@/components/motion";
 
 type P = { params: Promise<{ lang: string; category: string }> };
 
-export function generateStaticParams() {
-  return CATEGORIES.filter((c) => c.slug !== "mens-vitality" && c.slug !== "motherhood").map((c) => ({ category: c.slug }));
+export async function generateStaticParams() {
+  await getSettings();
+  return categories().filter((c) => c.slug !== "mens-vitality" && c.slug !== "motherhood").map((c) => ({ category: c.slug }));
 }
 
 export async function generateMetadata({ params }: P) {
@@ -44,7 +46,7 @@ export default async function CategoryPage({ params }: P) {
               <p className="mt-3 max-w-2xl text-ink-500">{c.blurb}</p>
             </Reveal>
             <div className="mt-5 flex flex-wrap gap-2">
-              {CATEGORIES.filter((x) => x.slug !== c.slug).map((x) => (
+              {categories().filter((x) => x.slug !== c.slug).map((x) => (
                 <Link key={x.slug} href={categoryHref(x.slug)} className="rounded-full border border-ink-200 bg-ink-0 px-3.5 py-1.5 text-sm text-ink-700 transition-colors hover:border-herb-300 hover:text-herb-600">
                   {localCategory(x, t).name}
                 </Link>

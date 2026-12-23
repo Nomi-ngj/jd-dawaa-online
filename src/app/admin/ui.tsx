@@ -17,7 +17,7 @@ export function StatusPill({ status }: { status: OrderStatus | string }) {
   return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${tones[status] ?? "bg-ink-100 text-ink-600"}`}>{status}</span>;
 }
 
-export function PageTitle({ title, sub, action }: { title: string; sub?: string; action?: React.ReactNode }) {
+export function PageTitle({ title, sub, action }: { title: string; sub?: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>

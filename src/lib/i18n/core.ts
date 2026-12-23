@@ -20,8 +20,12 @@ function shared(): Record<string, string> {
   return { free_over: rs(freeDeliveryOver), fee: rs(deliveryFee) };
 }
 
-export function makeT(dict: Dict): T {
-  return (key, vars) => fill(dict[key] ?? key, { ...shared(), ...vars });
+export function makeT(dict: Dict, rtl = false): T {
+  return (key, vars) => {
+    // the payment methods switched on in admin, by their name in this language
+    const methods = S().catalog.payments.filter((m) => m.enabled).map((m) => dict[`pay_${m.id}`] || m.name).join(rtl ? "، " : ", ");
+    return fill(dict[key] ?? key, { ...shared(), payment_methods: methods, ...vars });
+  };
 }
 
 /** Paths that are not part of the multi-language store. */
@@ -52,3 +56,6 @@ export function toKey(s: string) {
     .replace(/^_+|_+$/g, "")
     .slice(0, 60);
 }
+
+/** Key for a city name, e.g. "Rahim Yar Khan" → city_rahim_yar_khan. The city itself is saved in English. */
+export const cityKey = (city: string) => `city_${city.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`;

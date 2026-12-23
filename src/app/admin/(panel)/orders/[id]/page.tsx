@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrderById, getOrderEvents } from "@/lib/queries";
 import { ORDER_STATUSES } from "@/lib/types";
-import { PAYMENT_METHODS, formatPrice } from "@/lib/catalog";
+import { formatPrice, paymentName } from "@/lib/catalog";
 import { Card, PageTitle, StatusPill, fmtDate } from "../../../ui";
 import { updateOrderAction } from "../../../actions";
 import { btnClass } from "@/components/ui";
@@ -80,7 +80,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <p className="text-ink-600">{o.city}</p>
             {o.landmark ? <p className="text-ink-500">Landmark: {o.landmark}</p> : null}
             <p className="pt-2">Loyalty: <strong>{o.pointsEarned} pts</strong> — {o.pointsStatus === "claimed" ? (o.customerId ? "member" : "claimed") : o.pointsStatus === "unclaimed" ? "guest, not saved yet" : o.pointsStatus === "forfeited" ? "guest skipped" : "—"}</p>
-            <p className="pt-1">Payment: <strong>{PAYMENT_METHODS.find((m) => m.id === o.payment)?.name ?? o.payment}</strong></p>
+            <p className="pt-1">Payment: <strong>{paymentName(o.payment)}</strong></p>
             {o.notes ? <p className="mt-3 rounded-lg bg-gold-100 p-3 text-gold-700">Note: {o.notes}</p> : null}
             <div className="flex flex-wrap gap-2 pt-4">
               <a href={`https://wa.me/${intl}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className={btnClass("whatsapp", "sm")}><WhatsAppIcon size={16} /> WhatsApp customer</a>

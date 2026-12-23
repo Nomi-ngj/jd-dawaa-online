@@ -1,5 +1,7 @@
 import "server-only";
 import { getDb } from "./db";
+import { S } from "./site-settings";
+import type { T } from "./i18n/core";
 
 /**
  * Sends email using whichever provider is configured in .env:
@@ -14,7 +16,7 @@ export function emailMode() {
   return "outbox" as const;
 }
 
-const FROM = () => process.env.EMAIL_FROM || "JD Dawaa Online <onboarding@resend.dev>";
+const FROM = () => process.env.EMAIL_FROM || `${S().brand.name} <onboarding@resend.dev>`;
 
 async function logOutbox(to: string, subject: string, body: string, status: string, error?: string) {
   const db = await getDb();
@@ -59,25 +61,27 @@ export async function sendEmail(to: string, subject: string, html: string, text:
   }
 }
 
-export function codeEmail(code: string, firstName: string, purpose: "register" | "claim" | "reset", points?: number) {
-  const intro =
-    purpose === "reset"
-      ? "Use this code to reset your JD Dawaa Online password."
-      : purpose === "claim"
-        ? `Use this code to verify your email and save your ${points?.toLocaleString("en-PK") ?? ""} loyalty points.`
-        : "Use this code to verify your email and finish creating your JD Dawaa Online account.";
-  const subject = purpose === "reset" ? `Your password reset code: ${code}` : `Your verification code: ${code}`;
-  const text = `Assalam o Alaikum ${firstName},\n\n${intro}\n\nCode: ${code}\n\nThe code expires in 10 minutes. If you didn't request this, you can ignore this email.\n\n— JD Dawaa Online`;
-  const html = `<!doctype html><html><body style="margin:0;background:#FBF7EF;font-family:Arial,Helvetica,sans-serif;color:#1F2A1F">
+/** The sign-in / reset code email, in the visitor's language, with the shop's name and colours from Admin. */
+export function codeEmail(code: string, firstName: string, purpose: "register" | "claim" | "reset", t: T, rtl: boolean, points?: number) {
+  const { brand, theme } = S();
+  const brandName = t("brand_name");
+  const intro = t(purpose === "reset" ? "email_intro_reset" : purpose === "claim" ? "email_intro_claim" : "email_intro_register", { brand: brandName, points: points?.toLocaleString("en-PK") ?? "" });
+  const subject = t(purpose === "reset" ? "email_subject_reset" : "email_subject_verify", { code });
+  const hello = t("email_hello", { name: firstName });
+  const expires = t("email_expires");
+  const text = `${hello}\n\n${intro}\n\n${t("email_code")}: ${code}\n\n${expires}\n\n— ${brandName}`;
+  const dir = rtl ? "rtl" : "ltr";
+  // email programs ignore the site's stylesheet, so the theme colours are written in
+  const html = `<!doctype html><html dir="${dir}"><body style="margin:0;background:${theme.bg};font-family:Arial,Helvetica,sans-serif;color:${theme.ink}">
   <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
-  <table width="100%" style="max-width:480px;background:#fff;border:1px solid #E7E1D3;border-radius:16px;padding:32px">
+  <table width="100%" dir="${dir}" style="max-width:480px;background:${theme.surface};border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:32px;text-align:${rtl ? "right" : "left"}">
   <tr><td>
-    <div style="display:inline-block;background:#C8202B;color:#fff;font-weight:bold;font-size:18px;border-radius:10px;padding:8px 12px">JD</div>
-    <span style="font-size:18px;font-weight:bold;margin-left:8px">JD Dawaa Online</span>
-    <p style="font-size:16px;margin:24px 0 8px">Assalam o Alaikum ${escapeHtml(firstName)},</p>
-    <p style="font-size:15px;line-height:1.6;color:#4D524A;margin:0 0 20px">${intro}</p>
-    <div style="font-size:34px;letter-spacing:10px;font-weight:bold;background:#EEF6EC;color:#256428;border-radius:12px;padding:16px;text-align:center">${code}</div>
-    <p style="font-size:13px;color:#6B6F66;margin:20px 0 0">This code expires in 10 minutes. If you didn't request it, you can ignore this email.</p>
+    <div style="display:inline-block;background:${theme.action};color:#fff;font-weight:bold;font-size:18px;border-radius:10px;padding:8px 12px">${escapeHtml(brand.initials)}</div>
+    <span style="font-size:18px;font-weight:bold;margin:0 8px">${escapeHtml(brandName)}</span>
+    <p style="font-size:16px;margin:24px 0 8px">${escapeHtml(hello)}</p>
+    <p style="font-size:15px;line-height:1.6;opacity:.8;margin:0 0 20px">${escapeHtml(intro)}</p>
+    <div dir="ltr" style="font-size:34px;letter-spacing:10px;font-weight:bold;background:rgba(0,0,0,.04);color:${theme.primary};border-radius:12px;padding:16px;text-align:center">${code}</div>
+    <p style="font-size:13px;opacity:.65;margin:20px 0 0">${escapeHtml(expires)}</p>
   </td></tr></table></td></tr></table></body></html>`;
   return { subject, html, text };
 }

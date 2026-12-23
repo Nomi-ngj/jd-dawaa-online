@@ -1,9 +1,10 @@
 import Link from "./Link";
-import { CONCERNS, S, waLink } from "@/lib/catalog";
+import { S, waLink } from "@/lib/catalog";
+import type { Concern } from "@/lib/content";
 import type { T } from "@/lib/i18n/core";
 import { Icon, WhatsAppIcon } from "./Icon";
 
-export function Footer({ t }: { t: T }) {
+export function Footer({ t, concerns }: { t: T; concerns: Pick<Concern, "slug">[] }) {
   const c = S().contact;
   const socials = [
     { k: "Facebook", url: c.facebook },
@@ -13,7 +14,7 @@ export function Footer({ t }: { t: T }) {
   ].filter((s) => s.url);
   const cols = [
     { title: t("footer_shop"), links: [{ href: "/shop", label: t("all_products") }, { href: "/mens-vitality", label: t("nav_mens_vitality") }, { href: "/motherhood", label: t("motherhood_care") }, { href: "/shop/bundles", label: t("packages_and_kits") }, { href: "/wishlist", label: t("wishlist") }] },
-    { title: t("footer_hakeem"), links: [{ href: "/consult", label: t("book_a_hakeem") }, ...CONCERNS.slice(0, 4).map((x) => ({ href: `/concern/${x.slug}`, label: t(`concern_${x.slug.replace(/-/g, "_")}_name`) })), { href: "/blog", label: t("journal") }] },
+    { title: t("footer_hakeem"), links: [{ href: "/consult", label: t("book_a_hakeem") }, ...concerns.slice(0, 4).map((x) => ({ href: `/concern/${x.slug}`, label: t(`concern_${x.slug.replace(/-/g, "_")}_name`) })), { href: "/blog", label: t("journal") }] },
     { title: t("footer_help"), links: [{ href: "/track-order", label: t("track_an_order") }, { href: "/shipping-returns", label: t("shipping_and_returns") }, { href: "/privacy", label: t("privacy_policy") }, { href: "/faq", label: t("questions") }, { href: "/about", label: t("our_story") }, { href: "/contact", label: t("contact_us") }, { href: "/account", label: t("my_account") }] },
   ];
   return (

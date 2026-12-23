@@ -1,5 +1,5 @@
 import Link from "@/components/Link";
-import { formatPrice } from "@/lib/catalog";
+import { formatPrice, pageImage } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
@@ -31,7 +31,7 @@ export default async function HomePage({ params }: P) {
       {
         "@type": "Organization",
         "@id": `${site}/#org`,
-        name: "JD Dawaa Online",
+        name: t("brand_name"),
         url: site,
         logo: `${site}/icon.svg`,
         email: c.email || undefined,
@@ -39,7 +39,7 @@ export default async function HomePage({ params }: P) {
         address: c.address ? { "@type": "PostalAddress", streetAddress: c.address, addressCountry: "PK" } : undefined,
         sameAs: [c.facebook, c.instagram, c.youtube, c.tiktok].filter(Boolean),
       },
-      { "@type": "WebSite", "@id": `${site}/#site`, url: `${site}/${lang}`, name: "JD Dawaa Online", inLanguage: lang, publisher: { "@id": `${site}/#org` }, potentialAction: { "@type": "SearchAction", target: `${site}/${lang}/search?q={q}`, "query-input": "required name=q" } },
+      { "@type": "WebSite", "@id": `${site}/#site`, url: `${site}/${lang}`, name: t("brand_name"), inLanguage: lang, publisher: { "@id": `${site}/#org` }, potentialAction: { "@type": "SearchAction", target: `${site}/${lang}/search?q={q}`, "query-input": "required name=q" } },
     ],
   };
   const raw = await bannerProduct();
@@ -73,7 +73,7 @@ export default async function HomePage({ params }: P) {
             <Link href="/mens-vitality" className="group relative block min-h-[380px] overflow-hidden lg:min-h-[640px]" aria-label={t("explore_mens_vitality")}>
               <Parallax className="absolute -inset-y-12 inset-x-0" distance={44}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/jd-mens-vitality-jar-roots.jpg" alt={t("mens_image_alt")} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-enter)] group-hover:scale-[1.05]" />
+                <img src={pageImage("homeMens")} alt={t("mens_image_alt")} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-enter)] group-hover:scale-[1.05]" />
               </Parallax>
               <div className="absolute inset-0 bg-gradient-to-r from-transparent to-black/25" />
             </Link>
@@ -153,7 +153,7 @@ export default async function HomePage({ params }: P) {
               <div className="relative aspect-[4/5] overflow-hidden">
                 <Parallax className="absolute -inset-y-12 inset-x-0" distance={44}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/jd-rose-oil.jpg" alt={t("motherhood_image_alt")} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-enter)] group-hover:scale-[1.05]" />
+                  <img src={pageImage("homeMotherhood")} alt={t("motherhood_image_alt")} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-enter)] group-hover:scale-[1.05]" />
                 </Parallax>
               </div>
             </Link>
