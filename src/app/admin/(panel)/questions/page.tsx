@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { adminList, type FaqGroup } from "@/lib/content";
 import { PageTitle } from "../../ui";
 import { Note } from "../../Note";
@@ -7,6 +8,7 @@ export const metadata = { title: "Questions" };
 export const dynamic = "force-dynamic";
 
 export default async function QuestionsPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const groups = (await adminList<FaqGroup[]>("faqs"))[0]?.data ?? [];
   // questions saved before ids existed get the ids their translations already use

@@ -35,7 +35,7 @@
 - Each city can have its own delivery charge (Admin → Settings → Delivery, payment & points); checkout updates the charge and total as soon as the city is chosen, and the order is charged the same on the server
 
 ## Owner settings still needed (from the admin report)
-- Email: add RESEND_API_KEY (or SMTP settings) to `.env` yourself, then remove EMAIL_TEST_TO so emails go to customers, not your Gmail
+- Email: Admin → Email: add the Resend key (or SMTP) and empty "Testing: send every email to", otherwise customers can't create accounts
 - Website address in Admin → Search engines
 - Real stock numbers for each product (all show 100)
 
@@ -53,3 +53,9 @@
 - Admin → Orders → order: "Payment received" (Pending order becomes Confirmed) or "Not received".
 - Owner to do: Admin → Settings → Delivery, payment & points → Payment methods: fill the account titles and the bank name.
 - Back up data/payment-proofs/ together with data/jd.db.
+
+## Security (tested 23 Dec 2026)
+- `npm run check:security` attacks a local copy; GitHub runs it on every push.
+- Still open: Next.js 16 upgrade (npm audit reports PostCSS inside Next 15; it only reads our own CSS at build time) and a stricter script policy (CSP nonces instead of 'unsafe-inline').
+- Limits on repeated attempts are kept in memory: a restart resets them, and several server processes would count separately.
+- `data/jd.db` holds the email keys: keep backups private.

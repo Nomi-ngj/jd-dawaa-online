@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { listConsultations } from "@/lib/queries";
 import { Card, PageTitle, StatusPill, fmtDate } from "../../ui";
 import { consultationStatusAction } from "../../actions";
@@ -7,6 +8,7 @@ import { WhatsAppIcon } from "@/components/Icon";
 export const metadata = { title: "Consultations" };
 
 export default async function ConsultationsPage() {
+  await requireAdmin();
   const list = await listConsultations();
   return (
     <>

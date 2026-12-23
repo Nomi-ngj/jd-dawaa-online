@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { adminList, type Concern } from "@/lib/content";
 import { PageTitle } from "../../ui";
@@ -9,6 +10,7 @@ export const metadata = { title: "Remedies" };
 export const dynamic = "force-dynamic";
 
 export default async function RemediesPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const list = await adminList<Concern>("concern");
   return (

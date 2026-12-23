@@ -2,14 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
-import { SESSION_COOKIE, verifySession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { getSettings, saveSettings } from "@/lib/settings";
-
-async function requireAdmin() {
-  const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
-  if (!s) redirect("/admin/login");
-}
 
 function back(to: string, note: string): never {
   revalidatePath("/", "layout");

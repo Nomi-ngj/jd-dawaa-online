@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminList, type Concern } from "@/lib/content";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 const BLANK: Concern = { slug: "", tag: "", name: "", icon: "leaf", intro: "", understanding: "", facts: [], routine: [], tips: [], image: "" };
 
 export default async function RemedyPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ note?: string }> }) {
+  await requireAdmin();
   const { slug } = await params;
   const sp = await searchParams;
   const isNew = slug === "new";

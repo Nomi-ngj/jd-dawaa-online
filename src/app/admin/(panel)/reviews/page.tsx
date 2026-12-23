@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { getAllReviews } from "@/lib/reviews";
 import { getProducts } from "@/lib/queries";
 import { PageTitle } from "../../ui";
@@ -9,6 +10,7 @@ export const metadata = { title: "Reviews" };
 export const dynamic = "force-dynamic";
 
 export default async function ReviewsPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const [reviews, products] = await Promise.all([getAllReviews(), getProducts({ includeInactive: true })]);
   return (

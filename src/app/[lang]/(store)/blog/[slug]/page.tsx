@@ -1,3 +1,4 @@
+import { scriptJson } from "@/lib/safe";
 import { notFound } from "next/navigation";
 import { siteUrl } from "@/lib/site-settings";
 import { getSettings } from "@/lib/settings";
@@ -39,7 +40,7 @@ export default async function PostPage({ params }: P) {
   const jsonLd = { "@context": "https://schema.org", "@type": "Article", headline: post.title, description: post.excerpt, image: [post.image.startsWith("http") ? post.image : site + post.image], url: `${site}/${lang}/blog/${post.slug}`, datePublished: post.date, inLanguage: lang, author: { "@type": "Organization", name: post.author } };
   return (
     <article className="container-site section pt-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
       <div className="mx-auto max-w-3xl">
         <Breadcrumb items={[{ href: "/blog", label: t("journal") }, { label: post.title }]} />
         <Reveal>

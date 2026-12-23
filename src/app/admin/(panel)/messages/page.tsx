@@ -1,9 +1,11 @@
+import { requireAdmin } from "@/lib/auth";
 import { listMessages } from "@/lib/queries";
 import { Card, PageTitle, fmtDate } from "../../ui";
 
 export const metadata = { title: "Messages" };
 
 export default async function MessagesPage() {
+  await requireAdmin();
   const list = await listMessages();
   return (
     <>

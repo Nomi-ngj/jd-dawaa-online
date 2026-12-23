@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { getLanguages, progress, type Language } from "@/lib/i18n/server";
 import { HEADING_FONTS, BODY_FONTS } from "@/lib/site-settings";
@@ -39,6 +40,7 @@ function LangForm({ l }: { l?: Language }) {
 }
 
 export default async function LanguagesPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
+  await requireAdmin();
   const { note } = await searchParams;
   const langs = await getLanguages();
   const prog = Object.fromEntries(await Promise.all(langs.map(async (l) => [l.code, await progress(l.code)] as const)));

@@ -13,7 +13,7 @@ Built with **Next.js 15 (App Router)**, **Tailwind CSS v4**, **Framer Motion**, 
    npm run dev
    ```
 3. Open http://localhost:3000 — the store.
-4. Open http://localhost:3000/admin — the admin panel. Sign in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the `.env` file.
+4. Open http://localhost:3000/admin — the admin panel. Create the login once with `npm run admin:reset`.
 
 The database (`data/jd.db`) is created automatically on first run and filled with the starting product list.
 
@@ -23,10 +23,17 @@ The database (`data/jd.db`) is created automatically on first run and filled wit
 | --- | --- |
 | `DATABASE_URL` | `file:./data/jd.db` for local. For hosting, use a Turso database URL (`libsql://…`). |
 | `DATABASE_AUTH_TOKEN` | Turso token (only for hosted database). |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Admin panel login. **Change the password before going live.** |
-| `SESSION_SECRET` | Long random string that signs admin sessions (32+ characters). |
-| `NEXT_PUBLIC_WHATSAPP` | WhatsApp number in international format (923458942580). |
-| `NEXT_PUBLIC_SITE_URL` | Your live website address. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Optional, first start only: creates the admin account. Delete them after signing in once. |
+
+Everything else is in the database and changed in the admin panel: sign-in email and password (**Account & security**), email service keys (**Email**), website address (**Search engines**), WhatsApp number (**Appearance & Settings**). The session key is made by the shop itself. Old `.env` values for these are copied into the database once.
+
+**Backups hold secrets.** `data/jd.db` contains the email keys and session key, so keep backups private.
+
+**First admin, or lost password:** run `npm run admin:reset` on the computer that runs the shop.
+
+**Cloudflare Tunnel or nginx on the same computer** works on its own. Only a proxy on another computer needs a choice in Admin → Account & security.
+
+**Security check:** `npm run check:security` attacks a local copy (GitHub runs it on every push).
 
 See `.env.example` for a template.
 

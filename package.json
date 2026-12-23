@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "preview": "next build && next start",
+    "admin:reset": "node scripts/admin-reset.mjs",
+    "check:security": "node scripts/check-security.mjs",
     "check:orders": "node scripts/check-orders.mjs",
     "i18n:ui": "python3 scripts/i18n/genui.py",
     "backup": "node scripts/backup-db.mjs",

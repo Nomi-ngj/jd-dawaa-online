@@ -1,13 +1,8 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE, verifySession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { deleteItem, saveItem, slugTaken, type Concern, type FaqGroup, type Post } from "@/lib/content";
-
-async function requireAdmin() {
-  if (!(await verifySession((await cookies()).get(SESSION_COOKIE)?.value))) redirect("/admin/login");
-}
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const str = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);

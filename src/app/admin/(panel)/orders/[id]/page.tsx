@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrderById, getOrderEvents } from "@/lib/queries";
@@ -9,6 +10,7 @@ import { btnClass } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/Icon";
 
 export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const o = await getOrderById(Number(id));
   if (!o) notFound();

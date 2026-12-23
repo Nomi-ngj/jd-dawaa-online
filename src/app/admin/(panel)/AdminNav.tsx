@@ -12,7 +12,7 @@ const items = [
   { href: "/admin/customers", label: "Customers & Points", icon: "user" },
   { href: "/admin/consultations", label: "Consultations", icon: "chat" },
   { href: "/admin/messages", label: "Messages", icon: "mail" },
-  { href: "/admin/emails", label: "Email log", icon: "mail" },
+  { href: "/admin/emails", label: "Email", icon: "mail" },
   { href: "/admin/settings", label: "Appearance & Settings", icon: "sparkle" },
   { href: "/admin/languages", label: "Languages", icon: "globe" },
   { href: "/admin/reviews", label: "Reviews", icon: "star" },
@@ -22,6 +22,7 @@ const items = [
   { href: "/admin/translations", label: "Translations", icon: "edit" },
   { href: "/admin/seo", label: "Search engines", icon: "search" },
   { href: "/admin/analytics", label: "Analytics", icon: "bolt" },
+  { href: "/admin/account", label: "Account & security", icon: "lock" },
 ];
 
 export function AdminNav() {

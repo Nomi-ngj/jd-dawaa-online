@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
+import { sessionKey } from "./secrets";
 import { SignJWT, jwtVerify } from "jose";
 import { getDb } from "./db";
 
@@ -16,16 +17,19 @@ export type Customer = {
   createdAt: string;
 };
 
-function secret() {
-  const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("SESSION_SECRET must be set (32+ characters) in .env");
-  return new TextEncoder().encode(s);
-}
+const secret = () => sessionKey();
 
 /* ---------------- sessions ---------------- */
 
+/** Changes when the password changes, so older sign-ins on other devices stop working. */
+const passMark = (hash: string) => createHash("sha256").update(hash).digest("hex").slice(0, 16);
+async function markOf(id: number) {
+  const r = await (await getDb()).execute({ sql: "SELECT password_hash FROM customers WHERE id = ?", args: [id] });
+  return r.rows[0] ? passMark(String(r.rows[0].password_hash)) : null;
+}
+
 export async function startCustomerSession(id: number) {
-  const token = await new SignJWT({ cid: id, role: "customer" }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("30d").sign(secret());
+  const token = await new SignJWT({ cid: id, role: "customer", pm: await markOf(id) }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("30d").sign(await secret());
   (await cookies()).set(CUSTOMER_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
 }
 
@@ -37,8 +41,10 @@ export async function currentCustomerId(): Promise<number | null> {
   const token = (await cookies()).get(CUSTOMER_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret());
-    return payload.role === "customer" ? Number(payload.cid) : null;
+    const { payload } = await jwtVerify(token, await secret(), { algorithms: ["HS256"] });
+    if (payload.role !== "customer") return null;
+    const mark = await markOf(Number(payload.cid));
+    return mark && payload.pm === mark ? Number(payload.cid) : null;
   } catch {
     return null;
   }
@@ -111,18 +117,19 @@ export async function listCustomers() {
 
 export type CodePurpose = "register" | "claim" | "reset";
 
-const hashCode = (code: string) => createHash("sha256").update(code + (process.env.SESSION_SECRET ?? "")).digest("hex");
+const hashCode = async (code: string) => createHash("sha256").update(code).update(await secret()).digest("hex");
 
 export async function createCode(email: string, purpose: CodePurpose, payload: Record<string, unknown>) {
   const db = await getDb();
   email = normEmail(email);
   const recent = await db.execute({ sql: "SELECT COUNT(*) n FROM verification_codes WHERE email = ? AND created_at > datetime('now','-1 hour')", args: [email] });
   if (Number(recent.rows[0].n) >= 6) throw new Error("Too many codes requested for this email. Please try again in an hour.");
+  await db.execute("DELETE FROM verification_codes WHERE created_at < datetime('now','-2 days')"); // old codes hold personal details
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await db.execute({ sql: "UPDATE verification_codes SET used = 1 WHERE email = ? AND purpose = ? AND used = 0", args: [email, purpose] });
   await db.execute({
     sql: "INSERT INTO verification_codes (email, purpose, code_hash, payload, expires_at) VALUES (?,?,?,?, datetime('now','+10 minutes'))",
-    args: [email, purpose, hashCode(code), JSON.stringify(payload)],
+    args: [email, purpose, await hashCode(code), JSON.stringify(payload)],
   });
   return code;
 }
@@ -146,12 +153,14 @@ export async function consumeCode(email: string, purpose: CodePurpose, code: str
   const row = r.rows[0];
   if (!row) throw new Error("This code has expired. Please request a new one.");
   if (String(row.expires_at) < new Date().toISOString().replace("T", " ").slice(0, 19)) throw new Error("This code has expired. Please request a new one.");
-  if (Number(row.attempts) >= 5) throw new Error("Too many wrong attempts. Please request a new code.");
-  if (hashCode(code.trim()) !== String(row.code_hash)) {
-    await db.execute({ sql: "UPDATE verification_codes SET attempts = attempts + 1 WHERE id = ?", args: [row.id] });
+  // counted before checking and in one step, so many guesses sent at the same moment can't slip through
+  const turn = await db.execute({ sql: "UPDATE verification_codes SET attempts = attempts + 1 WHERE id = ? AND attempts < 5 AND used = 0", args: [row.id] });
+  if (!turn.rowsAffected) throw new Error("Too many wrong attempts. Please request a new code.");
+  if ((await hashCode(code.trim())) !== String(row.code_hash)) {
     throw new Error("That code isn't right. Please check the email and try again.");
   }
-  await db.execute({ sql: "UPDATE verification_codes SET used = 1 WHERE id = ?", args: [row.id] });
+  const mine = await db.execute({ sql: "UPDATE verification_codes SET used = 1 WHERE id = ? AND used = 0", args: [row.id] });
+  if (!mine.rowsAffected) throw new Error("This code has expired. Please request a new one.");
   return JSON.parse(String(row.payload)) as Record<string, unknown>;
 }
 

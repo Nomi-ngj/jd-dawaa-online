@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { adminList, type Post } from "@/lib/content";
 import { PageTitle } from "../../ui";
@@ -9,6 +10,7 @@ export const metadata = { title: "Articles" };
 export const dynamic = "force-dynamic";
 
 export default async function ArticlesPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const list = (await adminList<Post>("post")).sort((a, b) => (b.data.date || "").localeCompare(a.data.date || ""));
   return (

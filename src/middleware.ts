@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth";
+import { loadProxyMode } from "@/lib/secrets";
 
 /* ---------- languages: every store address starts with one (/en/shop, /ur/shop) ---------- */
 type Known = Record<string, string[]>;
@@ -39,9 +40,26 @@ async function adminGuard(req: NextRequest) {
   return NextResponse.next();
 }
 
+/** True for a request that changes something and comes from another website (cross-site request forgery). */
+function foreign(req: NextRequest) {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return false;
+  if (req.headers.get("sec-fetch-site") === "cross-site") return true;
+  const origin = req.headers.get("origin");
+  if (!origin) return false; // not a browser form/fetch from another site
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  try {
+    return new URL(origin).host !== host;
+  } catch {
+    return true;
+  }
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  await loadProxyMode().catch(() => undefined); // read again at most every 30 s
+  if (pathname.startsWith("/api/") && foreign(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) return adminGuard(req);
+  if (pathname.startsWith("/api/")) return NextResponse.next();
   if (pathname === "/") return NextResponse.next(); // app/route.ts picks the language
 
   const { codes, def } = await languages(req.nextUrl.origin);
@@ -69,5 +87,8 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api(?!/admin)|_next|images|uploads|favicon\\.ico|icon\\.svg|apple-icon\\.png|robots\\.txt|sitemap\\.xml|.*\\.[a-z0-9]+$).*)"],
+  // Node.js runtime: admin cookies are checked against the session key and sign-outs kept in the database
+  runtime: "nodejs",
+  // admin and API addresses are always checked, even ones that look like a file (/admin/orders/5.0)
+  matcher: ["/admin", "/admin/:path*", "/api/:path*", "/((?!_next|images|uploads|favicon\\.ico|icon\\.svg|apple-icon\\.png|robots\\.txt|sitemap\\.xml|.*\\.[a-z0-9]+$).*)"],
 };

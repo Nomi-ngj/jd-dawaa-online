@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductById } from "@/lib/queries";
@@ -7,6 +8,7 @@ import { deleteProductAction } from "../../../actions";
 import { DeleteButton } from "../../../DeleteButton";
 
 export default async function EditProduct({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const p = await getProductById(Number(id));
   if (!p) notFound();

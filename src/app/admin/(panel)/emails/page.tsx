@@ -1,25 +1,34 @@
+import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { emailMode } from "@/lib/email";
 import { Card, PageTitle, fmtDate } from "../../ui";
+import { EmailSettingsForm } from "../../SecurityForms";
+import { emailConfig, masked } from "@/lib/secrets";
+import { SESSION_COOKIE, verifySession } from "@/lib/auth";
+import { cookies } from "next/headers";
 
 /** Once real emails are sent, sign-in codes in the log are hidden (they are only for the customer). */
 const hideCodes = (s: string) => s.replace(/\b\d{6}\b/g, "••••••");
 
-export const metadata = { title: "Email log" };
+export const metadata = { title: "Email" };
 
 export default async function EmailsPage() {
+  await requireAdmin();
   const db = await getDb();
   const rows = (await db.execute("SELECT * FROM email_outbox ORDER BY id DESC LIMIT 100")).rows;
-  const mode = emailMode();
+  const mode = await emailMode();
+  const cfg = await emailConfig();
+  const me = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
   return (
     <>
-      <PageTitle title="Email log" sub="Verification and password-reset emails sent by the store" />
-      <Card className="mb-6 p-5 text-sm">
-        <p>
-          Sending mode: <strong>{mode === "resend" ? "Resend" : mode === "smtp" ? "SMTP" : "Not connected (outbox only)"}</strong>
-          {process.env.EMAIL_TEST_TO ? <> • Testing: all emails go to <strong>{process.env.EMAIL_TEST_TO}</strong></> : null}
+      <PageTitle title="Email" sub="How the store sends sign-in codes and password resets, and every email it sent" />
+      <Card className="mb-6 p-6">
+        <h2 className="mb-1 font-display text-xl font-semibold">Email settings</h2>
+        <p className="mb-5 text-sm text-ink-500">
+          Now sending with: <strong>{mode === "resend" ? "Resend" : mode === "smtp" ? "SMTP" : "nothing yet (emails are only kept below)"}</strong>
+          {cfg.testTo ? <> • Testing: all emails go to <strong>{cfg.testTo}</strong></> : null}. Keys are saved in the database and never shown again in full.
         </p>
-        {mode === "outbox" ? <p className="mt-1 text-ink-500">No email service is set up yet, so emails are only saved here. Add RESEND_API_KEY (or SMTP settings) to .env to send real emails.</p> : null}
+        <EmailSettingsForm adminEmail={me?.email ?? ""} c={{ mode: cfg.mode, from: cfg.from, keySaved: masked(cfg.resendKey), smtpHost: cfg.smtpHost, smtpPort: cfg.smtpPort, smtpUser: cfg.smtpUser, passSaved: cfg.smtpPass ? "yes" : "", testTo: cfg.testTo }} />
       </Card>
       <Card className="divide-y divide-ink-100">
         {rows.length ? (

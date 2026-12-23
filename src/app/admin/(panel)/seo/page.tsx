@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
@@ -15,6 +16,7 @@ export const metadata = { title: "Search engines" };
 type SP = Promise<{ lang?: string; note?: string }>;
 
 export default async function SeoPage({ searchParams }: { searchParams: SP }) {
+  await requireAdmin();
   const sp = await searchParams;
   const s = await getSettings(true);
   const site = siteUrl(s);

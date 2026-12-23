@@ -170,7 +170,9 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "error_some_items_in_your_cart_are_no_longer_in_stock_please_update": "Some items in your cart are no longer in stock. Please update your cart.",
     "error_this_payment_method_isnt_available_right_now_please_choose_a": "This payment method isn't available right now. Please choose another.",
     "error_the_picture_is_larger_than_5_mb": "The picture is larger than 5 MB.",
-    "error_please_upload_a_picture_jpg_png_or_webp": "Please upload a picture (JPG, PNG or WebP)."
+    "error_please_upload_a_picture_jpg_png_or_webp": "Please upload a picture (JPG, PNG or WebP).",
+    "error_too_many_attempts_please_wait_15_minutes_or_reset_your_passw": "Too many attempts. Please wait 15 minutes, or reset your password.",
+    "error_we_cant_send_emails_yet_so_accounts_arent_available_right_no": "We can't send emails yet, so accounts aren't available right now. You can still order without an account."
 } },
   { id: "product_card", label: "Product cards and buttons", texts: {
     "remove_from_wishlist": "Remove from wishlist",

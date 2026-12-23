@@ -2,17 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
-import { SESSION_COOKIE, verifySession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { TAG, refreshStore } from "@/lib/cache";
 import { getLanguages, progress } from "@/lib/i18n/server";
 import { allEntries } from "@/lib/i18n/registry";
-
-async function requireAdmin() {
-  const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
-  if (!s) redirect("/admin/login");
-}
 
 /** Words that are already pages of the store, so they can't be language codes. */
 const TAKEN = new Set(["api", "admin", "shop", "faq", "cart", "blog", "about", "contact", "consult", "order", "search", "account", "product", "concern", "checkout", "wishlist", "images", "uploads", "privacy", "sitemap", "robots"]);
@@ -51,6 +45,9 @@ async function writeTexts(lang: string, data: Record<string, unknown>) {
   return { saved: rows.length, skipped };
 }
 
+/** Font names go into the page's style, so only plain names are kept. */
+const fontName = (v: FormDataEntryValue | null) => String(v ?? "").replace(/[^A-Za-z0-9 -]/g, "").trim().slice(0, 40) || null;
+
 export async function saveLanguage(form: FormData) {
   await requireAdmin();
   const db = await getDb();
@@ -58,8 +55,8 @@ export async function saveLanguage(form: FormData) {
   const code = String(form.get("code") ?? "").trim().toLowerCase();
   const name = String(form.get("name") ?? "").trim();
   const dir = form.get("dir") === "rtl" ? "rtl" : "ltr";
-  const heading = String(form.get("heading") ?? "").trim() || null;
-  const body = String(form.get("body") ?? "").trim() || null;
+  const heading = fontName(form.get("heading"));
+  const body = fontName(form.get("body"));
   if (!/^[a-z]{2,3}(-[a-z]{2})?$/.test(code)) done("/admin/languages", "error:The code must be 2 or 3 small letters, like ar, es or pa.");
   if (TAKEN.has(code)) done("/admin/languages", `error:"${code}" is already a page address. Use another code.`);
   if (!name) done("/admin/languages", "error:Please type the language's name.");

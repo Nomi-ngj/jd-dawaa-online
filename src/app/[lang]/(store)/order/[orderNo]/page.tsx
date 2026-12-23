@@ -1,10 +1,10 @@
+import { ownsOrder } from "@/lib/order-cookie";
 import Link from "@/components/Link";
 import { TrackPurchase } from "@/components/TrackPurchase";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { getProducts } from "@/lib/queries";
 import { notFound, redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { formatPrice, pageImage } from "@/lib/catalog";
 import { getOrderByNo, getOrderEvents } from "@/lib/queries";
 import { Timeline } from "@/components/Tracking";
@@ -27,7 +27,7 @@ export default async function OrderPage({ params }: P) {
   const t = await getT(lang);
   const o = await getOrderByNo(orderNo);
   if (!o) notFound();
-  const mine = (await cookies()).get("jd_order")?.value === o.orderNo;
+  const mine = await ownsOrder(o.orderNo);
   if (!mine) redirect(`/${lang}/track-order?no=${o.orderNo}`);
   const events = await getOrderEvents(o.id);
   const me = await currentCustomer();

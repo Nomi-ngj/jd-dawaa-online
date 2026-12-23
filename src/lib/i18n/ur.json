@@ -1171,5 +1171,7 @@
  "screenshot_sent": "شکریہ! ہم جلد آپ کی ادائیگی چیک کریں گے۔",
  "payment_heading": "ادائیگی",
  "error_the_picture_is_larger_than_5_mb": "تصویر 5 MB سے بڑی ہے۔",
- "error_please_upload_a_picture_jpg_png_or_webp": "براہ کرم تصویر اپ لوڈ کریں (JPG، PNG یا WebP)۔"
+ "error_please_upload_a_picture_jpg_png_or_webp": "براہ کرم تصویر اپ لوڈ کریں (JPG، PNG یا WebP)۔",
+ "error_too_many_attempts_please_wait_15_minutes_or_reset_your_passw": "بہت زیادہ کوششیں ہو گئیں۔ براہ کرم 15 منٹ انتظار کریں، یا اپنا پاس ورڈ دوبارہ سیٹ کریں۔",
+ "error_we_cant_send_emails_yet_so_accounts_arent_available_right_no": "ہم ابھی ای میل نہیں بھیج سکتے، اس لیے اکاؤنٹ فی الحال دستیاب نہیں۔ آپ اکاؤنٹ کے بغیر بھی آرڈر کر سکتے ہیں۔"
 }

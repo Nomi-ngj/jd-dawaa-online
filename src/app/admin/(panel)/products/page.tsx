@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { getProducts } from "@/lib/queries";
 import { allCategories, formatPrice } from "@/lib/catalog";
@@ -27,6 +28,7 @@ function Toggle({ p, field, label }: { p: Product; field: "featured" | "active";
 }
 
 export default async function ProductsPage({ searchParams }: { searchParams: SP }) {
+  await requireAdmin();
   const sp = await searchParams;
   await getSettings();
   const all = await getProducts({ includeInactive: true, sort: "newest" });

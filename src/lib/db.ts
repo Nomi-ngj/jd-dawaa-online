@@ -1,3 +1,4 @@
+import { chmod } from "node:fs/promises";
 import "server-only";
 import { createClient, type Client } from "@libsql/client";
 import { MOTHERHOOD_PRODUCTS, SEED_PRODUCTS, STITCH_IMAGES, type SeedProduct } from "./seed-data";
@@ -214,6 +215,9 @@ async function setUp(client: Client, local: boolean) {
     await client.execute("PRAGMA busy_timeout = 20000");
     // readers keep working while another process writes
     await client.execute("PRAGMA journal_mode = WAL").catch(() => undefined);
+    // the file holds customers' details and email keys: only this server's own user may read it
+    const file = (process.env.DATABASE_URL || "file:./data/jd.db").replace(/^file:/, "").split("?")[0];
+    for (const f of [file, `${file}-wal`, `${file}-shm`]) await chmod(f, 0o600).catch(() => undefined);
   }
   for (let attempt = 1; ; attempt++) {
     try {
@@ -358,6 +362,17 @@ async function init(client: Client) {
       if (changed) await client.execute({ sql: "UPDATE settings SET value = ? WHERE key = 'site'", args: [JSON.stringify(v)] });
     }
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:payment-accounts', '1')");
+  }
+  // one-time: the website address moves from .env to Admin → Search engines (localhost is not worth copying)
+  const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "";
+  if (envUrl && !/localhost|127\.0\.0\.1/.test(envUrl) && !(await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:site-url'")).rows.length) {
+    const site = await client.execute("SELECT value FROM settings WHERE key = 'site'");
+    const v = site.rows.length ? JSON.parse(String(site.rows[0].value)) : {};
+    if (!v.seo?.siteUrl) {
+      v.seo = { ...(v.seo ?? {}), siteUrl: envUrl };
+      await client.execute({ sql: "INSERT INTO settings (key, value) VALUES ('site', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", args: [JSON.stringify(v)] });
+    }
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:site-url', '1')");
   }
   // one-time: a 1.1 MB product photo now has a 20 KB copy; only that exact path is changed
   const webp = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:webp-images'");

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { getStats, listOrders, listConsultations } from "@/lib/queries";
 import { formatPrice } from "@/lib/catalog";
@@ -7,6 +8,7 @@ import { Icon } from "@/components/Icon";
 export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
+  await requireAdmin();
   const [s, orders, consults] = await Promise.all([getStats(), listOrders(), listConsultations()]);
   const cards = [
     { l: "Orders today", v: s.ordersToday, i: "box", href: "/admin/orders" },

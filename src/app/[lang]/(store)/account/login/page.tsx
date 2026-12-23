@@ -1,3 +1,4 @@
+import { localPath } from "@/lib/safe";
 import { redirect } from "next/navigation";
 import { AuthCard } from "@/components/AuthForms";
 import { currentCustomerId } from "@/lib/customer";
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: P) {
 export default async function Page({ params, searchParams }: P) {
   const { lang } = await params;
   const { next } = await searchParams;
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
+  const safeNext = localPath(next, "/account");
   if (await currentCustomerId()) redirect(safeNext.startsWith(`/${lang}/`) ? safeNext : `/${lang}${safeNext}`);
   return (
     <div className="relative overflow-hidden">

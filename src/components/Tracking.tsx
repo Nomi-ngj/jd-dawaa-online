@@ -57,7 +57,7 @@ export function Timeline({ status, events }: { status: string; events: { status:
 }
 
 export function TrackForm({ initialNo = "" }: { initialNo?: string }) {
-  const [res, setRes] = useState<{ order: Order; events: { status: string; at: string }[] } | null>(null);
+  const [res, setRes] = useState<{ order: Pick<Order, "orderNo" | "status" | "courier" | "trackingNo" | "items" | "total">; events: { status: string; at: string }[] } | null>(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
   const { t, tm } = useI18n();

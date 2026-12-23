@@ -1,3 +1,5 @@
+import { publicError } from "@/lib/safe";
+import { orderCookie } from "@/lib/order-cookie";
 import { NextResponse } from "next/server";
 import { createOrder } from "@/lib/queries";
 import { firstError, orderSchema } from "@/lib/validation";
@@ -14,9 +16,9 @@ export async function POST(req: Request) {
     const { orderNo, total, earned } = await createOrder({ ...parsed.data, customerId, redeemPoints: customerId ? parsed.data.redeemPoints : 0 });
     const res = NextResponse.json({ orderNo, total, earned });
     // lets this browser view the confirmation page for its own order
-    res.cookies.set("jd_order", orderNo, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30, secure: process.env.NODE_ENV === "production" });
+    res.cookies.set(await orderCookie(orderNo));
     return res;
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message || "Could not place order" }, { status: 400 });
+    return NextResponse.json({ error: publicError(e, "Something went wrong. Please try again.") }, { status: 400 });
   }
 }

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminList, type Post } from "@/lib/content";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 const BLANK: Post = { slug: "", title: "", excerpt: "", category: "", image: "", readTime: "", date: new Date().toISOString().slice(0, 10), author: "JD Herbal Team", products: [], body: [{ p: "" }] };
 
 export default async function ArticlePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ note?: string }> }) {
+  await requireAdmin();
   const { slug } = await params;
   const sp = await searchParams;
   const isNew = slug === "new";

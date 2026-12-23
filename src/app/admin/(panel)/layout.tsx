@@ -1,3 +1,5 @@
+import { emailMode } from "@/lib/email";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { AdminNav } from "./AdminNav";
 import { logoutAction } from "../actions";
@@ -8,6 +10,7 @@ import { siteUrl } from "@/lib/site-settings";
 export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
+  await requireAdmin();
   // a live site that still calls itself localhost gives Google and share previews broken links
   const live = process.env.NODE_ENV === "production";
   const address = siteUrl(await getSettings());
@@ -46,6 +49,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <p role="alert" className="mb-6 rounded-xl border border-brand-300 bg-brand-50 p-4 text-sm text-brand-700">
             <b>The website address is still {address}.</b> Google links, the sitemap and share previews use it. Set your real domain in{" "}
             <Link href="/admin/seo" className="font-semibold underline">Search engines</Link>.
+          </p>
+        ) : null}
+        {live && (await emailMode()) === "outbox" ? (
+          <p role="alert" className="mb-6 rounded-xl border border-brand-300 bg-brand-50 p-4 text-sm text-brand-700">
+            <b>Emails aren&apos;t being sent.</b> Customers can order, but they can&apos;t create an account or reset a password. Set it up in{" "}
+            <Link href="/admin/emails" className="font-semibold underline">Email</Link>.
           </p>
         ) : null}
         {children}

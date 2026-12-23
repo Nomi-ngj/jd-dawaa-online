@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { getStats } from "@/lib/analytics";
 import { getSettings } from "@/lib/settings";
@@ -16,6 +17,7 @@ const RANGES = [7, 30, 90];
 const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : "–");
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: SP }) {
+  await requireAdmin();
   const sp = await searchParams;
   const days = RANGES.includes(Number(sp.days)) ? Number(sp.days) : 30;
   const s = await getSettings(true);

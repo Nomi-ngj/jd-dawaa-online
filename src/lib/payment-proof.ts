@@ -22,6 +22,7 @@ export async function saveProof(f: File): Promise<{ id: string } | { error: stri
   const buf = Buffer.from(await f.arrayBuffer());
   const ext = sniff(buf);
   if (!ext) return { error: "Please upload a picture (JPG, PNG or WebP)." };
+  if (await tooManyLoose()) return { error: "Too many requests. Please try again shortly." };
   const id = `${randomBytes(12).toString("hex")}.${ext}`;
   await mkdir(DIR(), { recursive: true });
   await writeFile(path.join(DIR(), id), buf);
@@ -37,6 +38,20 @@ export async function proofExists(id: string) {
 export async function readProof(id: string) {
   if (!NAME.test(id)) return null;
   return readFile(path.join(DIR(), id)).catch(() => null);
+}
+
+/** Uploads that belong to no order are capped, so nobody can fill the disk. */
+async function tooManyLoose() {
+  const files = (await readdir(DIR()).catch(() => [] as string[])).length;
+  if (files < 300) return false;
+  const db = await getDb();
+  const used = Number((await db.execute("SELECT COUNT(*) n FROM orders WHERE payment_proof IS NOT NULL")).rows[0].n);
+  return files - used > 300;
+}
+
+/** A screenshot can prove one order only. */
+export async function proofUsed(id: string) {
+  return (await (await getDb()).execute({ sql: "SELECT 1 FROM orders WHERE payment_proof = ?", args: [id] })).rows.length > 0;
 }
 
 let lastClean = 0;

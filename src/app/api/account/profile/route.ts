@@ -1,3 +1,5 @@
+import { startCustomerSession } from "@/lib/customer";
+import { accountLimit } from "@/lib/ratelimit";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -19,10 +21,12 @@ export async function POST(req: Request) {
   if (!p.success) return fail(p.error.issues[0]?.message ?? "Invalid input");
   await updateProfile(id, { firstName: p.data.firstName, lastName: p.data.lastName, phone: p.data.phone || null });
   if (p.data.newPassword) {
+    if (!accountLimit("profile-pass", String(id), 8, 15 * 60_000)) return fail("Too many attempts. Please wait a minute.", 429);
     const c = await getCustomer(id);
     const full = c ? await findCustomerByEmail(c.email) : null;
     if (!full || !p.data.currentPassword || !(await bcrypt.compare(p.data.currentPassword, full.passwordHash))) return fail("Current password is incorrect");
     await setPassword(id, await bcrypt.hash(p.data.newPassword, 10));
+    await startCustomerSession(id); // this device stays signed in, others are signed out
   }
   return NextResponse.json({ ok: true });
 }

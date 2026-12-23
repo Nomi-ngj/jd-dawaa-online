@@ -375,8 +375,8 @@ export function googleFontsUrl(t: ThemeSettings) {
   return `https://fonts.googleapis.com/css2?${heading}&${body}&display=swap`;
 }
 
-/** The site's public address with no trailing slash: Admin → Search engines, else NEXT_PUBLIC_SITE_URL. */
+/** The site's public address with no trailing slash: Admin → Search engines (an old NEXT_PUBLIC_SITE_URL is copied there once, see db.ts). */
 export function siteUrl(s: SiteSettings = S()) {
-  const u = (s.seo.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").trim();
+  const u = (s.seo.siteUrl || "http://localhost:3000").trim();
   return u.replace(/\/+$/, "");
 }

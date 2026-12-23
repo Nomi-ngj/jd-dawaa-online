@@ -1,3 +1,5 @@
+import { rememberDevice } from "@/lib/known-device";
+import { publicError } from "@/lib/safe";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { claimOrderPoints, consumeCode, createCustomer, findCustomerByEmail, setPassword, startCustomerSession, addLedger } from "@/lib/customer";
@@ -17,13 +19,14 @@ export async function POST(req: Request) {
   try {
     payload = await consumeCode(email, purpose, code);
   } catch (e) {
-    return fail((e as Error).message);
+    return fail(publicError(e, "Something went wrong. Please try again."));
   }
 
   if (purpose === "reset") {
     const c = await findCustomerByEmail(email);
     if (!c) return fail("Account not found");
     await setPassword(c.id, await bcrypt.hash(newPassword!, 10));
+    await rememberDevice("customer", email); // proved by email: a locked account opens again on this device
     await startCustomerSession(c.id);
     return NextResponse.json({ ok: true });
   }
@@ -45,6 +48,7 @@ export async function POST(req: Request) {
       /* order already claimed — account is still created */
     }
   }
+  await rememberDevice("customer", email);
   await startCustomerSession(id);
   return NextResponse.json({ ok: true, points });
 }

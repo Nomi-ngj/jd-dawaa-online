@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import "server-only";
 import { proofExists } from "./payment-proof";
 import { S } from "./site-settings";
@@ -212,7 +213,7 @@ export async function deleteProduct(id: number) {
 function makeOrderNo() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = "";
-  for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  for (let i = 0; i < 6; i++) s += chars[randomInt(chars.length)];
   return "JD-" + s;
 }
 
@@ -308,7 +309,7 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
     const pointsStatus = input.customerId ? "claimed" : earned > 0 ? "unclaimed" : "none";
     const name = `${input.firstName} ${input.lastName}`.trim();
     // wallets and bank transfer wait for the admin to check the payment
-    const proof = input.payment !== "cod" && input.proofId && (await proofExists(input.proofId)) ? input.proofId : null;
+    const proof = input.payment !== "cod" && input.proofId && (await proofExists(input.proofId)) && !(await tx.execute({ sql: "SELECT 1 FROM orders WHERE payment_proof = ?", args: [input.proofId] })).rows.length ? input.proofId : null;
     const paymentStatus = input.payment === "cod" ? "none" : proof ? "submitted" : "awaiting";
 
     let orderNo = makeOrderNo();

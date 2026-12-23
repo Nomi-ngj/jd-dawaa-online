@@ -4,38 +4,34 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { saveImage } from "@/lib/uploads";
 import { revalidatePath } from "next/cache";
-import { SESSION_COOKIE, checkCredentials, createSession, verifySession } from "@/lib/auth";
+import { SESSION_COOKIE, checkCredentials, createSession, revokeSession, sessionCookie, requireAdmin } from "@/lib/auth";
+import { headers } from "next/headers";
+import { clientIp, hit } from "@/lib/ratelimit";
+import { mayTry, rememberDevice, wrongPassword } from "@/lib/known-device";
 import { deleteProduct, saveProduct, setConsultationStatus, updateOrder, type ProductInput } from "@/lib/queries";
 import { ORDER_STATUSES, type OrderStatus, type Variant } from "@/lib/types";
 
-async function requireAdmin() {
-  const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
-  if (!s) redirect("/admin/login");
-  return s;
-}
-
-const attempts = new Map<string, number[]>();
-
 export async function loginAction(_: unknown, form: FormData) {
-  const email = String(form.get("email") ?? "");
-  const password = String(form.get("password") ?? "");
-  const key = email.toLowerCase();
-  const now = Date.now();
-  const recent = (attempts.get(key) ?? []).filter((t) => now - t < 15 * 60_000);
-  if (recent.length >= 8) return { error: "Too many attempts. Please wait 15 minutes." };
-  if (!checkCredentials(email, password)) {
-    attempts.set(key, [...recent, now]);
+  const email = String(form.get("email") ?? "").slice(0, 200);
+  const password = String(form.get("password") ?? "").slice(0, 200);
+  const who = email.trim().toLowerCase();
+  if (!hit(`admin-ip:${clientIp(await headers())}`, 1, 30, 15 * 60_000) || !(await mayTry("admin", who))) return { error: "Too many attempts. Please wait 15 minutes." };
+  if (!(await checkCredentials(email, password))) {
+    await wrongPassword("admin", who);
+    await new Promise((r) => setTimeout(r, 400)); // slows down guessing
     return { error: "Incorrect email or password." };
   }
-  attempts.delete(key);
-  const token = await createSession(email);
-  (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7 });
+  await rememberDevice("admin", who);
+  const token = await createSession(who);
+  (await cookies()).set(sessionCookie(token));
   const next = String(form.get("next") ?? "/admin");
-  redirect(next.startsWith("/admin") ? next : "/admin");
+  redirect(/^\/admin(\/[\w./-]*)?$/.test(next) ? next : "/admin");
 }
 
 export async function logoutAction() {
-  (await cookies()).delete(SESSION_COOKIE);
+  const jar = await cookies();
+  await revokeSession(jar.get(SESSION_COOKIE)?.value); // a copied cookie stops working too
+  jar.delete(SESSION_COOKIE);
   redirect("/admin/login");
 }
 

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { getDefaultLang, getLanguages, getTexts } from "@/lib/i18n/server";
 import { allEntries } from "@/lib/i18n/registry";
@@ -11,6 +12,7 @@ export const metadata = { title: "Translations" };
 type SP = Promise<{ lang?: string; group?: string; note?: string; q?: string }>;
 
 export default async function TranslationsPage({ searchParams }: { searchParams: SP }) {
+  await requireAdmin();
   const sp = await searchParams;
   const langs = await getLanguages();
   const def = (await getDefaultLang())!;

@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { listCustomers } from "@/lib/customer";
 import { formatPrice } from "@/lib/catalog";
 import { Card, PageTitle, fmtDate } from "../../ui";
@@ -6,6 +7,7 @@ import { adjustPointsAction } from "../../actions";
 export const metadata = { title: "Customers" };
 
 export default async function CustomersPage() {
+  await requireAdmin();
   const list = await listCustomers();
   return (
     <>

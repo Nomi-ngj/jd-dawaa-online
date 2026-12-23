@@ -2,7 +2,9 @@ import { googleFontsUrl, modeScript, themeCss, type SiteSettings } from "@/lib/s
 import { SettingsProvider } from "./SettingsProvider";
 
 /** The <html> of the store and of admin: theme colours, fonts, light/dark before paint. */
-export function HtmlShell({ settings, lang = "en", dir = "ltr", langFonts, children }: { settings: SiteSettings; lang?: string; dir?: "ltr" | "rtl"; langFonts?: { heading: string | null; body: string | null }; children: React.ReactNode }) {
+export function HtmlShell({ settings, lang = "en", dir = "ltr", langFonts: raw, children }: { settings: SiteSettings; lang?: string; dir?: "ltr" | "rtl"; langFonts?: { heading: string | null; body: string | null }; children: React.ReactNode }) {
+  const plain = (f?: string | null) => f?.replace(/[^A-Za-z0-9 -]/g, "") || null; // the name is written into <style>
+  const langFonts = raw && { heading: plain(raw.heading), body: plain(raw.body) };
   const extraFonts = [langFonts?.heading, langFonts?.body].filter((f, i, a): f is string => !!f && a.indexOf(f) === i);
   const fontCss = langFonts && (langFonts.heading || langFonts.body)
     ? `html{${langFonts.heading ? `--t-font-display:"${langFonts.heading}",serif !important;` : ""}${langFonts.body ? `--t-font-sans:"${langFonts.body}",sans-serif !important;` : ""}}`

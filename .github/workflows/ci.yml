@@ -10,8 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # test-only values; the real ones live in .env on the server and are never committed
-      SESSION_SECRET: ci-only-secret-at-least-32-characters-long
+      # test-only login; the session key is made by the shop itself
       ADMIN_EMAIL: ci@example.com
       ADMIN_PASSWORD: ci-only-password
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
@@ -27,8 +26,9 @@ jobs:
         run: npm run check
       - name: Build
         run: npm run build
-      - name: Order safety check
+      - name: Order and security checks
         run: |
           npm start &
           npx --yes wait-on http://localhost:3000/en --timeout 60000
           npm run check:orders -- http://localhost:3000
+          npm run check:security -- http://localhost:3000

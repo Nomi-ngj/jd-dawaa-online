@@ -1,3 +1,4 @@
+import { scriptJson } from "@/lib/safe";
 import Link from "@/components/Link";
 import { formatPrice, pageImage } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
@@ -49,7 +50,7 @@ export default async function HomePage({ params }: P) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
       {pkg ? <PackageBanner product={pkg} label={t("package_banner_label")} t={t} /> : null}
 
       {/* Promises, one quiet line under the banner */}

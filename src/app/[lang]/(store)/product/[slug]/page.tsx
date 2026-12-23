@@ -1,3 +1,4 @@
+import { scriptJson } from "@/lib/safe";
 import { getSettings } from "@/lib/settings";
 import { siteUrl } from "@/lib/site-settings";
 import { notFound } from "next/navigation";
@@ -73,7 +74,7 @@ export default async function ProductPage({ params }: P) {
 
   return (
     <div className={dark ? "tone-fixed bg-ink-900 text-ink-50" : ""}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
       <div className="container-site pb-24 pt-8 md:pb-16">
         <Breadcrumb dark={dark} items={crumbs} />
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">

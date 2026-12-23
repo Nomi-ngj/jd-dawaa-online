@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { listOrders } from "@/lib/queries";
 import { ORDER_STATUSES } from "@/lib/types";
@@ -9,6 +10,7 @@ import { AutoSubmitSelect } from "../../AutoSubmitSelect";
 export const metadata = { title: "Orders" };
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
+  await requireAdmin();
   const { status, q } = await searchParams;
   const orders = await listOrders(status || undefined, q || undefined);
   return (

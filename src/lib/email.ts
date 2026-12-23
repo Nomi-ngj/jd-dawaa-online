@@ -1,60 +1,60 @@
 import "server-only";
 import { getDb } from "./db";
+import { emailConfig, type EmailConfig } from "./secrets";
 import { S } from "./site-settings";
 import type { T } from "./i18n/core";
 
 /**
- * Sends email using whichever provider is configured in .env:
- *  1. RESEND_API_KEY            → Resend (resend.com)
- *  2. SMTP_HOST / SMTP_USER ... → any SMTP server (e.g. Gmail with an App Password)
- *  3. nothing                   → "outbox" mode: email is saved in the database and shown in Admin → Email outbox
- * EMAIL_TEST_TO: while testing, every email is redirected to this address (the real recipient is shown in the subject).
+ * Sends email the way Admin → Email is set up (saved in the database, not in .env):
+ *  - Resend (resend.com) with an API key
+ *  - any SMTP server (e.g. Gmail with an App Password)
+ *  - outbox: nothing is sent; the email is saved and shown in Admin → Email log
+ * "Send every email to" (testing): each email goes to that address, the real recipient is in the subject.
  */
-export function emailMode() {
-  if (process.env.RESEND_API_KEY) return "resend" as const;
-  if (process.env.SMTP_HOST && process.env.SMTP_USER) return "smtp" as const;
+export async function emailMode() {
+  const c = await emailConfig();
+  if (c.mode === "resend" && c.resendKey) return "resend" as const;
+  if (c.mode === "smtp" && c.smtpHost && c.smtpUser) return "smtp" as const;
   return "outbox" as const;
 }
-
-const FROM = () => process.env.EMAIL_FROM || `${S().brand.name} <onboarding@resend.dev>`;
 
 async function logOutbox(to: string, subject: string, body: string, status: string, error?: string) {
   const db = await getDb();
   await db.execute({ sql: "INSERT INTO email_outbox (to_email, subject, body, status, error) VALUES (?,?,?,?,?)", args: [to, subject, body, status, error ?? null] });
 }
 
+/** Removes keys and passwords from a provider's error before it is shown or saved. */
+const scrub = (msg: string, c: EmailConfig) => [c.resendKey, c.smtpPass].filter((x) => x.length > 3).reduce((m, k) => m.split(k).join("[hidden]"), msg).slice(0, 500);
+
 export async function sendEmail(to: string, subject: string, html: string, text: string) {
-  const testTo = process.env.EMAIL_TEST_TO?.trim();
+  const c = await emailConfig();
+  const testTo = c.testTo.trim();
   const realTo = to;
   if (testTo) {
     to = testTo;
     subject = `[TEST → ${realTo}] ${subject}`;
   }
-  const mode = emailMode();
+  const mode = await emailMode();
+  const from = c.from || (mode === "smtp" ? c.smtpUser : `${S().brand.name} <onboarding@resend.dev>`);
   try {
     if (mode === "resend") {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: FROM(), to: [to], subject, html, text }),
+        headers: { Authorization: `Bearer ${c.resendKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [to], subject, html, text }),
       });
       if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
     } else if (mode === "smtp") {
       const nodemailer = await import("nodemailer");
-      const t = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 465),
-        secure: Number(process.env.SMTP_PORT || 465) === 465,
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      });
-      await t.sendMail({ from: process.env.EMAIL_FROM || process.env.SMTP_USER, to, subject, html, text });
+      const t = nodemailer.createTransport({ host: c.smtpHost, port: c.smtpPort || 465, secure: (c.smtpPort || 465) === 465, auth: { user: c.smtpUser, pass: c.smtpPass } });
+      await t.sendMail({ from, to, subject, html, text });
     } else {
-      console.log(`\n[email outbox] to=${to} subject="${subject}"\n${text}\n`);
+      console.log(`\n[email outbox] to=${to} subject="${subject}"\n`);
     }
     await logOutbox(to, subject, text, mode === "outbox" ? "outbox" : "sent");
     return { ok: true, mode };
   } catch (e) {
-    const msg = (e as Error).message;
+    const msg = scrub((e as Error).message, c);
     console.error("[email] failed:", msg);
     await logOutbox(to, subject, text, "failed", msg);
     return { ok: false, mode, error: msg };

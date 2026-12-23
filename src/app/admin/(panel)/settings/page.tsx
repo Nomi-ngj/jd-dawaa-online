@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { getProducts } from "@/lib/queries";
 import { PageTitle } from "../../ui";
@@ -7,6 +8,7 @@ import { siteImages } from "@/lib/site-images";
 export const metadata = { title: "Appearance & Settings" };
 
 export default async function SettingsPage() {
+  await requireAdmin();
   const s = await getSettings(true); // fresh, not cached
   const products = (await getProducts({ includeInactive: true })).map((p) => ({ slug: p.slug, name: p.name, active: p.active, category: p.category }));
   return (
