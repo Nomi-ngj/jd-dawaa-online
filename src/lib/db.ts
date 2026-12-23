@@ -227,7 +227,12 @@ async function init(client: Client) {
   for (const sql of SCHEMA) await client.execute(sql);
   for (const m of MIGRATIONS) {
     const cols = await client.execute(`PRAGMA table_info(${m.table})`);
-    if (!cols.rows.some((r) => r.name === m.column)) await client.execute(`ALTER TABLE ${m.table} ADD COLUMN ${m.column} ${m.def}`);
+    if (!cols.rows.some((r) => r.name === m.column)) {
+      // another build worker may add it at the same moment: that is fine
+      await client.execute(`ALTER TABLE ${m.table} ADD COLUMN ${m.column} ${m.def}`).catch((e) => {
+        if (!/duplicate column/i.test(String((e as Error)?.message))) throw e;
+      });
+    }
   }
   // one order per checkout request, even when the request is sent twice
   await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS orders_idem_key ON orders(idem_key) WHERE idem_key IS NOT NULL");
@@ -238,7 +243,7 @@ async function init(client: Client) {
   const flag = await client.execute("SELECT 1 FROM settings WHERE key = 'seed:motherhood'");
   if (!flag.rows.length) {
     await insertProducts(client, MOTHERHOOD_PRODUCTS, false);
-    await client.execute("INSERT INTO settings (key, value) VALUES ('seed:motherhood', '1')");
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('seed:motherhood', '1')");
   }
   // one-time: swap the old JD mock-up photos (/images/products/...) for the Stitch photos
   const swapped = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:stitch-images'");
@@ -252,7 +257,7 @@ async function init(client: Client) {
       const merged = [...next, ...keep.filter((i) => !next.includes(i))];
       await client.execute({ sql: "UPDATE products SET images = ? WHERE id = ?", args: [JSON.stringify(merged.length ? merged : ["/images/jd-hero-oils-lineup.jpg"]), Number(r.id)] });
     }
-    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:stitch-images', '1')");
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:stitch-images', '1')");
   }
   // one-time: stores still on the old default look move to the new premium default (Shahi Dawakhana)
   const premium = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:premium-theme'");
@@ -267,7 +272,7 @@ async function init(client: Client) {
         }
       } catch {}
     }
-    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:premium-theme', '1')");
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:premium-theme', '1')");
   }
   // first run: copy the starting articles, remedies and questions into the database
   const kinds = await client.execute("SELECT kind, COUNT(*) n FROM content GROUP BY kind");
@@ -305,7 +310,7 @@ async function init(client: Client) {
     for (const [key, lang, value] of old) {
       await client.execute({ sql: "UPDATE texts SET value = ? WHERE key = ? AND lang = ? AND value = ?", args: [URDU[key as keyof typeof URDU] as string, key, lang, value] });
     }
-    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:delivery-amounts', '1')");
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:delivery-amounts', '1')");
   }
   // one-time: payment texts that named every method now follow the methods switched on in admin
   const payTexts = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:payment-texts'");
@@ -314,13 +319,13 @@ async function init(client: Client) {
     for (const [key, value] of Object.entries(was)) {
       await client.execute({ sql: "UPDATE texts SET value = ? WHERE key = ? AND lang = 'ur' AND value = ?", args: [URDU[key as keyof typeof URDU] as string, key, value] });
     }
-    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:payment-texts', '1')");
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:payment-texts', '1')");
   }
   // one-time: a 1.1 MB product photo now has a 20 KB copy; only that exact path is changed
   const webp = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:webp-images'");
   if (!webp.rows.length) {
     await client.execute("UPDATE products SET images = REPLACE(images, '/images/jd-almond-oil-detail.png', '/images/jd-almond-oil-detail.webp') WHERE images LIKE '%/images/jd-almond-oil-detail.png%'");
-    await client.execute("INSERT INTO settings (key, value) VALUES ('migrate:webp-images', '1')");
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:webp-images', '1')");
   }
 }
 
@@ -331,8 +336,8 @@ async function seedLanguages(client: Client) {
   if (Number(has.rows[0].n) === 0) {
     await client.batch(
       [
-        { sql: "INSERT INTO languages (code,name,dir,enabled,is_default,sort) VALUES ('en','English','ltr',1,1,0)", args: [] },
-        { sql: "INSERT INTO languages (code,name,dir,enabled,is_default,heading_font,body_font,sort) VALUES ('ur','اردو','rtl',1,0,'Noto Nastaliq Urdu','Noto Nastaliq Urdu',1)", args: [] },
+        { sql: "INSERT OR IGNORE INTO languages (code,name,dir,enabled,is_default,sort) VALUES ('en','English','ltr',1,1,0)", args: [] },
+        { sql: "INSERT OR IGNORE INTO languages (code,name,dir,enabled,is_default,heading_font,body_font,sort) VALUES ('ur','اردو','rtl',1,0,'Noto Nastaliq Urdu','Noto Nastaliq Urdu',1)", args: [] },
       ],
       "write",
     );
