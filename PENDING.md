@@ -46,3 +46,10 @@
 3. Choose hosting (VPS, or Turso + image store for serverless) and set up error monitoring + scheduled backups there
 4. Optional: lighter animations on phones for a better mobile speed score
 5. Optional: GA4 / Meta / TikTok ids in Admin → Analytics if ads will run
+
+## Online payments (JazzCash, Easypaisa, bank transfer)
+- Customers see the account at checkout, can upload a payment screenshot (or send it later from their order page).
+- Screenshots are private: stored in data/payment-proofs/ (not in git, not public), opened only by signed-in admins.
+- Admin → Orders → order: "Payment received" (Pending order becomes Confirmed) or "Not received".
+- Owner to do: Admin → Settings → Delivery, payment & points → Payment methods: fill the account titles and the bank name.
+- Back up data/payment-proofs/ together with data/jd.db.

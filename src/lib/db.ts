@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient, type Client } from "@libsql/client";
 import { MOTHERHOOD_PRODUCTS, SEED_PRODUCTS, STITCH_IMAGES, type SeedProduct } from "./seed-data";
-import { THEME_PRESETS } from "./site-settings";
+import { DEFAULT_SETTINGS, THEME_PRESETS } from "./site-settings";
 import URDU from "./i18n/ur.json";
 import { SEED_CONCERNS, SEED_FAQS, SEED_POSTS } from "./seed-content";
 
@@ -203,6 +203,9 @@ const MIGRATIONS: { table: string; column: string; def: string }[] = [
   { table: "orders", column: "points_redeemed", def: "INTEGER NOT NULL DEFAULT 0" },
   { table: "orders", column: "points_status", def: "TEXT NOT NULL DEFAULT 'none'" },
   { table: "orders", column: "idem_key", def: "TEXT" },
+  // wallet / bank payments: none (cash on delivery) | awaiting | submitted (screenshot sent) | verified | rejected
+  { table: "orders", column: "payment_status", def: "TEXT NOT NULL DEFAULT 'none'" },
+  { table: "orders", column: "payment_proof", def: "TEXT" },
 ];
 
 /** A build runs several workers that open the same file at once: wait for each other instead of failing. */
@@ -335,6 +338,26 @@ async function init(client: Client) {
       await client.execute({ sql: "UPDATE texts SET value = ? WHERE key = ? AND lang = 'ur' AND value = ?", args: [URDU[key as keyof typeof URDU] as string, key, value] });
     }
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:city-delivery-texts', '1')");
+  }
+  // one-time: wallet and bank notes now say "send and upload the screenshot" instead of "we'll share details on WhatsApp"
+  const payNotes = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:payment-accounts'");
+  if (!payNotes.rows.length) {
+    const was: Record<string, string> = {"you_chose_payment": "آپ نے {method} منتخب کیا۔ براہ کرم ہمیں واٹس ایپ پر پیغام بھیجیں، ہم ادائیگی کی تفصیلات بھیج دیں گے۔", "pay_jazzcash_note": "اکاؤنٹ کی تفصیلات ہم واٹس ایپ پر بھیجیں گے", "pay_easypaisa_note": "اکاؤنٹ کی تفصیلات ہم واٹس ایپ پر بھیجیں گے", "pay_bank_note": "بینک کی تفصیلات ہم واٹس ایپ پر بھیجیں گے"};
+    for (const [key, value] of Object.entries(was)) {
+      await client.execute({ sql: "UPDATE texts SET value = ? WHERE key = ? AND lang = 'ur' AND value = ?", args: [URDU[key as keyof typeof URDU] as string, key, value] });
+    }
+    const site = await client.execute("SELECT value FROM settings WHERE key = 'site'");
+    if (site.rows.length) {
+      const v = JSON.parse(String(site.rows[0].value));
+      const oldNotes = ["We'll share account details on WhatsApp", "We'll share bank details on WhatsApp"];
+      let changed = false;
+      for (const m of v?.catalog?.payments ?? []) {
+        const def = DEFAULT_SETTINGS.catalog.payments.find((d) => d.id === m.id);
+        if (def && oldNotes.includes(m.note)) { m.note = def.note; changed = true; }
+      }
+      if (changed) await client.execute({ sql: "UPDATE settings SET value = ? WHERE key = 'site'", args: [JSON.stringify(v)] });
+    }
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:payment-accounts', '1')");
   }
   // one-time: a 1.1 MB product photo now has a 20 KB copy; only that exact path is changed
   const webp = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:webp-images'");

@@ -1,0 +1,13 @@
+import { NextResponse } from "next/server";
+import { rateLimit } from "@/lib/ratelimit";
+import { saveProof } from "@/lib/payment-proof";
+
+/** A customer's payment screenshot, before or after the order is placed. Returns a private id. */
+export async function POST(req: Request) {
+  if (!rateLimit(req, "proof", 6, 10 * 60_000)) return NextResponse.json({ error: "Too many requests. Please try again shortly." }, { status: 429 });
+  const form = await req.formData().catch(() => null);
+  const f = form?.get("file");
+  if (!(f instanceof File) || !f.size) return NextResponse.json({ error: "Please upload a picture (JPG, PNG or WebP)." }, { status: 400 });
+  const r = await saveProof(f);
+  return "error" in r ? NextResponse.json(r, { status: 400 }) : NextResponse.json(r);
+}

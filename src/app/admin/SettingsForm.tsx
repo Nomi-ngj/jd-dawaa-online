@@ -437,15 +437,24 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
               <Section title="Cities and delivery charges" sub={`City names in English for checkout and consultation forms ("Other" is always added at the end). Leave a charge empty to use the standard charge above (${s.store.deliveryFee ? "Rs. " + s.store.deliveryFee.toLocaleString("en-PK") : "not set"}). Orders above Rs. ${s.store.freeDeliveryOver.toLocaleString("en-PK")} are free everywhere. Translate names in Translations → Cities.`}>
                 <CityFees s={s} setS={setS} />
               </Section>
-              <Section title="Payment methods" sub="Turn methods on or off and change what customers read. Translate in Translations → Payment methods.">
+              <Section title="Payment methods" sub="Turn methods on or off and change what customers read. For JazzCash, Easypaisa and bank transfer, customers see the account below at checkout and upload a payment screenshot; you check it on the order. Translate names and notes in Translations → Payment methods.">
                 <div className="space-y-4">
                   {s.catalog.payments.map((m, i) => {
                     const upd = (patch: Partial<typeof m>) => set("catalog", { payments: s.catalog.payments.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
                     return (
-                      <div key={m.id} className="grid items-end gap-3 md:grid-cols-[auto_1fr_2fr]">
-                        <label className="flex h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.enabled} onChange={(e) => upd({ enabled: e.target.checked })} className="h-4 w-4" /> On</label>
-                        <Text label={`Name (${m.id})`} value={m.name} onChange={(v) => upd({ name: v })} />
-                        <Text label="Note under it" value={m.note} onChange={(v) => upd({ note: v })} />
+                      <div key={m.id} className="space-y-3 rounded-xl border border-ink-100 p-4">
+                        <div className="grid items-end gap-3 md:grid-cols-[auto_1fr_2fr]">
+                          <label className="flex h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.enabled} onChange={(e) => upd({ enabled: e.target.checked })} className="h-4 w-4" /> On</label>
+                          <Text label={`Name (${m.id})`} value={m.name} onChange={(v) => upd({ name: v })} />
+                          <Text label="Note under it" value={m.note} onChange={(v) => upd({ note: v })} />
+                        </div>
+                        {m.id !== "cod" ? (
+                          <div className={`grid gap-3 ${m.id === "bank" ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+                            {m.id === "bank" ? <Text label="Bank name" value={m.bank ?? ""} onChange={(v) => upd({ bank: v })} hint="e.g. Meezan Bank" /> : null}
+                            <Text label="Account title" value={m.title ?? ""} onChange={(v) => upd({ title: v })} hint="Name on the account" />
+                            <Text label={m.id === "bank" ? "Account number / IBAN" : "Account number (mobile)"} value={m.account ?? ""} onChange={(v) => upd({ account: v })} />
+                          </div>
+                        ) : null}
                       </div>
                     );
                   })}

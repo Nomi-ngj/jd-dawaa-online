@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { getOrderById, getOrderEvents } from "@/lib/queries";
 import { ORDER_STATUSES } from "@/lib/types";
 import { formatPrice, paymentName } from "@/lib/catalog";
-import { Card, PageTitle, StatusPill, fmtDate } from "../../../ui";
-import { updateOrderAction } from "../../../actions";
+import { Card, PageTitle, PaymentPill, StatusPill, fmtDate } from "../../../ui";
+import { paymentCheckAction, updateOrderAction } from "../../../actions";
 import { btnClass } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/Icon";
 
@@ -50,6 +50,31 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           </Card>
         </div>
         <div className="space-y-6">
+          {o.payment !== "cod" ? (
+            <Card className="space-y-4 p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-xl font-semibold">Payment</h2>
+                <PaymentPill status={o.paymentStatus} />
+              </div>
+              <p className="text-sm text-ink-600">{paymentName(o.payment)} · {formatPrice(o.total)}. Check that this amount reached your account before confirming.</p>
+              {o.paymentProof ? (
+                <a href={`/admin/payment-proofs/${o.paymentProof}`} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-ink-200">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/admin/payment-proofs/${o.paymentProof}`} alt="Payment screenshot from the customer" className="max-h-96 w-full object-contain bg-ink-25" />
+                </a>
+              ) : (
+                <p className="rounded-xl bg-gold-100 p-3 text-sm text-gold-700">No screenshot yet. The customer can still send it from their order page, or on WhatsApp.</p>
+              )}
+              {o.paymentStatus !== "verified" ? (
+                <div className="flex flex-wrap gap-2">
+                  <form action={paymentCheckAction}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="result" value="verified" /><button className={btnClass("primary", "sm")}>Payment received</button></form>
+                  {o.paymentStatus !== "rejected" ? <form action={paymentCheckAction}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="result" value="rejected" /><button className={btnClass("secondary", "sm")}>Not received</button></form> : null}
+                </div>
+              ) : (
+                <form action={paymentCheckAction}><input type="hidden" name="id" value={o.id} /><input type="hidden" name="result" value="rejected" /><button className="text-sm text-ink-500 underline">Undo: mark as not received</button></form>
+              )}
+            </Card>
+          ) : null}
           <Card className="p-6">
             <h2 className="mb-4 font-display text-xl font-semibold">Update order</h2>
             <form action={updateOrderAction} className="space-y-4">

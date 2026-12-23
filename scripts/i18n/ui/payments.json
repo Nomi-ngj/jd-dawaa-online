@@ -1,0 +1,25 @@
+{
+ "label": "Online payments",
+ "texts": {
+  "pay_send_to": "Send {amount} to:",
+  "account_title": "Account title",
+  "account_number": "Account number",
+  "wallet_number": "Mobile account",
+  "bank_name": "Bank",
+  "copy": "Copy",
+  "copied": "Copied",
+  "upload_payment_screenshot": "Upload the payment screenshot",
+  "upload_payment_hint": "After paying, attach the screenshot so we can confirm faster. You can also send it later from your order page.",
+  "choose_picture": "Choose picture",
+  "change_picture": "Change picture",
+  "uploading": "Uploading…",
+  "screenshot_attached": "✓ Screenshot attached",
+  "payment_status_awaiting": "Waiting for your payment",
+  "payment_status_submitted": "Screenshot received. We're checking your payment.",
+  "payment_status_verified": "Payment received ✓",
+  "payment_status_rejected": "We couldn't confirm this payment. Please check and send the screenshot again, or message us on WhatsApp.",
+  "send_screenshot": "Send screenshot",
+  "screenshot_sent": "Thank you! We'll check your payment shortly.",
+  "payment_heading": "Payment"
+ }
+}

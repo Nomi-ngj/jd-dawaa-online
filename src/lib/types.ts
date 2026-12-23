@@ -47,6 +47,9 @@ export const ORDER_STATUSES = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+export const PAYMENT_STATUSES = ["none", "awaiting", "submitted", "verified", "rejected"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
 export type Order = {
   id: number;
   orderNo: string;
@@ -75,6 +78,8 @@ export type Order = {
   pointsEarned: number;
   pointsRedeemed: number;
   pointsStatus: "none" | "unclaimed" | "claimed" | "forfeited";
+  paymentStatus: PaymentStatus;
+  paymentProof: string | null; // file name of the customer's payment screenshot (admin-only)
 };
 
 export type Consultation = {

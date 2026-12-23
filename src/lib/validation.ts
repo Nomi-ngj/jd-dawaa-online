@@ -14,6 +14,7 @@ export const orderSchema = z.object({
   lastName: z.string().trim().max(40).optional().default(""),
   redeemPoints: z.number().int().min(0).max(10_000_000).optional().default(0),
   key: z.string().regex(/^[A-Za-z0-9-]{8,64}$/).optional(),
+  proofId: z.string().regex(/^[a-z0-9]{24}\.(jpg|png|webp|avif)$/).optional(), // payment screenshot from /api/payment-proof
   phone,
   email: z.union([z.literal(""), z.email()]).optional().nullable().transform((v) => v || null),
   city: str(2, 60, "Please select your city"),

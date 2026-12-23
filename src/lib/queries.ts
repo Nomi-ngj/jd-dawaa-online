@@ -1,4 +1,5 @@
 import "server-only";
+import { proofExists } from "./payment-proof";
 import { S } from "./site-settings";
 import type { Row } from "@libsql/client";
 import { getDb } from "./db";
@@ -74,6 +75,8 @@ function toOrder(r: Row): Order {
     pointsEarned: Number(r.points_earned ?? 0),
     pointsRedeemed: Number(r.points_redeemed ?? 0),
     pointsStatus: (String(r.points_status ?? "none") as Order["pointsStatus"]),
+    paymentStatus: (String(r.payment_status ?? "none") as Order["paymentStatus"]),
+    paymentProof: r.payment_proof ? String(r.payment_proof) : null,
   };
 }
 
@@ -228,6 +231,8 @@ export type NewOrder = {
   notes?: string | null;
   /** Random id made once per checkout. The same id twice returns the first order. */
   key?: string;
+  /** Payment screenshot uploaded at checkout (wallets and bank transfer). */
+  proofId?: string;
   items: { slug: string; size?: string; vi?: number; qty: number }[];
 };
 
@@ -302,6 +307,9 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
     const earned = pointsFor(subtotal - discount);
     const pointsStatus = input.customerId ? "claimed" : earned > 0 ? "unclaimed" : "none";
     const name = `${input.firstName} ${input.lastName}`.trim();
+    // wallets and bank transfer wait for the admin to check the payment
+    const proof = input.payment !== "cod" && input.proofId && (await proofExists(input.proofId)) ? input.proofId : null;
+    const paymentStatus = input.payment === "cod" ? "none" : proof ? "submitted" : "awaiting";
 
     let orderNo = makeOrderNo();
     for (let tries = 0; tries < 5; tries++) {
@@ -310,8 +318,8 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
       orderNo = makeOrderNo();
     }
     const r = await tx.execute({
-      sql: `INSERT INTO orders (order_no,name,first_name,last_name,phone,email,city,area,address,landmark,payment,items,subtotal,delivery,total,notes,customer_id,discount,points_earned,points_redeemed,points_status,idem_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      args: [orderNo, name, input.firstName, input.lastName, input.phone, input.email || null, input.city, input.area, input.address, input.landmark || null, input.payment, JSON.stringify(items), subtotal, delivery, total, input.notes || null, input.customerId ?? null, discount, earned, redeemed, pointsStatus, input.key ?? null],
+      sql: `INSERT INTO orders (order_no,name,first_name,last_name,phone,email,city,area,address,landmark,payment,items,subtotal,delivery,total,notes,customer_id,discount,points_earned,points_redeemed,points_status,idem_key,payment_status,payment_proof) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      args: [orderNo, name, input.firstName, input.lastName, input.phone, input.email || null, input.city, input.area, input.address, input.landmark || null, input.payment, JSON.stringify(items), subtotal, delivery, total, input.notes || null, input.customerId ?? null, discount, earned, redeemed, pointsStatus, input.key ?? null, paymentStatus, proof],
     });
     const orderId = Number(r.lastInsertRowid);
     await tx.execute({ sql: "INSERT INTO order_events (order_id,status) VALUES (?, 'Pending')", args: [orderId] });

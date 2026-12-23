@@ -5,7 +5,7 @@ import path from "node:path";
 const MAX = 5 * 1024 * 1024;
 
 /** What the file really is, from its first bytes (the browser's own label can be faked). */
-function sniff(b: Buffer): "jpg" | "png" | "webp" | "avif" | null {
+export function sniff(b: Buffer): "jpg" | "png" | "webp" | "avif" | null {
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
   if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "png";
   if (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return "webp";

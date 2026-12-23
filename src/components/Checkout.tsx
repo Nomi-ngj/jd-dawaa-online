@@ -7,6 +7,7 @@ import { useI18n, useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { track } from "./Analytics";
+import { PaymentDetails, ProofUpload } from "./PaymentDetails";
 import { S, cities, paymentMethods, deliveryFor, deliveryKnown, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
@@ -150,6 +151,7 @@ export function CheckoutView() {
   const { t, tm } = useI18n();
   const { cart, clear, hydrated, subtotal } = useStore();
   const [payment, setPayment] = useState("cod");
+  const [proofId, setProofId] = useState(""); // payment screenshot for wallets and bank transfer
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [city, setCity] = useState(""); // the delivery charge follows the chosen city
@@ -204,7 +206,7 @@ export function CheckoutView() {
       const r = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, key: orderKey.current, payment, redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
+        body: JSON.stringify({ ...d, key: orderKey.current, payment, ...(payment !== "cod" && proofId ? { proofId } : {}), redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error || "Could not place order");
@@ -319,6 +321,12 @@ export function CheckoutView() {
               );
             })}
           </div>
+          {payment !== "cod" ? (
+            <div className="mt-5 space-y-4">
+              <PaymentDetails method={payment} amount={deliveryKnown(subtotal, city) ? subtotal - discount + deliveryFor(subtotal, city) : undefined} />
+              <ProofUpload done={!!proofId} onDone={setProofId} />
+            </div>
+          ) : null}
         </section>
       </div>
 

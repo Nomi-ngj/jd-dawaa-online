@@ -5,7 +5,7 @@ import { localProduct } from "@/lib/i18n/localize";
 import { getProducts } from "@/lib/queries";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { formatPrice, pageImage, S } from "@/lib/catalog";
+import { formatPrice, pageImage } from "@/lib/catalog";
 import { getOrderByNo, getOrderEvents } from "@/lib/queries";
 import { Timeline } from "@/components/Tracking";
 import { Reveal } from "@/components/motion";
@@ -13,6 +13,7 @@ import { ButtonLink } from "@/components/ui";
 import { ClaimPoints } from "@/components/ClaimPoints";
 import { currentCustomer } from "@/lib/customer";
 import { Icon } from "@/components/Icon";
+import { OrderPayment } from "@/components/OrderPayment";
 
 type P = { params: Promise<{ lang: string; orderNo: string }> };
 
@@ -30,7 +31,6 @@ export default async function OrderPage({ params }: P) {
   if (!mine) redirect(`/${lang}/track-order?no=${o.orderNo}`);
   const events = await getOrderEvents(o.id);
   const me = await currentCustomer();
-  const pay = S().catalog.payments.some((m) => m.id === o.payment) ? t(`pay_${o.payment}`) : o.payment;
   // item names in the visitor's language
   const names = Object.fromEntries((await getProducts({ slugs: o.items.map((i) => i.slug), includeInactive: true })).map((p) => [p.slug, localProduct(p, t).name]));
   return (
@@ -51,7 +51,7 @@ export default async function OrderPage({ params }: P) {
             {t("track_order")}
           </ButtonLink>
         </div>
-        {o.payment !== "cod" ? <p className="rounded-xl bg-gold-100 px-4 py-3 text-sm text-gold-700">{t("you_chose_payment", { method: pay })}</p> : null}
+        {o.payment !== "cod" ? <OrderPayment orderNo={o.orderNo} method={o.payment} status={o.paymentStatus === "none" ? "awaiting" : o.paymentStatus} amount={o.total} /> : null}
       </Reveal>
 
       {o.pointsStatus === "unclaimed" && o.pointsEarned > 0 ? (
@@ -101,7 +101,7 @@ export default async function OrderPage({ params }: P) {
           <p className="text-ink-600" dir="ltr">{o.phone}</p>
           <p className="text-ink-600">{o.address}{o.area ? `, ${o.area}` : ""}</p>
           <p className="text-ink-600">{o.city}</p>
-          <p className="pt-3 text-ink-500">{t("payment")}: <strong className="text-ink-800">{pay}</strong></p>
+          <p className="pt-3 text-ink-500">{t("payment")}: <strong className="text-ink-800">{t(`pay_${o.payment}`)}</strong></p>
         </div>
       </Reveal>
       <p className="mt-8 text-center">

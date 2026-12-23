@@ -49,6 +49,23 @@ export async function updateOrderAction(form: FormData) {
   revalidatePath(`/admin/orders/${id}`);
 }
 
+/** Payment screenshot checked: received (a pending order becomes confirmed) or not received. */
+export async function paymentCheckAction(form: FormData) {
+  await requireAdmin();
+  const id = Number(form.get("id"));
+  const result = String(form.get("result"));
+  if (result !== "verified" && result !== "rejected") return;
+  const { getOrderById } = await import("@/lib/queries");
+  const { setPaymentStatus } = await import("@/lib/payment-proof");
+  const o = await getOrderById(id);
+  if (!o || o.payment === "cod") return;
+  await setPaymentStatus(id, result);
+  if (result === "verified" && o.status === "Pending") await updateOrder(id, { status: "Confirmed", courier: o.courier, trackingNo: o.trackingNo });
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${id}`);
+  revalidatePath("/admin");
+}
+
 export async function quickStatusAction(form: FormData) {
   await requireAdmin();
   const id = Number(form.get("id"));
@@ -243,9 +260,15 @@ export async function saveSettingsAction(json: string) {
   const ids = ["cod", "jazzcash", "easypaisa", "bank"] as const;
   s.catalog.payments = ids.map((id) => {
     const m = s.catalog.payments.find((x) => x.id === id) ?? DEFAULT_SETTINGS.catalog.payments.find((x) => x.id === id)!;
-    return { id, name: String(m.name || id).trim().slice(0, 40), note: String(m.note ?? "").trim().slice(0, 120), enabled: m.enabled !== false, ...(m.popular ? { popular: true } : {}) };
+    const base = { id, name: String(m.name || id).trim().slice(0, 40), note: String(m.note ?? "").trim().slice(0, 120), enabled: m.enabled !== false, ...(m.popular ? { popular: true } : {}) };
+    if (id === "cod") return base;
+    // where customers send the money: shown at checkout and on the order page
+    const account = String(m.account ?? "").replace(/[^\dA-Za-z +-]/g, "").trim().slice(0, 40);
+    return { ...base, title: String(m.title ?? "").trim().slice(0, 80), account, ...(id === "bank" ? { bank: String(m.bank ?? "").trim().slice(0, 80) } : {}) };
   });
   if (!s.catalog.payments.some((m) => m.enabled)) return { error: "Keep at least one payment method on" };
+  const noAccount = s.catalog.payments.find((m) => m.enabled && m.id !== "cod" && !m.account);
+  if (noAccount) return { error: `Add the account number for ${noAccount.name}, or turn it off` };
 
   // page pictures and numbers
   for (const k of Object.keys(DEFAULT_SETTINGS.pages.images) as (keyof typeof DEFAULT_SETTINGS.pages.images)[]) s.pages.images[k] = img(s.pages.images[k]) || DEFAULT_SETTINGS.pages.images[k];

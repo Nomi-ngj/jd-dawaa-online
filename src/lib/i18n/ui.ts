@@ -168,7 +168,9 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "error_you_cant_use_that_many_points_on_this_order": "You can't use that many points on this order.",
     "error_your_cart_is_empty": "Your cart is empty",
     "error_some_items_in_your_cart_are_no_longer_in_stock_please_update": "Some items in your cart are no longer in stock. Please update your cart.",
-    "error_this_payment_method_isnt_available_right_now_please_choose_a": "This payment method isn't available right now. Please choose another."
+    "error_this_payment_method_isnt_available_right_now_please_choose_a": "This payment method isn't available right now. Please choose another.",
+    "error_the_picture_is_larger_than_5_mb": "The picture is larger than 5 MB.",
+    "error_please_upload_a_picture_jpg_png_or_webp": "Please upload a picture (JPG, PNG or WebP)."
 } },
   { id: "product_card", label: "Product cards and buttons", texts: {
     "remove_from_wishlist": "Remove from wishlist",
@@ -392,7 +394,7 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "thank_you_name": "Thank you, {name}!",
     "your_order_is_confirmed": "Your order is confirmed",
     "order_received_text": "Order {order} has been received. Our team will call or WhatsApp you shortly to confirm delivery. Estimated delivery: 2–5 working days.",
-    "you_chose_payment": "You chose {method}. Please message us on WhatsApp and we'll share payment details.",
+    "you_chose_payment": "You chose {method}. Send the amount to the account below and upload the screenshot so we can confirm your order.",
     "points_added_to_account": "{count} points added to your account, usable once this order is delivered.",
     "my_points": "My points",
     "points_discount_n": "Points discount ({count} pts)",
@@ -632,6 +634,28 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "page_not_found": "Page not found",
     "page_not_found_text": "The page you're looking for has moved or doesn't exist. Let's get you back to something good.",
     "back_to_shop": "Back to Shop"
+} },
+  { id: "payments", label: "Online payments", texts: {
+    "pay_send_to": "Send {amount} to:",
+    "account_title": "Account title",
+    "account_number": "Account number",
+    "wallet_number": "Mobile account",
+    "bank_name": "Bank",
+    "copy": "Copy",
+    "copied": "Copied",
+    "upload_payment_screenshot": "Upload the payment screenshot",
+    "upload_payment_hint": "After paying, attach the screenshot so we can confirm faster. You can also send it later from your order page.",
+    "choose_picture": "Choose picture",
+    "change_picture": "Change picture",
+    "uploading": "Uploading…",
+    "screenshot_attached": "✓ Screenshot attached",
+    "payment_status_awaiting": "Waiting for your payment",
+    "payment_status_submitted": "Screenshot received. We're checking your payment.",
+    "payment_status_verified": "Payment received ✓",
+    "payment_status_rejected": "We couldn't confirm this payment. Please check and send the screenshot again, or message us on WhatsApp.",
+    "send_screenshot": "Send screenshot",
+    "screenshot_sent": "Thank you! We'll check your payment shortly.",
+    "payment_heading": "Payment"
 } },
   { id: "points", label: "Loyalty points", texts: {
     "you_earned": "You earned",

@@ -118,7 +118,8 @@ export function isPkMobile(phone: string) {
 
 export type CategorySetting = { slug: string; name: string; blurb: string; image: string; dark?: boolean; hidden?: boolean };
 export type PaymentId = "cod" | "jazzcash" | "easypaisa" | "bank";
-export type PaymentSetting = { id: PaymentId; name: string; note: string; enabled: boolean; popular?: boolean };
+/** For wallets and bank transfer: where customers send money. Shown at checkout with a screenshot upload. */
+export type PaymentSetting = { id: PaymentId; name: string; note: string; enabled: boolean; popular?: boolean; title?: string; account?: string; bank?: string };
 export const PAGE_IMAGES = {
   homeMens: "Home: Men's Vitality section",
   homeMotherhood: "Home: Motherhood section",
@@ -237,9 +238,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     ],
     payments: [
       { id: "cod", name: "Cash on Delivery", note: "Pay when your parcel arrives", enabled: true, popular: true },
-      { id: "jazzcash", name: "JazzCash", note: "We'll share account details on WhatsApp", enabled: true },
-      { id: "easypaisa", name: "Easypaisa", note: "We'll share account details on WhatsApp", enabled: true },
-      { id: "bank", name: "Bank Transfer", note: "We'll share bank details on WhatsApp", enabled: true },
+      { id: "jazzcash", name: "JazzCash", note: "Send to our JazzCash account and upload the screenshot", enabled: true, title: "", account: "03458942580" },
+      { id: "easypaisa", name: "Easypaisa", note: "Send to our Easypaisa account and upload the screenshot", enabled: true, title: "", account: "03458942580" },
+      { id: "bank", name: "Bank Transfer", note: "Transfer to our bank account and upload the screenshot", enabled: true, title: "", account: "995601012308868", bank: "" },
     ],
   },
   pages: {
@@ -290,7 +291,12 @@ export function mergeSettings(saved: Partial<SiteSettings> | null | undefined): 
     seo: { ...DEFAULT_SETTINGS.seo, ...(s.seo ?? {}) },
     analytics: { ...DEFAULT_SETTINGS.analytics, ...(s.analytics ?? {}) },
     brand: { ...DEFAULT_SETTINGS.brand, ...(s.brand ?? {}) },
-    catalog: { ...DEFAULT_SETTINGS.catalog, ...(s.catalog ?? {}) },
+    catalog: {
+      ...DEFAULT_SETTINGS.catalog,
+      ...(s.catalog ?? {}),
+      // every method keeps the fields added later (account number, title…)
+      payments: (s.catalog?.payments ?? DEFAULT_SETTINGS.catalog.payments).map((m) => ({ ...(DEFAULT_SETTINGS.catalog.payments.find((d) => d.id === m.id) ?? {}), ...m })),
+    },
     pages: {
       ...DEFAULT_SETTINGS.pages,
       ...(s.pages ?? {}),
