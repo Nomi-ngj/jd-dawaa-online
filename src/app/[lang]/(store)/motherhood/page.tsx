@@ -10,7 +10,7 @@ import { ConsultForm, FormNote } from "@/components/forms";
 import { FaqList } from "@/components/FaqList";
 import { Icon } from "@/components/Icon";
 import { MotherhoodJourney } from "@/components/MotherhoodJourney";
-import { PackageBanner } from "@/components/PackageBanner";
+import { PackageStrip } from "@/components/PackageBanner";
 import { Parallax, Reveal } from "@/components/motion";
 import { WhatsAppButton } from "@/components/ui";
 
@@ -125,7 +125,7 @@ export default async function MotherhoodPage({ params }: P) {
       {/* Package */}
       {showPkg ? (
         <div className="pt-16 md:pt-20">
-          <PackageBanner product={showPkg} label={t("complete_motherhood_package")} compact t={t} />
+          <PackageStrip product={showPkg} label={t("complete_motherhood_package")} t={t} />
         </div>
       ) : (
         <section className="container-site pt-16 md:pt-20">

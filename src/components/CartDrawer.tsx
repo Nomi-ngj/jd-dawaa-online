@@ -10,12 +10,12 @@ import { Icon } from "./Icon";
 import { RollingNumber } from "./motion";
 import { btnClass } from "./ui";
 
-export function QtyStepper({ value, onChange, size = "md" }: { value: number; onChange: (v: number) => void; size?: "sm" | "md" }) {
+export function QtyStepper({ value, onChange, size = "md" }: { value: number; onChange: (v: number) => void; size?: "sm" | "md" | "lg" }) {
   const t = useT();
-  const h = size === "sm" ? "h-9" : "h-11";
+  const h = { sm: "h-9", md: "h-11", lg: "h-[52px]" }[size];
   return (
-    <div className={`inline-flex ${h} items-center rounded-full border border-ink-200 bg-white text-ink-800`}>
-      <button type="button" aria-label={t("decrease_quantity")} onClick={() => onChange(value - 1)} disabled={value <= 1} className="grid h-full w-9 place-items-center rounded-s-full text-ink-700 hover:bg-ink-50 disabled:opacity-40">
+    <div className={`inline-flex ${h} shrink-0 items-center rounded-[var(--radius-btn)] border border-ink-200 bg-white text-ink-800`}>
+      <button type="button" aria-label={t("decrease_quantity")} onClick={() => onChange(value - 1)} disabled={value <= 1} className="grid h-full w-9 place-items-center rounded-s-[var(--radius-btn)] text-ink-700 hover:bg-ink-50 disabled:opacity-40">
         <Icon name="minus" size={16} />
       </button>
       <span className="relative w-8 overflow-hidden text-center text-sm font-semibold tabular-nums" aria-live="polite">
@@ -25,7 +25,7 @@ export function QtyStepper({ value, onChange, size = "md" }: { value: number; on
           </motion.span>
         </AnimatePresence>
       </span>
-      <button type="button" aria-label={t("increase_quantity")} onClick={() => onChange(value + 1)} disabled={value >= 20} className="grid h-full w-9 place-items-center rounded-e-full text-ink-700 hover:bg-ink-50 disabled:opacity-40">
+      <button type="button" aria-label={t("increase_quantity")} onClick={() => onChange(value + 1)} disabled={value >= 20} className="grid h-full w-9 place-items-center rounded-e-[var(--radius-btn)] text-ink-700 hover:bg-ink-50 disabled:opacity-40">
         <Icon name="plus" size={16} />
       </button>
     </div>

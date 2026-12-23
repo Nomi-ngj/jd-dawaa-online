@@ -49,7 +49,7 @@ export function Badge({ children, tone = "pure", className = "" }: { children: R
     pure: "bg-ink-0/85 text-herb-500 backdrop-blur",
     sale: "bg-gold-500 text-on-accent",
     new: "bg-ink-800 text-ink-0",
-    dark: "bg-ink-0/10 text-gold-300 backdrop-blur",
+    dark: "bg-[color-mix(in_oklab,black_70%,transparent)] text-gold-300 backdrop-blur",
     neutral: "bg-ink-100 text-ink-600",
   }[tone];
   return <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12px] font-medium ${t} ${className}`}>{children}</span>;
@@ -64,15 +64,15 @@ export function badgeTone(b: string): "sale" | "new" | "pure" {
 export function Price({ price, oldPrice, className = "", dark }: { price: number; oldPrice?: number | null; className?: string; dark?: boolean }) {
   return (
     <span className={`inline-flex items-baseline gap-2 ${className}`}>
-      <span className={`text-[17px] font-semibold tabular-nums ${dark ? "text-ink-0" : "text-ink-800"}`}>{formatPrice(price)}</span>
-      {oldPrice && oldPrice > price ? <span className="text-sm tabular-nums text-ink-400 line-through">{formatPrice(oldPrice)}</span> : null}
+      <span dir="ltr" className={`text-[17px] font-semibold tabular-nums ${dark ? "text-ink-0" : "text-ink-800"}`}>{formatPrice(price)}</span>
+      {oldPrice && oldPrice > price ? <span dir="ltr" className={`text-sm tabular-nums line-through ${dark ? "text-ink-0/50" : "text-ink-400"}`}>{formatPrice(oldPrice)}</span> : null}
     </span>
   );
 }
 
 export function SectionHeader({ overline, title, sub, action, dark, center }: { overline?: string; title: string; sub?: string; action?: React.ReactNode; dark?: boolean; center?: boolean }) {
   return (
-    <div className={`mb-12 flex flex-wrap items-end justify-between gap-6 md:mb-16 ${center ? "flex-col items-center text-center" : ""}`}>
+    <div className={`mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 md:mb-12 ${center ? "flex-col items-center text-center" : ""}`}>
       <div className={`max-w-3xl ${center ? "mx-auto" : ""}`}>
         {overline ? <p className={`text-overline mb-4 ${dark ? "text-gold-300" : "text-herb-600"}`}>{overline}</p> : null}
         <h2 className={`text-h2 ${dark ? "text-ink-0" : "text-ink-800"}`}>{title}</h2>

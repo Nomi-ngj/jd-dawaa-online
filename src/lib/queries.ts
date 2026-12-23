@@ -168,11 +168,15 @@ export async function getProductById(id: number): Promise<Product | null> {
 }
 
 export async function getRelated(p: Product, limit = 4) {
-  const all = await getProducts({ category: p.category });
-  const others = all.filter((x) => x.slug !== p.slug);
-  if (others.length >= limit) return others.slice(0, limit);
-  const more = (await getProducts({ featured: true })).filter((x) => x.slug !== p.slug && !others.find((o) => o.slug === x.slug));
-  return [...others, ...more].slice(0, limit);
+  // men's vitality products are only suggested beside each other, never next to a hair oil (and the other way round)
+  const mens = (x: Product) => x.category === "mens-vitality" || x.concerns.includes("energy");
+  const score = (x: Product) => (x.category === p.category ? 4 : 0) + (x.concerns.some((c) => p.concerns.includes(c)) ? 2 : 0) + (x.featured ? 1 : 0);
+  return (await getProducts())
+    .filter((x) => x.slug !== p.slug && mens(x) === mens(p) && x.stock > 0)
+    .map((x, i) => ({ x, i, s: score(x) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, limit)
+    .map((r) => r.x);
 }
 
 export type ProductInput = Omit<Product, "id" | "createdAt">;
@@ -372,7 +376,9 @@ export async function listOrders(status?: string, q?: string) {
   const db = await getDb();
   const where: string[] = [];
   const args: string[] = [];
-  if (status) {
+  if (status === "open") where.push("status IN ('Pending','Confirmed','Packed')");
+  else if (status === "payment") where.push("payment_status = 'submitted' AND status != 'Cancelled'");
+  else if (status) {
     where.push("status = ?");
     args.push(status);
   }
@@ -442,17 +448,24 @@ export async function listMessages() {
   }));
 }
 
+/** What is waiting for the owner right now. */
+export async function getTodo() {
+  const r = (await (await getDb()).execute(`SELECT
+    (SELECT COUNT(*) FROM orders WHERE status IN ('Pending','Confirmed','Packed')) AS process,
+    (SELECT COUNT(*) FROM orders WHERE payment_status = 'submitted' AND status != 'Cancelled') AS pay,
+    (SELECT COUNT(*) FROM consultations WHERE status = 'New') AS consult,
+    (SELECT COUNT(*) FROM products WHERE active = 1 AND stock < 10) AS low`)).rows[0];
+  return { toProcess: Number(r.process), payments: Number(r.pay), consultations: Number(r.consult), lowStock: Number(r.low) };
+}
+
 export async function getStats() {
   const db = await getDb();
   const q = async (sql: string) => Number((await db.execute(sql)).rows[0]?.n ?? 0);
   return {
-    ordersToday: await q("SELECT COUNT(*) n FROM orders WHERE date(created_at) = date('now')"),
-    pending: await q("SELECT COUNT(*) n FROM orders WHERE status IN ('Pending','Confirmed','Packed')"),
+    ordersToday: await q("SELECT COUNT(*) n FROM orders WHERE date(created_at, '+5 hours') = date('now', '+5 hours')"),
     revenue: await q("SELECT COALESCE(SUM(total),0) n FROM orders WHERE status != 'Cancelled'"),
-    revenueMonth: await q("SELECT COALESCE(SUM(total),0) n FROM orders WHERE status != 'Cancelled' AND strftime('%Y-%m', created_at) = strftime('%Y-%m','now')"),
+    revenueMonth: await q("SELECT COALESCE(SUM(total),0) n FROM orders WHERE status != 'Cancelled' AND strftime('%Y-%m', created_at, '+5 hours') = strftime('%Y-%m', 'now', '+5 hours')"),
     totalOrders: await q("SELECT COUNT(*) n FROM orders"),
-    newConsultations: await q("SELECT COUNT(*) n FROM consultations WHERE status = 'New'"),
     products: await q("SELECT COUNT(*) n FROM products WHERE active = 1"),
-    lowStock: await q("SELECT COUNT(*) n FROM products WHERE active = 1 AND stock < 10"),
   };
 }

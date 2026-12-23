@@ -121,7 +121,7 @@ export function CartPageView() {
                   </button>
                 </div>
                 <QtyStepper value={l.qty} onChange={(v) => setQty(l.slug, l.size, v)} />
-                <span className="w-24 text-end font-bold text-ink-800">
+                <span className="ms-auto w-24 text-end font-bold text-ink-800">
                   <RollingNumber value={l.price * l.qty} format={formatPrice} />
                 </span>
               </motion.li>
@@ -302,7 +302,7 @@ export function CheckoutView() {
           <h2 className="mb-5 flex items-center gap-3 font-display text-xl font-semibold">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-800 text-sm text-white">3</span> {t("step_payment")}
           </h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3" role="radiogroup">
+          <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("step_payment")}>
             {paymentMethods().map((m) => {
               const on = payment === m.id;
               return (
@@ -335,7 +335,10 @@ export function CheckoutView() {
         <div className="hidden lg:block">
           <Summary discount={discount} city={city} />
         </div>
-        {serverErr ? <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{serverErr}</p> : null}
+        <div className="lg:hidden">
+          <Summary compact discount={discount} city={city} />
+        </div>
+        {serverErr ? <p role="alert" className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{serverErr}</p> : null}
         <button disabled={submitting} className={btnClass("primary", "lg", "w-full")}>
           {submitting ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="lock" size={18} />}
           {submitting ? t("placing_order") : t("place_order")}

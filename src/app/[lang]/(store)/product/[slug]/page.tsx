@@ -42,7 +42,8 @@ export default async function ProductPage({ params }: P) {
   const base = categoryBySlug(p.category);
   const cat = base ? localCategory(base, t) : null;
   const related = (await getRelated(raw, 4)).map((x) => localProduct(x, t));
-  const fbt = [p, ...(await getProducts({ category: p.category })).filter((x) => x.slug !== p.slug).slice(0, 2).map((x) => localProduct(x, t))];
+  // a package already holds its products, so nothing is suggested to buy with it
+  const fbt = p.category === "bundles" ? [] : [p, ...related.slice(0, 2)];
   // only real reviews for this product (Admin → Reviews); no made-up numbers
   const reviews = await getProductReviews(raw.id);
   const dist = starShares(reviews);
@@ -104,7 +105,7 @@ export default async function ProductPage({ params }: P) {
         ) : null}
 
         <section id="reviews" className="mt-16 scroll-mt-32">
-          <SectionHeader dark={dark} overline={t("reviews")} title={t("what_customers_say")} />
+          <SectionHeader dark={dark} title={t("what_customers_say")} />
           {reviews.length ? (
             <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
               <div className={`rounded-2xl border p-6 ${dark ? "border-gold-700/30 bg-ink-800" : "border-ink-200 bg-white"}`}>

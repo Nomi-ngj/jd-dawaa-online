@@ -1,6 +1,6 @@
 import { scriptJson } from "@/lib/safe";
 import Link from "@/components/Link";
-import { formatPrice, pageImage } from "@/lib/catalog";
+import { concernTags, formatPrice, pageImage } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
@@ -9,7 +9,10 @@ import { bannerProduct } from "@/lib/banner";
 import { getSettings } from "@/lib/settings";
 import { siteUrl } from "@/lib/site-settings";
 import { Icon } from "@/components/Icon";
-import { Parallax, Reveal } from "@/components/motion";
+import { ProductCard } from "@/components/ProductCard";
+import { ArrowLink, SectionHeader } from "@/components/ui";
+import { toCard } from "@/lib/shop";
+import { Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { PackageBanner } from "@/components/PackageBanner";
 
 type P = { params: Promise<{ lang: string }> };
@@ -46,6 +49,11 @@ export default async function HomePage({ params }: P) {
   const raw = await bannerProduct();
   const pkg = raw ? localProduct(raw, t) : null;
   const mens = ((await getProducts({ category: "mens-vitality", limit: 3 })) ?? []).map((p) => localProduct(p, t));
+  const shop = (await getProducts()).filter((p) => p.category !== "mens-vitality" && !p.concerns.includes("energy"));
+  const top = shop.filter((p) => p.featured && p.stock > 0 && p.slug !== pkg?.slug);
+  // full rows only: 4 or 8, or whatever there is when fewer than 4
+  const best = top.slice(0, top.length >= 8 ? 8 : 4).map((p) => localProduct(p, t));
+  const concerns = concernTags().filter((c) => shop.some((p) => p.concerns.includes(c.tag)));
   const promises = t("promises").split("\n").map((x) => x.trim()).filter(Boolean);
 
   return (
@@ -67,11 +75,39 @@ export default async function HomePage({ params }: P) {
         </div>
       ) : null}
 
+      {/* BEST SELLERS: the products marked "Best seller" in admin */}
+      {best.length ? (
+        <section className="section">
+          <div className="container-site">
+            <SectionHeader title={t("home_best_title")} action={<ArrowLink href="/shop">{t("all_products")}</ArrowLink>} />
+            <Stagger className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4 md:gap-y-12">
+              {best.map((p) => (
+                <StaggerItem key={p.slug} className="h-full">
+                  <ProductCard p={toCard(p)} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+            <Reveal className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink-200 pt-6">
+              <p className="text-[15px] text-ink-600">{t("home_shop_by_concern")}</p>
+              <ul className="flex flex-wrap gap-2">
+                {concerns.map((c) => (
+                  <li key={c.tag}>
+                    <Link href={`/shop?concern=${c.tag}`} className="inline-flex h-10 items-center rounded-[var(--radius-btn)] border border-ink-300 px-4 text-sm text-ink-800 transition-colors hover:border-ink-800">
+                      {t(`tag_${c.tag}`)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </section>
+      ) : null}
+
       {/* MEN'S VITALITY */}
-      <section className="section">
+      <section className={best.length ? "section pt-0" : "section"}>
         <div className="container-site">
           <div className="tone-fixed relative isolate grid overflow-hidden rounded-[var(--radius-banner)] bg-[color-mix(in_oklab,var(--t-ink)_92%,var(--t-action))] text-ink-0 lg:grid-cols-2">
-            <Link href="/mens-vitality" className="group relative block min-h-[380px] overflow-hidden lg:min-h-[640px]" aria-label={t("explore_mens_vitality")}>
+            <Link href="/mens-vitality" className="group relative block min-h-[280px] overflow-hidden sm:min-h-[380px] lg:min-h-[640px]" aria-label={t("explore_mens_vitality")}>
               <Parallax className="absolute -inset-y-12 inset-x-0" distance={44}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={pageImage("homeMens")} alt={t("mens_image_alt")} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-[var(--ease-enter)] group-hover:scale-[1.05]" />

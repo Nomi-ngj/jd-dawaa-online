@@ -10,6 +10,8 @@ export function FloatingWhatsApp() {
   const path = strip(usePathname());
   // keep clear of the sticky "Add to Cart" bar on small screens
   const raise = path.startsWith("/product/");
+  // on phones it would sit on top of the total and the form
+  const paying = path === "/cart" || path === "/checkout";
   if (!S().whatsapp.showFloating) return null;
   return (
     <a
@@ -17,10 +19,9 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t("chat_on_whatsapp")}
-      className={`group fixed end-5 z-[150] flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-ink shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-transform duration-200 hover:scale-105 active:scale-95 ${raise ? "bottom-24 md:bottom-5" : "bottom-5"}`}
+      className={`group fixed end-5 z-[150] ${paying ? "hidden md:flex" : "flex"} h-12 w-12 items-center justify-center rounded-full md:h-14 md:w-14 bg-whatsapp text-whatsapp-ink shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-transform duration-200 hover:scale-105 active:scale-95 ${raise ? "bottom-22 md:bottom-5" : "bottom-5"}`}
     >
-      <span className="absolute inset-0 animate-ping rounded-full bg-whatsapp opacity-20 motion-reduce:hidden" />
-      <WhatsAppIcon size={28} />
+      <WhatsAppIcon size={26} />
     </a>
   );
 }

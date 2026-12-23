@@ -153,6 +153,18 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
         </div>
       </aside>
       <div>
+        {/* phones: one-tap categories, so the filter drawer isn't needed for the common case */}
+        {!dark && showCategoryFilter && usedCats.length > 1 ? (
+          <div className="no-scrollbar -mx-[var(--container-x)] mb-5 flex gap-2 overflow-x-auto px-[var(--container-x)] lg:hidden">
+            {usedCats.map((c) => (
+              <span key={c.slug} className="shrink-0">
+                <Chip on={cats.includes(c.slug)} onClick={() => toggle(cats, setCats, c.slug)}>
+                  {catName(c.slug)}
+                </Chip>
+              </span>
+            ))}
+          </div>
+        ) : null}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p className={`text-sm ${dark ? "text-ink-300" : "text-ink-500"}`}>
             <motion.span key={list.length} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="font-semibold">
@@ -178,7 +190,7 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
           </div>
         </div>
         <LayoutGroup>
-          <motion.div layout className="mb-5 flex flex-wrap gap-2">
+          <motion.div layout className={`flex flex-wrap gap-2 ${active.length ? "mb-5" : ""}`}>
             <AnimatePresence>
               {active.map((a) => (
                 <motion.button
@@ -202,10 +214,10 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
             </AnimatePresence>
           </motion.div>
           {list.length ? (
-            <motion.div layout className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
+            <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-10 md:grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
               <AnimatePresence mode="popLayout">
                 {list.map((p, i) => (
-                  <motion.div key={p.slug} layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.4, delay: Math.min(i, 8) * 0.04, ease: [0.16, 1, 0.3, 1] } }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}>
+                  <motion.div key={p.slug} layout initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.4, delay: Math.min(i, 8) * 0.04, ease: [0.16, 1, 0.3, 1] } }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }} className="h-full">
                     <ProductCard p={p} dark={dark} priority={i < 4} />
                   </motion.div>
                 ))}

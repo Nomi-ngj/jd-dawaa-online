@@ -199,7 +199,7 @@ export function Header() {
     <>
       {announcement ? (
         <div className="tone-fixed bg-brand-500 text-ink-0/85">
-          <p className="container-site py-2 text-center text-[12.5px] tracking-[0.04em]">{announcement}</p>
+          <p className="container-site text-balance py-1.5 text-center text-[12px] leading-snug tracking-[0.02em] sm:py-2 sm:text-[12.5px] sm:tracking-[0.04em]">{announcement}</p>
         </div>
       ) : null}
       <header

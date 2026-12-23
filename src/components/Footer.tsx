@@ -2,6 +2,7 @@ import Link from "./Link";
 import { S, waLink } from "@/lib/catalog";
 import type { Concern } from "@/lib/content";
 import type { T } from "@/lib/i18n/core";
+import { HideOn } from "./HideOn";
 import { Icon, WhatsAppIcon } from "./Icon";
 
 export function Footer({ t, concerns }: { t: T; concerns: Pick<Concern, "slug">[] }) {
@@ -19,7 +20,8 @@ export function Footer({ t, concerns }: { t: T; concerns: Pick<Concern, "slug">[
   ];
   return (
     <footer className="tone-fixed bg-[color-mix(in_oklab,var(--t-ink)_92%,var(--t-action))] text-ink-0">
-      <div className="container-site grid gap-10 border-b border-ink-0/10 py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+      <HideOn paths={["/cart", "/checkout"]}>
+      <div className="container-site grid gap-8 border-b border-ink-0/10 py-14 lg:py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
         <p className="max-w-xl font-display text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-[1.05] tracking-[-0.015em]">{t("footer_ask_hakeem_first")}</p>
         <div className="flex flex-wrap gap-3 lg:justify-end">
           <Link href="/consult" className="inline-flex h-14 items-center gap-2.5 rounded-[var(--radius-btn)] bg-gold-500 px-8 text-[15px] tracking-[0.03em] text-on-accent transition-colors hover:bg-gold-300">
@@ -30,7 +32,7 @@ export function Footer({ t, concerns }: { t: T; concerns: Pick<Concern, "slug">[
           </a>
         </div>
       </div>
-      <div className="container-site grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
+      <div className="container-site grid grid-cols-2 gap-x-6 gap-y-12 py-14 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
         {cols.map((col) => (
           <div key={col.title}>
             <p className="mb-5 font-display text-[18px] text-gold-300">{col.title}</p>
@@ -45,7 +47,7 @@ export function Footer({ t, concerns }: { t: T; concerns: Pick<Concern, "slug">[
             </ul>
           </div>
         ))}
-        <div>
+        <div className="col-span-2 sm:col-span-1 max-sm:order-first">
           <p className="mb-5 font-display text-[18px] text-gold-300">{t("talk_to_us")}</p>
           <ul className="space-y-3 text-[15px] text-ink-0/85">
             <li>
@@ -72,6 +74,7 @@ export function Footer({ t, concerns }: { t: T; concerns: Pick<Concern, "slug">[
           ) : null}
         </div>
       </div>
+      </HideOn>
       <div className="container-site flex flex-wrap items-center justify-between gap-4 border-t border-ink-0/10 py-8 text-[13px] text-ink-0/50">
         <p>{t("footer_copyright", { year: new Date().getFullYear() })}</p>
         <p>{t("footer_payment_methods")}</p>

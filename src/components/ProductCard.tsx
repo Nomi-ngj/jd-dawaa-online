@@ -8,7 +8,6 @@ import type { Product } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 import { Icon } from "./Icon";
 import { Badge, Price, badgeTone } from "./ui";
-import { formatPrice } from "@/lib/catalog";
 
 export type CardProduct = Pick<Product, "slug" | "name" | "short" | "size" | "price" | "oldPrice" | "images" | "badge" | "rating" | "reviews" | "stock" | "category">;
 
@@ -97,7 +96,7 @@ export function AddToCartButton({
           setTimeout(() => setState("idle"), 1200);
         }, 280);
       }}
-      className={`relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 font-semibold text-white transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:cursor-default ${h} ${full ? "w-full" : ""} ${
+      className={`relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[var(--radius-btn)] px-5 font-semibold text-white transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:cursor-default ${h} ${full ? "w-full" : ""} ${
         state === "done" ? "bg-herb-500" : disabled ? "bg-ink-300" : "bg-brand-500 hover:bg-brand-600"
       } ${className}`}
     >
@@ -162,7 +161,9 @@ function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
 
 export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: boolean; priority?: boolean }) {
   const img2 = p.images[1];
-  const shortName = p.name.replace(/^JD /, "");
+  // "Almond Oil (Roghan Badam)" reads better as a name with the traditional name under it
+  const [, title = p.name, inside] = p.name.replace(/^JD /, "").match(/^(.*?)(?:\s*\(([^)]*)\))?$/) ?? [];
+  const sub = inside && inside !== p.size ? inside : null;
   return (
     <motion.article layout className={`group relative flex h-full flex-col ${dark ? "tone-fixed" : ""}`}>
       <div className={`relative aspect-[4/5] overflow-hidden rounded-[var(--radius-img)] ${dark ? "bg-ink-800" : "bg-ink-100"}`}>
@@ -181,8 +182,8 @@ export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: bool
           ) : null}
         </Link>
         {p.badge ? (
-          <div className="pointer-events-none absolute start-3 top-3">
-            <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge>
+          <div className="pointer-events-none absolute start-2 top-3.5 max-w-[calc(100%-60px)] sm:start-3 sm:top-3">
+            <Badge className="max-w-full truncate max-sm:!px-2 max-sm:!text-[11px]" tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge>
           </div>
         ) : null}
         <div className="absolute end-3 top-3 opacity-100 transition-opacity duration-300 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
@@ -192,20 +193,18 @@ export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: bool
           <QuickAdd p={p} dark={dark} />
         </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-1 pt-4">
-        <div className="flex items-start justify-between gap-4">
-          <Link href={`/product/${p.slug}`} className={`min-w-0 [overflow-wrap:anywhere] font-display text-[18px] leading-snug tracking-[-0.015em] ${dark ? "text-ink-0" : "text-ink-800"}`}>
-            {shortName}
-          </Link>
-          <Price price={p.price} oldPrice={null} dark={dark} className="shrink-0 pt-0.5" />
-        </div>
-        <p className={`line-clamp-1 text-sm ${dark ? "text-ink-0/60" : "text-ink-500"}`}>{p.short}</p>
-        <p className={`flex items-center gap-2 text-[13px] ${dark ? "text-ink-0/50" : "text-ink-400"}`}>
-          <span>{p.size}</span>
-          {p.reviews > 0 || (p.oldPrice && p.oldPrice > p.price) ? <span aria-hidden className="h-1 w-1 rounded-full bg-current opacity-50" /> : null}
-          {p.reviews > 0 ? <span className="flex items-center gap-1"><Icon name="star" size={12} fill="currentColor" className="text-gold-500" /> {p.rating.toFixed(1)}</span> : null}
-          {p.oldPrice && p.oldPrice > p.price ? <span className="line-through">{formatPrice(p.oldPrice)}</span> : null}
+      <div className="flex min-w-0 flex-1 flex-col px-1 pt-3.5 sm:pt-4">
+        <Link href={`/product/${p.slug}`} className={`line-clamp-2 font-display text-[17px] leading-snug tracking-[-0.01em] sm:text-[18px] ${dark ? "text-ink-0" : "text-ink-800"}`}>
+          {title}
+        </Link>
+        <p className={`mt-0.5 flex justify-between gap-3 text-[13px] sm:text-sm ${dark ? "text-ink-0/60" : "text-ink-500"}`}>
+          <span className="min-w-0 truncate">{sub ?? p.short}</span>
+          <span className="max-w-[45%] shrink-0 truncate">{p.size}</span>
         </p>
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-2">
+          <Price price={p.price} oldPrice={p.oldPrice} dark={dark} />
+          {p.reviews > 0 ? <span className={`flex items-center gap-1 text-[13px] ${dark ? "text-ink-0/60" : "text-ink-500"}`}><Icon name="star" size={12} fill="currentColor" className="text-gold-500" /> {p.rating.toFixed(1)}</span> : null}
+        </div>
       </div>
     </motion.article>
   );

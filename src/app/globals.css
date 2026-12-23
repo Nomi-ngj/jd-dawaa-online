@@ -21,7 +21,7 @@
   --t-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --t-font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --container-x: clamp(20px, 5vw, 64px);
-  --section-y: clamp(80px, 11vw, 168px);
+  --section-y: clamp(64px, 9vw, 136px);
 }
 
 @theme inline {

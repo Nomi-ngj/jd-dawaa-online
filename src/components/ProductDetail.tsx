@@ -110,7 +110,7 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        {p.badge ? <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge> : null}
+        {p.badge && !(save && badgeTone(p.badge) === "sale") ? <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge> : null}
         {!dark ? (
           <Badge tone="pure">
             <Icon name="leaf" size={12} /> {t("pure_100")}
@@ -124,8 +124,8 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
       <div>
         <h1 className={`text-h1 ${dark ? "text-ink-50" : "text-ink-800"}`}>{p.name}</h1>
         {p.urduName && lang !== "ur" ? (
-          <p className={`mt-1 text-xl ${dark ? "text-gold-300" : "text-herb-600"}`} dir="rtl" lang="ur">
-            {p.urduName}
+          <p className={`mt-1 text-xl ${dark ? "text-gold-300" : "text-herb-600"}`}>
+            <span dir="rtl" lang="ur">{p.urduName}</span>
           </p>
         ) : null}
         <p className={`mt-3 text-base ${muted}`}>{p.short}</p>
@@ -149,26 +149,26 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
         </AnimatePresence>
       </div>
       <div>
-        <p className={`label ${dark ? "!text-ink-200" : ""}`}>{t("size")}</p>
-        <div className="flex flex-wrap gap-2">
+        <p className={`label ${dark ? "!text-ink-200" : ""}`}>{t("size")}{variants.length === 1 ? <span className="ms-2 font-normal">{v.size}</span> : null}</p>
+        <div className={variants.length > 1 ? "flex flex-wrap gap-2" : "hidden"}>
           {variants.map((x, i) => (
             <button
               key={x.size}
               type="button"
               aria-pressed={i === vi}
               onClick={() => setVi(i)}
-              className={`relative h-11 overflow-hidden rounded-full border px-5 text-sm font-semibold transition-colors ${i === vi ? (dark ? "border-gold-500 text-on-accent" : "border-herb-500 text-white") : dark ? "border-ink-600 text-ink-200 hover:border-gold-700" : "border-ink-200 bg-white text-ink-700 hover:border-herb-300"}`}
+              className={`relative h-11 overflow-hidden rounded-[var(--radius-btn)] border px-5 text-sm font-semibold transition-colors ${i === vi ? (dark ? "border-gold-500 text-on-accent" : "border-ink-800 text-white") : dark ? "border-ink-600 text-ink-200 hover:border-gold-700" : "border-ink-200 bg-white text-ink-700 hover:border-ink-400"}`}
             >
-              {i === vi ? <motion.span layoutId={`size-${p.slug}`} className={`absolute inset-0 ${dark ? "bg-gold-500" : "bg-herb-500"}`} transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}
+              {i === vi ? <motion.span layoutId={`size-${p.slug}`} className={`absolute inset-0 ${dark ? "bg-gold-500" : "bg-ink-800"}`} transition={{ type: "spring", stiffness: 500, damping: 40 }} /> : null}
               <span className="relative">{x.size}</span>
             </button>
           ))}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <QtyStepper value={qty} onChange={(n) => setQty(Math.max(1, Math.min(20, n)))} />
-        <AddToCartButton line={line} qty={qty} size="lg" className={`min-w-[200px] flex-1 ${dark ? "!bg-gold-500 !text-on-accent" : ""}`} disabled={out} />
-        <WishButton slug={p.slug} dark={dark} className="!h-[52px] !w-[52px] border border-ink-200" />
+      <div className="flex items-center gap-2 sm:gap-3">
+        <QtyStepper size="lg" value={qty} onChange={(n) => setQty(Math.max(1, Math.min(20, n)))} />
+        <AddToCartButton line={line} qty={qty} size="lg" className={`min-w-0 flex-1 !px-3 ${dark ? "!bg-gold-500 !text-on-accent" : ""}`} disabled={out} />
+        <WishButton slug={p.slug} dark={dark} className="!h-[52px] !w-[52px] shrink-0 !rounded-[var(--radius-btn)] border border-ink-200" />
       </div>
       <button
         type="button"
@@ -177,7 +177,7 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
           add(line, qty, null);
           router.push("/checkout");
         }}
-        className={btnClass(dark ? "gold" : "dark", "lg", "w-full")}
+        className={btnClass(dark ? "gold" : "secondary", "lg", "w-full")}
       >
         {t("buy_now")}
       </button>

@@ -170,9 +170,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ))}
       </div>
       {/* Toasts */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[500] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:end-6 md:top-24 md:bottom-auto md:items-end">
+      <div className="pointer-events-none fixed inset-x-0 top-[88px] z-[500] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:end-6 md:top-24 md:items-end">
         <AnimatePresence>
-          {toasts.map((t) => (
+          {/* the open cart already shows what was added */}
+          {toasts.filter((t) => !cartOpen || t.tone === "error").map((t) => (
             <motion.div
               key={t.id}
               layout

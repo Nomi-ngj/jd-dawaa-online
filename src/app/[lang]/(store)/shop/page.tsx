@@ -6,7 +6,7 @@ import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
 import { ShopView } from "@/components/ShopView";
-import { PackageBanner } from "@/components/PackageBanner";
+import { PackageStrip } from "@/components/PackageBanner";
 import { Reveal } from "@/components/motion";
 
 type P = { params: Promise<{ lang: string }> };
@@ -25,13 +25,13 @@ export default async function ShopPage({ params }: P) {
   const pkg = raw ? localProduct(raw, t) : null;
   return (
     <>
-      {pkg ? <PackageBanner product={pkg} label={t("package_banner_label")} compact t={t} /> : null}
-      <section className="container-site pt-16 md:pt-20">
+      <section className="container-site pt-8 md:pt-14">
         <Reveal>
-          <h1 className="font-display text-[clamp(2.5rem,1.6rem+3vw,4.5rem)] leading-[1.02] tracking-[-0.015em]">{t("products_title")}</h1>
-          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-500">{t("products_intro")}</p>
+          <h1 className="font-display text-[clamp(2.125rem,1.5rem+2.4vw,3.75rem)] leading-[1.02] tracking-[-0.015em]">{t("products_title")}</h1>
+          <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-ink-500">{t("products_intro")}</p>
         </Reveal>
       </section>
+      {pkg ? <PackageStrip product={pkg} label={t("package_banner_label")} t={t} /> : null}
       <div className="container-site section pt-10">
         <ShopView products={products.map(toShop)} />
       </div>

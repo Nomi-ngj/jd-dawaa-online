@@ -59,3 +59,8 @@
 - Still open: Next.js 16 upgrade (npm audit reports PostCSS inside Next 15; it only reads our own CSS at build time) and a stricter script policy (CSP nonces instead of 'unsafe-inline').
 - Limits on repeated attempts are kept in memory: a restart resets them, and several server processes would count separately.
 - `data/jd.db` holds the email keys: keep backups private.
+
+## UI refresh (24 Dec 2026)
+- Home "Our best sellers" shows products switched on as Best seller in Admin → Products: 4, or 8 when eight or more are on.
+- Suggestions never mix men's vitality products with other products; packages suggest nothing to buy with them.
+- Some products share one picture and need their own photo: Malkangni + Coriander, Castor + Clove, Taramira + Kesudraz, Flaxseed + Pure Oils Collection, King Power Majoon + Vitality Kit.
