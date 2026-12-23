@@ -198,7 +198,7 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "start_shopping": "Start Shopping",
     "remove_item": "Remove {name}",
     "subtotal": "Subtotal",
-    "delivery_at_checkout": "Delivery calculated at checkout. Cash on Delivery available.",
+    "delivery_at_checkout": "Delivery charge depends on your city and is shown at checkout. Cash on Delivery available.",
     "view_cart": "View Cart",
     "checkout": "Checkout",
     "free_delivery_add_more": "Add {amount} more for free delivery",
@@ -318,7 +318,8 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "placing_order": "Placing order…",
     "place_order": "Place Order",
     "pay_on_delivery": "Pay on delivery",
-    "genuine_100": "100% genuine"
+    "genuine_100": "100% genuine",
+    "delivery_by_city": "Depends on your city"
 } },
   { id: "about", label: "About page", texts: {
     "about_title": "Rooted in Tradition, Made with Care",
@@ -615,7 +616,7 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "policy_delivery": "Delivery",
     "policy_delivery_1": "We deliver to all cities and most towns across Pakistan through trusted courier partners.",
     "policy_delivery_2": "Orders are usually dispatched within 24 hours (working days) and delivered in 2–5 working days.",
-    "policy_delivery_3": "Delivery is free on orders above {free_over}. Otherwise a flat delivery charge of {fee} applies.",
+    "policy_delivery_3": "Delivery is free on orders above {free_over}. Below that, the charge depends on your city (usually {fee}) and is shown at checkout before you order.",
     "policy_payment": "Payment",
     "policy_payment_1": "You can pay by {payment_methods}.",
     "policy_payment_2": "If you choose a mobile wallet or bank transfer, we'll share the account details on WhatsApp after you order.",

@@ -321,6 +321,21 @@ async function init(client: Client) {
     }
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:payment-texts', '1')");
   }
+  // one-time: delivery texts now say the charge depends on the city
+  const cityTexts = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:city-delivery-texts'");
+  if (!cityTexts.rows.length) {
+    // the starting FAQ answer, if the owner hasn't rewritten it
+    const faq = await client.execute("SELECT data FROM content WHERE kind = 'faqs' AND slug = 'all'");
+    const data = String(faq.rows[0]?.data ?? "");
+    if (data.includes("Delivery is free on orders above {free_over}. Otherwise a flat {fee} applies.")) {
+      await client.execute({ sql: "UPDATE content SET data = ? WHERE kind = 'faqs' AND slug = 'all'", args: [data.replace("Delivery is free on orders above {free_over}. Otherwise a flat {fee} applies.", "Delivery is free on orders above {free_over}. Below that, the charge depends on your city (usually {fee}); you see it at checkout before ordering.")] });
+    }
+    const was: Record<string, string> = {"faq_delivery_2_answer": "{free_over} سے زائد کے آرڈر پر ڈیلیوری مفت ہے۔ ورنہ {fee}۔", "delivery_at_checkout": "ڈیلیوری چارجز چیک آؤٹ پر طے ہوں گے۔ کیش آن ڈیلیوری دستیاب ہے۔", "policy_delivery_3": "{free_over} سے زائد کے آرڈر پر ڈیلیوری مفت ہے۔ ورنہ {fee} ڈیلیوری چارج لگتا ہے۔"};
+    for (const [key, value] of Object.entries(was)) {
+      await client.execute({ sql: "UPDATE texts SET value = ? WHERE key = ? AND lang = 'ur' AND value = ?", args: [URDU[key as keyof typeof URDU] as string, key, value] });
+    }
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:city-delivery-texts', '1')");
+  }
   // one-time: a 1.1 MB product photo now has a 20 KB copy; only that exact path is changed
   const webp = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:webp-images'");
   if (!webp.rows.length) {

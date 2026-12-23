@@ -125,6 +125,67 @@ function Preview({ theme, palette, label }: { theme: ThemeSettings; palette: Pal
   );
 }
 
+/** Cities with their own delivery charge. Renaming a city keeps its charge. */
+function CityFees({ s, setS }: { s: SiteSettings; setS: React.Dispatch<React.SetStateAction<SiteSettings>> }) {
+  const [filter, setFilter] = useState("");
+  const fees = s.store.cityFees ?? {};
+  const update = (cities: string[], cityFees: Record<string, number>) => setS((x) => ({ ...x, catalog: { ...x.catalog, cities }, store: { ...x.store, cityFees } }));
+  const rename = (i: number, name: string) => {
+    const old = s.catalog.cities[i];
+    const next = { ...fees };
+    if (old in next) {
+      next[name] = next[old];
+      delete next[old];
+    }
+    update(s.catalog.cities.map((c, j) => (j === i ? name : c)), next);
+  };
+  const setFee = (city: string, v: string) => {
+    const next = { ...fees };
+    if (v.trim() === "") delete next[city];
+    else next[city] = Math.max(0, Number(v) || 0);
+    update(s.catalog.cities, next);
+  };
+  const remove = (i: number) => {
+    const next = { ...fees };
+    delete next[s.catalog.cities[i]];
+    update(s.catalog.cities.filter((_, j) => j !== i), next);
+  };
+  const q = filter.trim().toLowerCase();
+  return (
+    <div className="space-y-3">
+      <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Find a city…" aria-label="Find a city" className="input max-w-xs" />
+      <div className="grid grid-cols-[1fr_140px_auto] items-center gap-x-3 gap-y-2 text-sm">
+        <span className="text-xs font-medium text-ink-500">City</span>
+        <span className="text-xs font-medium text-ink-500">Delivery (Rs.)</span>
+        <span />
+        {s.catalog.cities.map((c, i) =>
+          q && !c.toLowerCase().includes(q) ? null : (
+            <div key={i} className="contents">
+              <input value={c} onChange={(e) => rename(i, e.target.value)} aria-label={`City ${i + 1} name`} className="input" />
+              <input
+                type="number"
+                min={0}
+                inputMode="numeric"
+                value={c in fees ? fees[c] : ""}
+                placeholder={String(s.store.deliveryFee)}
+                onFocus={(e) => e.currentTarget.select()}
+                onChange={(e) => setFee(c, e.target.value)}
+                aria-label={`Delivery charge for ${c || "this city"} (empty = standard)`}
+                className="input"
+              />
+              <button type="button" onClick={() => remove(i)} aria-label={`Remove ${c}`} className="h-11 rounded-xl border border-ink-200 px-3 text-sm text-danger">Remove</button>
+            </div>
+          ),
+        )}
+      </div>
+      <button type="button" onClick={() => { setFilter(""); update([...s.catalog.cities, ""], fees); }} className={btnClass("secondary", "md")}>
+        <Icon name="plus" size={16} /> Add a city
+      </button>
+      <p className="text-xs text-ink-500">{Object.keys(fees).length} of {s.catalog.cities.length} cities have their own charge; the rest (and &ldquo;Other&rdquo;) pay the standard charge.</p>
+    </div>
+  );
+}
+
 export function SettingsForm({ initial, products = [], images = [] }: { initial: SiteSettings; products?: { slug: string; name: string; active: boolean; category?: string }[]; images?: string[] }) {
   const router = useRouter();
   const [s, setS] = useState<SiteSettings>(initial);
@@ -436,8 +497,8 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
                   <button type="button" onClick={() => set("catalog", { tags: [...s.catalog.tags, { tag: "", label: "" }] })} className={btnClass("secondary", "md")}><Icon name="plus" size={16} /> Add a health concern</button>
                 </div>
               </Section>
-              <Section title="Cities" sub="One per line, in English, for checkout and consultation forms. 'Other' is always added at the end. Translate names in Translations → Cities.">
-                <textarea value={s.catalog.cities.join("\n")} onChange={(e) => set("catalog", { cities: e.target.value.split("\n") })} rows={10} className="input !h-auto py-2.5" aria-label="Cities, one per line" />
+              <Section title="Cities and delivery charges" sub={`City names in English for checkout and consultation forms ("Other" is always added at the end). Leave a charge empty to use the standard ${s.store.deliveryFee ? "Rs. " + s.store.deliveryFee.toLocaleString("en-PK") : "charge"} from Delivery & points. Orders above Rs. ${s.store.freeDeliveryOver.toLocaleString("en-PK")} are free everywhere. Translate names in Translations → Cities.`}>
+                <CityFees s={s} setS={setS} />
               </Section>
               <Section title="Payment methods" sub="Turn methods on or off and change what customers read. Translate in Translations → Payment methods.">
                 <div className="space-y-4">

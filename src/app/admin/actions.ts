@@ -234,6 +234,12 @@ export async function saveSettingsAction(json: string) {
   s.catalog.tags = tags;
   s.catalog.cities = [...new Set((Array.isArray(s.catalog.cities) ? s.catalog.cities : []).map((c) => String(c).trim().slice(0, 40)).filter((c) => c && c.toLowerCase() !== "other"))];
   if (!s.catalog.cities.length) return { error: "Add at least one city" };
+  // delivery charge per city: only for cities in the list, whole rupees
+  const fees: Record<string, number> = {};
+  for (const [city, fee] of Object.entries(s.store.cityFees ?? {})) {
+    if (s.catalog.cities.includes(city) && Number.isFinite(Number(fee))) fees[city] = num(fee, 0, 100_000);
+  }
+  s.store.cityFees = fees;
   const ids = ["cod", "jazzcash", "easypaisa", "bank"] as const;
   s.catalog.payments = ids.map((id) => {
     const m = s.catalog.payments.find((x) => x.id === id) ?? DEFAULT_SETTINGS.catalog.payments.find((x) => x.id === id)!;

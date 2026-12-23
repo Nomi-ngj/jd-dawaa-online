@@ -297,7 +297,7 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
       redeemed = Math.floor(input.redeemPoints);
     }
     const discount = pointsValue(redeemed);
-    const delivery = deliveryFor(subtotal);
+    const delivery = deliveryFor(subtotal, input.city); // the charge for the delivery city
     const total = subtotal - discount + delivery;
     const earned = pointsFor(subtotal - discount);
     const pointsStatus = input.customerId ? "claimed" : earned > 0 ? "unclaimed" : "none";

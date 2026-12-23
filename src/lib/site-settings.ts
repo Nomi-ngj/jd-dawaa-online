@@ -67,7 +67,11 @@ export type SiteSettings = {
     review: string; // Product review — {product} is replaced
     formNote: string; // shown above the private consultation forms
   };
-  store: { freeDeliveryOver: number; deliveryFee: number };
+  store: {
+    freeDeliveryOver: number;
+    deliveryFee: number; // standard charge: cities without their own charge, and "Other"
+    cityFees: Record<string, number>; // delivery charge per city (English city name → Rs.)
+  };
   loyalty: { enabled: boolean; pointsPerRupee: number; pointValue: number; minRedeem: number; maxShare: number };
   seo: {
     siteUrl: string; // e.g. https://jddawaa.pk — used for links Google and WhatsApp previews see
@@ -202,7 +206,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     youtube: "",
     tiktok: "",
   },
-  store: { freeDeliveryOver: 2000, deliveryFee: 200 },
+  store: { freeDeliveryOver: 2000, deliveryFee: 200, cityFees: {} },
   loyalty: { enabled: true, pointsPerRupee: 1, pointValue: 0.1, minRedeem: 500, maxShare: 0.5 },
   seo: { siteUrl: "", shareImage: "/images/jd-hero-oils-lineup.jpg", indexing: true },
   analytics: { enabled: true, ga4: "", metaPixel: "", tiktokPixel: "" },

@@ -13,7 +13,7 @@
   "policy_delivery": "Delivery",
   "policy_delivery_1": "We deliver to all cities and most towns across Pakistan through trusted courier partners.",
   "policy_delivery_2": "Orders are usually dispatched within 24 hours (working days) and delivered in 2–5 working days.",
-  "policy_delivery_3": "Delivery is free on orders above {free_over}. Otherwise a flat delivery charge of {fee} applies.",
+  "policy_delivery_3": "Delivery is free on orders above {free_over}. Below that, the charge depends on your city (usually {fee}) and is shown at checkout before you order.",
   "policy_payment": "Payment",
   "policy_payment_1": "You can pay by {payment_methods}.",
   "policy_payment_2": "If you choose a mobile wallet or bank transfer, we'll share the account details on WhatsApp after you order.",

@@ -17,9 +17,18 @@ export function formatPrice(n: number) {
   return "Rs. " + Math.round(n).toLocaleString("en-PK");
 }
 
-export function deliveryFor(subtotal: number) {
-  const { freeDeliveryOver, deliveryFee } = S().store;
-  return subtotal >= freeDeliveryOver || subtotal === 0 ? 0 : deliveryFee;
+/** Delivery charge: free above the limit, else the city's own charge (Admin → Catalog → Cities), else the standard charge. */
+export function deliveryFor(subtotal: number, city?: string) {
+  const { freeDeliveryOver, deliveryFee, cityFees } = S().store;
+  if (subtotal >= freeDeliveryOver || subtotal === 0) return 0;
+  const own = city ? cityFees?.[city] : undefined;
+  return typeof own === "number" ? own : deliveryFee;
+}
+
+/** False while the charge still depends on a city the visitor hasn't chosen (some cities have their own charge). */
+export function deliveryKnown(subtotal: number, city?: string) {
+  const { freeDeliveryOver, cityFees } = S().store;
+  return Boolean(city) || subtotal >= freeDeliveryOver || subtotal === 0 || !Object.keys(cityFees ?? {}).length;
 }
 
 export type Category = CategorySetting;

@@ -31,6 +31,9 @@
 - Footer and policy texts list only the payment methods switched on; a switched-off method can't be ordered
 - Picture uploads checked by their real content, not just the file name
 
+## Delivery charge per city (23 Dec)
+- Each city can have its own delivery charge (Admin → Catalog); checkout updates the charge and total as soon as the city is chosen, and the order is charged the same on the server
+
 ## Owner settings still needed (from the admin report)
 - Email: add RESEND_API_KEY (or SMTP settings) to `.env` yourself, then remove EMAIL_TEST_TO so emails go to customers, not your Gmail
 - Website address in Admin → Search engines

@@ -102,7 +102,7 @@ export const SEED_FAQS: FaqGroup[] = [
     group: "Delivery",
     items: [
       { q: "How long does delivery take?", a: "Usually 2–5 working days across Pakistan. Major cities are often faster." },
-      { q: "How much is delivery?", a: "Delivery is free on orders above {free_over}. Otherwise a flat {fee} applies." },
+      { q: "How much is delivery?", a: "Delivery is free on orders above {free_over}. Below that, the charge depends on your city (usually {fee}); you see it at checkout before ordering." },
     ],
   },
   {

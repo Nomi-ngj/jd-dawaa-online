@@ -7,7 +7,7 @@ import { useI18n, useT } from "./I18nProvider";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { track } from "./Analytics";
-import { S, cities, paymentMethods, deliveryFor, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
+import { S, cities, paymentMethods, deliveryFor, deliveryKnown, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
 import { Field } from "./forms";
@@ -16,10 +16,11 @@ import { RollingNumber } from "./motion";
 import { btnClass } from "./ui";
 import { CartSkeleton, FormSkeleton } from "./Skeletons";
 
-function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: number }) {
+function Summary({ compact, discount = 0, city }: { compact?: boolean; discount?: number; city?: string }) {
   const { cart, subtotal } = useStore();
   const t = useT();
-  const delivery = deliveryFor(subtotal);
+  const delivery = deliveryFor(subtotal, city);
+  const known = deliveryKnown(subtotal, city);
   const earn = pointsFor(subtotal - discount);
   return (
     <div className="space-y-4">
@@ -58,12 +59,14 @@ function Summary({ compact, discount = 0 }: { compact?: boolean; discount?: numb
         </AnimatePresence>
         <div className="flex justify-between">
           <dt className="text-ink-500">{t("delivery")}</dt>
-          <dd className="font-medium">{delivery === 0 ? <span className="text-herb-600">{t("free")}</span> : formatPrice(delivery)}</dd>
+          <dd className="font-medium">
+            {!known ? <span className="text-sm text-ink-500">{t("delivery_by_city")}</span> : delivery === 0 ? <span className="text-herb-600">{t("free")}</span> : <RollingNumber value={delivery} format={formatPrice} />}
+          </dd>
         </div>
         <div className="flex justify-between border-t border-ink-200 pt-3 text-lg">
           <dt className="font-semibold">{t("total")}</dt>
           <dd className="font-bold text-brand-500">
-            <RollingNumber value={subtotal - discount + delivery} format={formatPrice} />
+            <RollingNumber value={subtotal - discount + (known ? delivery : 0)} format={formatPrice} />
           </dd>
         </div>
       </dl>
@@ -149,6 +152,7 @@ export function CheckoutView() {
   const [payment, setPayment] = useState("cod");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [city, setCity] = useState(""); // the delivery charge follows the chosen city
   // one id per checkout, so a double click or a network retry can't make two orders
   const orderKey = useRef(typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const [serverErr, setServerErr] = useState("");
@@ -220,13 +224,13 @@ export function CheckoutView() {
           <span className="flex items-center gap-2">
             <Icon name="cart" size={18} /> {showSummary ? t("hide_order_summary") : t("show_order_summary")}
           </span>
-          <span className="text-brand-500">{formatPrice(subtotal - discount + deliveryFor(subtotal))}</span>
+          <span className="text-brand-500">{formatPrice(subtotal - discount + (deliveryKnown(subtotal, city) ? deliveryFor(subtotal, city) : 0))}</span>
         </button>
         <AnimatePresence initial={false}>
           {showSummary ? (
             <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
               <div className="p-4 pt-0">
-                <Summary discount={discount} />
+                <Summary discount={discount} city={city} />
               </div>
             </motion.div>
           ) : null}
@@ -275,7 +279,7 @@ export function CheckoutView() {
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("city")} name="city" required error={errors.city}>
-              <select id="city" name="city" className="input" defaultValue="">
+              <select id="city" name="city" className="input" value={city} onChange={(e) => setCity(e.target.value)}>
                 <option value="" disabled>
                   {t("select_your_city")}
                 </option>
@@ -321,7 +325,7 @@ export function CheckoutView() {
       <aside className="h-fit space-y-5 rounded-2xl border border-ink-200 bg-white p-6 lg:sticky lg:top-32">
         <h2 className="hidden font-display text-xl font-semibold lg:block">{t("your_order")}</h2>
         <div className="hidden lg:block">
-          <Summary discount={discount} />
+          <Summary discount={discount} city={city} />
         </div>
         {serverErr ? <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{serverErr}</p> : null}
         <button disabled={submitting} className={btnClass("primary", "lg", "w-full")}>

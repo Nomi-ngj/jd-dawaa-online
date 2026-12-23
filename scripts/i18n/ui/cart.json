@@ -13,7 +13,7 @@
   "start_shopping": "Start Shopping",
   "remove_item": "Remove {name}",
   "subtotal": "Subtotal",
-  "delivery_at_checkout": "Delivery calculated at checkout. Cash on Delivery available.",
+  "delivery_at_checkout": "Delivery charge depends on your city and is shown at checkout. Cash on Delivery available.",
   "view_cart": "View Cart",
   "checkout": "Checkout",
   "free_delivery_add_more": "Add {amount} more for free delivery",
