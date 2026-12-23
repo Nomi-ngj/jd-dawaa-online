@@ -7,7 +7,7 @@ import { SEED_CONCERNS, SEED_FAQS, SEED_POSTS } from "./seed-content";
 
 declare global {
   // eslint-disable-next-line no-var
-  var __jdDb: { client: Client; ready: Promise<void> } | undefined;
+  var __jdDb: { client: Client; ready: Promise<void>; schema?: string } | undefined;
 }
 
 const SCHEMA = [
@@ -406,20 +406,31 @@ async function insertProducts(client: Client, list: SeedProduct[], active: boole
   }
 }
 
+/*
+ * Fingerprint of the start-up code. `npm run dev` keeps the connection across code updates, so after a
+ * `git pull` new columns would be missing ("no column named …"). A different fingerprint runs setUp again.
+ */
+const CODE_STAMP = `${MIGRATIONS.map((m) => `${m.table}.${m.column}`).join(",")}|${setUp.toString().length}`;
+
 export async function getDb(): Promise<Client> {
+  if (global.__jdDb && global.__jdDb.schema !== CODE_STAMP) {
+    const { client } = global.__jdDb;
+    global.__jdDb = { client, schema: CODE_STAMP, ready: setUp(client, (process.env.DATABASE_URL || "file:./data/jd.db").startsWith("file:")) };
+  }
   if (!global.__jdDb) {
     const client = createClient({
       url: process.env.DATABASE_URL || "file:./data/jd.db",
       authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
     });
     const url = process.env.DATABASE_URL || "file:./data/jd.db";
-    global.__jdDb = { client, ready: setUp(client, url.startsWith("file:")) };
+    global.__jdDb = { client, schema: CODE_STAMP, ready: setUp(client, url.startsWith("file:")) };
   }
+  const db = global.__jdDb;
   try {
-    await global.__jdDb.ready;
+    await db.ready;
   } catch (e) {
     global.__jdDb = undefined;
     throw e;
   }
-  return global.__jdDb.client;
+  return db.client;
 }
