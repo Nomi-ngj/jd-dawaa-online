@@ -68,8 +68,9 @@ GitHub runs the first two on every push (`.github/workflows/ci.yml`).
 
 - **A colour or font:** Admin → Appearance & Settings → Look. Every page uses the theme colours, nothing else.
 - **Shop name, logo letters:** Admin → Appearance & Settings → Contact → Shop name.
-- **Categories, health concerns, cities, payment methods:** Admin → Appearance & Settings → Catalog.
-- **Delivery charge per city:** Admin → Appearance & Settings → Catalog → Cities and delivery charges (empty = the standard charge from Delivery & points; the free-delivery limit applies to every city).
+- **Categories, health concerns:** Admin → Appearance & Settings → Catalog.
+- **Payment methods:** Admin → Appearance & Settings → Delivery, payment & points.
+- **Delivery charge per city:** Admin → Appearance & Settings → Delivery, payment & points → Cities and delivery charges (empty = the standard charge; the free-delivery limit applies to every city).
 - **Page pictures, About numbers, hakeem photo, Men's Vitality featured product:** Admin → Appearance & Settings → Pages & pictures.
 - **Articles, remedies, questions page:** Admin → Articles / Remedies / Questions (add, edit, hide, delete).
 - **Reviews and star ratings:** Admin → Reviews (real reviews only).

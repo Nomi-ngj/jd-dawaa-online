@@ -14,7 +14,7 @@ const TABS = [
   { id: "home", label: "Home page" },
   { id: "contact", label: "Contact" },
   { id: "whatsapp", label: "WhatsApp" },
-  { id: "store", label: "Delivery & points" },
+  { id: "store", label: "Delivery, payment & points" },
   { id: "catalog", label: "Catalog" },
   { id: "pages", label: "Pages & pictures" },
 ] as const;
@@ -431,7 +431,24 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
               <Section title="Delivery">
                 <div className="grid gap-4 md:grid-cols-2">
                   <Text type="number" label="Free delivery on orders above (Rs.)" value={s.store.freeDeliveryOver} onChange={(v) => set("store", { freeDeliveryOver: Number(v) })} />
-                  <Text type="number" label="Delivery charge below that (Rs.)" value={s.store.deliveryFee} onChange={(v) => set("store", { deliveryFee: Number(v) })} />
+                  <Text type="number" label="Standard delivery charge below that (Rs.)" value={s.store.deliveryFee} onChange={(v) => set("store", { deliveryFee: Number(v) })} />
+                </div>
+              </Section>
+              <Section title="Cities and delivery charges" sub={`City names in English for checkout and consultation forms ("Other" is always added at the end). Leave a charge empty to use the standard charge above (${s.store.deliveryFee ? "Rs. " + s.store.deliveryFee.toLocaleString("en-PK") : "not set"}). Orders above Rs. ${s.store.freeDeliveryOver.toLocaleString("en-PK")} are free everywhere. Translate names in Translations → Cities.`}>
+                <CityFees s={s} setS={setS} />
+              </Section>
+              <Section title="Payment methods" sub="Turn methods on or off and change what customers read. Translate in Translations → Payment methods.">
+                <div className="space-y-4">
+                  {s.catalog.payments.map((m, i) => {
+                    const upd = (patch: Partial<typeof m>) => set("catalog", { payments: s.catalog.payments.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+                    return (
+                      <div key={m.id} className="grid items-end gap-3 md:grid-cols-[auto_1fr_2fr]">
+                        <label className="flex h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.enabled} onChange={(e) => upd({ enabled: e.target.checked })} className="h-4 w-4" /> On</label>
+                        <Text label={`Name (${m.id})`} value={m.name} onChange={(v) => upd({ name: v })} />
+                        <Text label="Note under it" value={m.note} onChange={(v) => upd({ note: v })} />
+                      </div>
+                    );
+                  })}
                 </div>
               </Section>
               <Section title="Loyalty points" sub={`Example with these rules: a Rs. 2,000 order earns ${Math.floor(2000 * s.loyalty.pointsPerRupee).toLocaleString()} points, worth Rs. ${Math.floor(2000 * s.loyalty.pointsPerRupee * s.loyalty.pointValue).toLocaleString()} off a later order.`}>
@@ -495,23 +512,6 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
                     </div>
                   ))}
                   <button type="button" onClick={() => set("catalog", { tags: [...s.catalog.tags, { tag: "", label: "" }] })} className={btnClass("secondary", "md")}><Icon name="plus" size={16} /> Add a health concern</button>
-                </div>
-              </Section>
-              <Section title="Cities and delivery charges" sub={`City names in English for checkout and consultation forms ("Other" is always added at the end). Leave a charge empty to use the standard ${s.store.deliveryFee ? "Rs. " + s.store.deliveryFee.toLocaleString("en-PK") : "charge"} from Delivery & points. Orders above Rs. ${s.store.freeDeliveryOver.toLocaleString("en-PK")} are free everywhere. Translate names in Translations → Cities.`}>
-                <CityFees s={s} setS={setS} />
-              </Section>
-              <Section title="Payment methods" sub="Turn methods on or off and change what customers read. Translate in Translations → Payment methods.">
-                <div className="space-y-4">
-                  {s.catalog.payments.map((m, i) => {
-                    const upd = (patch: Partial<typeof m>) => set("catalog", { payments: s.catalog.payments.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
-                    return (
-                      <div key={m.id} className="grid items-end gap-3 md:grid-cols-[auto_1fr_2fr]">
-                        <label className="flex h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.enabled} onChange={(e) => upd({ enabled: e.target.checked })} className="h-4 w-4" /> On</label>
-                        <Text label={`Name (${m.id})`} value={m.name} onChange={(v) => upd({ name: v })} />
-                        <Text label="Note under it" value={m.note} onChange={(v) => upd({ note: v })} />
-                      </div>
-                    );
-                  })}
                 </div>
               </Section>
             </div>
