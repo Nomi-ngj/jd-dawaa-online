@@ -374,6 +374,17 @@ async function init(client: Client) {
     }
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:site-url', '1')");
   }
+  // one-time: the shop is called Jadeed Dawaa (JD already stands for it), so "JD Dawaa" goes from the saved texts and settings too
+  const brand = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:jadeed-dawaa'");
+  if (!brand.rows.length) {
+    const names = [["JD DAWAA", "JADEED DAWAA"], ["JD Dawaa Online", "Jadeed Dawaa"], ["JD Dawaa", "Jadeed Dawaa"], ["جے ڈی دوا آن لائن", "جدید دوا"], ["جے ڈی دوا", "جدید دوا"]];
+    for (const [was, now] of names) {
+      await client.execute({ sql: "UPDATE texts SET value = REPLACE(value, ?1, ?2) WHERE instr(value, ?1)", args: [was, now] });
+      await client.execute({ sql: "UPDATE content SET data = REPLACE(data, ?1, ?2) WHERE instr(data, ?1)", args: [was, now] });
+      await client.execute({ sql: "UPDATE settings SET value = REPLACE(value, ?1, ?2) WHERE key = 'site' AND instr(value, ?1)", args: [was, now] });
+    }
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:jadeed-dawaa', '1')");
+  }
   // one-time: a 1.1 MB product photo now has a 20 KB copy; only that exact path is changed
   const webp = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:webp-images'");
   if (!webp.rows.length) {

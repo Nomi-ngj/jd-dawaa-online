@@ -17,7 +17,7 @@ export async function saveSeoSettings(form: FormData) {
   await requireAdmin();
   const s = await getSettings(true);
   const url = String(form.get("siteUrl") || "").trim().replace(/\/+$/, "");
-  if (url && !/^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(url)) back("/admin/seo", "error:The website address must look like https://jddawaa.pk (no page path).");
+  if (url && !/^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(url)) back("/admin/seo", "error:The website address must look like https://jadeeddawaa.com (no page path).");
   const image = String(form.get("shareImage") || "").trim();
   if (image && !/^(\/[\w./-]+|https:\/\/\S+)\.(jpe?g|png|webp)$/i.test(image)) back("/admin/seo", "error:The share picture must be a .jpg, .png or .webp, like /images/hero.jpg.");
   s.seo = { siteUrl: url, shareImage: image || "/images/jd-hero-oils-lineup.jpg", indexing: form.get("indexing") === "on" };

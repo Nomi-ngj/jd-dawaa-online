@@ -37,7 +37,7 @@ export default async function SeoPage({ searchParams }: { searchParams: SP }) {
       <form action={saveSeoSettings} className="mb-8 grid gap-5 rounded-2xl border border-ink-200 bg-white p-5 md:grid-cols-2">
         <div>
           <label className="label" htmlFor="siteUrl">Website address</label>
-          <input id="siteUrl" name="siteUrl" className="input" placeholder="https://jddawaa.pk" defaultValue={s.seo.siteUrl} />
+          <input id="siteUrl" name="siteUrl" className="input" placeholder="https://jadeeddawaa.com" defaultValue={s.seo.siteUrl} />
           <p className="mt-1.5 text-xs text-ink-500">The real address once the site is live. Google links, the sitemap and share previews use it. Now: {site}</p>
         </div>
         <div>
@@ -95,7 +95,7 @@ export default async function SeoPage({ searchParams }: { searchParams: SP }) {
               {/* a rough Google result preview */}
               <div className="self-start rounded-xl bg-ink-50 p-4 text-[13px]" dir={L.dir} lang={L.code}>
                 <p className="text-ink-500">{site.replace(/^https?:\/\//, "")} › {L.code}{p.path === "/" ? "" : p.path.replace("/", " › ")}</p>
-                <p className="mt-1 text-[17px] leading-snug text-[#1a0dab]">{(title || base[`seo_${p.id}_title`] || p.title) + (p.id === "home" ? "" : " | JD Dawaa Online")}</p>
+                <p className="mt-1 text-[17px] leading-snug text-[#1a0dab]">{(title || base[`seo_${p.id}_title`] || p.title) + (p.id === "home" ? "" : ` | ${s.brand.name}`)}</p>
                 <p className="mt-1 line-clamp-2 text-ink-600">{desc || base[`seo_${p.id}_description`] || p.description}</p>
                 {title.length > 60 ? <p className="mt-2 text-xs text-brand-600">Title is {title.length} letters; Google may cut it.</p> : null}
                 {desc.length > 160 ? <p className="mt-1 text-xs text-brand-600">Description is {desc.length} letters; Google may cut it.</p> : null}

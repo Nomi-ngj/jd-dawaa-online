@@ -75,7 +75,7 @@ export function EmailSettingsForm({ c, adminEmail }: { c: EmailView; adminEmail:
             <option value="smtp">SMTP (e.g. Gmail with an App Password)</option>
           </select>
         </label>
-        <div className={mode === "outbox" ? "hidden" : ""}><Field label="From" name="from" defaultValue={c.from} placeholder="JD Dawaa <hello@yourdomain.com>" hint={mode === "resend" ? "Use an address on a domain you verified at Resend." : "Usually the same address as the SMTP user."} /></div>
+        <div className={mode === "outbox" ? "hidden" : ""}><Field label="From" name="from" defaultValue={c.from} placeholder="Jadeed Dawaa <hello@yourdomain.com>" hint={mode === "resend" ? "Use an address on a domain you verified at Resend." : "Usually the same address as the SMTP user."} /></div>
         <div className={only("resend")}><Field label="Resend API key" name="resendKey" type="password" autoComplete="off" placeholder={c.keySaved ? `Saved (${c.keySaved}). Type to replace.` : "re_…"} /></div>
         <div className={only("smtp")}>
         <div className="grid gap-4 md:grid-cols-[2fr_1fr]">

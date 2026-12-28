@@ -25,12 +25,12 @@ const NAV = [
 export function Logo({ light, compact }: { light?: boolean; compact?: boolean }) {
   const t = useT();
   return (
-    <Link href="/" className="group flex items-center gap-3">
+    <Link href="/" className="group flex items-center gap-2 sm:gap-3">
       <span aria-hidden className={`grid place-items-center rounded-full border transition-[width,height] duration-300 ${compact ? "h-9 w-9" : "h-11 w-11"} font-display text-[17px] italic transition-colors ${light ? "border-ink-0/40 text-ink-0" : "border-gold-500/70 text-ink-800"}`}>
         {S().brand.initials}
       </span>
       <span className="flex flex-col leading-none">
-        <span className={`font-display text-[21px] tracking-[0.01em] ${light ? "text-ink-0" : "text-ink-800"}`}>{t("brand_short")}</span>
+        <span className={`whitespace-nowrap font-display text-[18px] tracking-[0.01em] sm:text-[21px] ${light ? "text-ink-0" : "text-ink-800"}`}>{t("brand_short")}</span>
         <span className={`mt-1 hidden overflow-hidden text-[11px] tracking-[0.14em] transition-[max-height,opacity] duration-300 sm:block ${compact ? "max-h-0 opacity-0" : "max-h-4 opacity-100"} ${light ? "text-ink-0/60" : "text-ink-500"}`}>{t("logo_tagline")}</span>
       </span>
       <span className="sr-only">{t("nav_home")}</span>

@@ -74,7 +74,7 @@ export type SiteSettings = {
   };
   loyalty: { enabled: boolean; pointsPerRupee: number; pointValue: number; minRedeem: number; maxShare: number };
   seo: {
-    siteUrl: string; // e.g. https://jddawaa.pk — used for links Google and WhatsApp previews see
+    siteUrl: string; // e.g. https://jadeeddawaa.com — used for links Google and WhatsApp previews see
     shareImage: string; // picture shown when a page is shared
     indexing: boolean; // off = ask search engines not to list the site (for a test copy)
   };
@@ -211,7 +211,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   loyalty: { enabled: true, pointsPerRupee: 1, pointValue: 0.1, minRedeem: 500, maxShare: 0.5 },
   seo: { siteUrl: "", shareImage: "/images/jd-hero-oils-lineup.jpg", indexing: true },
   analytics: { enabled: true, ga4: "", metaPixel: "", tiktokPixel: "" },
-  brand: { name: "JD Dawaa Online", short: "JD Dawaa", initials: "JD" },
+  brand: { name: "Jadeed Dawaa", short: "Jadeed Dawaa", initials: "JD" },
   catalog: {
     categories: [
       { slug: "herbal-oils", name: "Herbal Oils", blurb: "Pure, cold-pressed oils for hair, skin and everyday wellness — bottled the traditional way.", image: "/images/jd-hero-oils-lineup.jpg" },

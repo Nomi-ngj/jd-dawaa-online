@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/settings";
 import { requireAdmin } from "@/lib/auth";
 import { listConsultations } from "@/lib/queries";
 import { Card, PageTitle, StatusPill, fmtDate } from "../../ui";
@@ -9,6 +10,7 @@ export const metadata = { title: "Consultations" };
 
 export default async function ConsultationsPage() {
   await requireAdmin();
+  const brand = (await getSettings()).brand.name;
   const list = await listConsultations();
   return (
     <>
@@ -34,7 +36,7 @@ export default async function ConsultationsPage() {
                 {c.description ? <p className="mt-1 whitespace-pre-wrap text-sm text-ink-600">{c.description}</p> : null}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500">
                   <span>Prefers {c.contactMethod}{c.preferredTime ? ` • ${c.preferredTime}` : ""} • {fmtDate(c.createdAt)}</span>
-                  <a href={`https://wa.me/${intl}?text=${encodeURIComponent(`Assalam o Alaikum ${c.name}, this is JD Dawaa Online regarding your consultation request.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-whatsapp px-3 py-1.5 font-semibold text-whatsapp-ink"><WhatsAppIcon size={14} /> WhatsApp</a>
+                  <a href={`https://wa.me/${intl}?text=${encodeURIComponent(`Assalam o Alaikum ${c.name}, this is ${brand} regarding your consultation request.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-whatsapp px-3 py-1.5 font-semibold text-whatsapp-ink"><WhatsAppIcon size={14} /> WhatsApp</a>
                 </div>
               </Card>
             );

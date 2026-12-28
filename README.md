@@ -1,6 +1,6 @@
-# JD Dawaa Online
+# Jadeed Dawaa
 
-E-commerce website for JD Dawaa Online — herbal oils, Unani syrups and hakeemi remedies.
+E-commerce website for Jadeed Dawaa — herbal oils, Unani syrups and hakeemi remedies.
 
 Built with **Next.js 15 (App Router)**, **Tailwind CSS v4**, **Framer Motion**, and a **SQLite / libSQL** database.
 

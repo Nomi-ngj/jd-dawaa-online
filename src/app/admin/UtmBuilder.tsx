@@ -58,7 +58,7 @@ export function UtmBuilder({ site }: { site: string }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3 rounded-xl bg-ink-50 p-3">
-        <code className="min-w-0 flex-1 break-all text-xs">{link || "Enter a full page address, like https://jddawaa.pk/en/shop"}</code>
+        <code className="min-w-0 flex-1 break-all text-xs">{link || "Enter a full page address, like https://jadeeddawaa.com/en/shop"}</code>
         <button type="button" disabled={!link} onClick={() => navigator.clipboard.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })} className="h-10 rounded-xl bg-ink-800 px-4 text-sm font-semibold text-white disabled:opacity-50">
           {copied ? "Copied" : "Copy link"}
         </button>

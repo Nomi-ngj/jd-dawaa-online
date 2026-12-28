@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/settings";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,12 +12,13 @@ import { WhatsAppIcon } from "@/components/Icon";
 
 export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
+  const brand = (await getSettings()).brand.name;
   const { id } = await params;
   const o = await getOrderById(Number(id));
   if (!o) notFound();
   const events = await getOrderEvents(o.id);
   const intl = o.phone.replace(/\D/g, "").replace(/^0/, "92");
-  const msg = `Assalam o Alaikum ${o.name}, this is JD Dawaa Online about your order ${o.orderNo} (${formatPrice(o.total)}). Your order status: ${o.status}.${o.trackingNo ? ` Tracking #: ${o.trackingNo} (${o.courier ?? ""}).` : ""}`;
+  const msg = `Assalam o Alaikum ${o.name}, this is ${brand} about your order ${o.orderNo} (${formatPrice(o.total)}). Your order status: ${o.status}.${o.trackingNo ? ` Tracking #: ${o.trackingNo} (${o.courier ?? ""}).` : ""}`;
   return (
     <>
       <Link href="/admin/orders" className="mb-4 inline-block text-sm font-semibold text-herb-600">← All orders</Link>
