@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # One-time setup of a fresh Ubuntu server for the shop. Run as root, safe to run again:
-#   bash setup.sh yourdomain.com
+#   bash setup.sh yourdomain.com            the shop's real address
+#   bash setup.sh otherdomain.com temporary  a stand-in address, kept out of Google
+# To move the shop to another address later, point that domain here and run it again with the new name.
 set -Eeuo pipefail
 DOMAIN="${1:-}"
 [ "$(id -u)" = 0 ] || { echo "Run this as root."; exit 1; }
 [[ "$DOMAIN" =~ ^([a-z0-9-]+\.)+[a-z]{2,}$ ]] || { echo "Usage: bash setup.sh yourdomain.com"; exit 1; }
+case "${2:-}" in
+  "") HIDE="" ;;
+  temporary) HIDE='header X-Robots-Tag "noindex, nofollow"' ;;
+  *) echo "The second word can only be: temporary"; exit 1 ;;
+esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT=/srv/jd
 export DEBIAN_FRONTEND=noninteractive
@@ -90,6 +97,7 @@ grep -q 'import sites/' /etc/caddy/Caddyfile 2>/dev/null || echo 'import sites/*
 cat > /etc/caddy/sites/jd.caddy <<CADDY
 $DOMAIN {
 	encode zstd gzip
+	$HIDE
 	request_body {
 		max_size 12MB
 	}
