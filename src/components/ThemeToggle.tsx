@@ -56,8 +56,9 @@ function applyMode(m: Mode) {
   setTimeout(() => root.classList.remove("theme-switching"), 450);
 }
 
-/** Header button: pick one of six themes and light or dark. Both choices are remembered on this device. */
-export function ThemeToggle({ className = "" }: { className?: string }) {
+/** Header button: pick one of six themes and light or dark. Both choices are remembered on this device.
+ *  `inMenu`: inside the phone menu the choices open below the button at full width (put it in a wrapping flex row). */
+export function ThemeToggle({ className = "", inMenu }: { className?: string; inMenu?: boolean }) {
   const tr = useT();
   const t = S().theme;
   const palettesOn = t.allowPalettes !== false;
@@ -65,6 +66,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const [palette, setPalette] = useState<string>(t.preset);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -97,7 +99,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   const list = swatches();
   return (
-    <div ref={box} className={`relative ${className}`}>
+    <div ref={box} className={`${inMenu ? "contents" : "relative"} ${className}`}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -120,7 +122,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98, transition: { duration: 0.15 } }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute end-0 top-[calc(100%+10px)] z-[260] w-[min(92vw,360px)] origin-top-right rtl:origin-top-left rounded-[var(--radius-card)] border border-ink-200 bg-ink-0 p-5 shadow-[var(--shadow-lift)]"
+            onAnimationComplete={() => inMenu && panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })}
+            ref={panel}
+            className={`rounded-[var(--radius-card)] border border-ink-200 bg-ink-0 ${inMenu ? "ms-3 mt-2 w-[calc(100%-0.75rem)] scroll-mb-4 p-4" : "absolute end-0 top-[calc(100%+10px)] z-[260] w-[min(92vw,360px)] origin-top-right p-5 shadow-[var(--shadow-lift)] rtl:origin-top-left"}`}
             data-lenis-prevent
           >
             <p className="font-display text-[20px] text-ink-800">{tr("theme")}</p>

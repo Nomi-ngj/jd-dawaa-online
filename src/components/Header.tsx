@@ -284,9 +284,9 @@ export function Header() {
                   <Link href={account ? "/account" : "/account/login"} className="flex items-center gap-3"><Icon name="user" size={18} /> {account ? t("my_account_points", { points: account.points.toLocaleString("en-PK") }) : t("sign_in_or_create")}</Link>
                   <Link href="/consult" className="flex items-center gap-3"><Icon name="leaf" size={18} /> {t("book_a_hakeem")}</Link>
                   <Link href="/track-order" className="flex items-center gap-3"><Icon name="truck" size={18} /> {t("track_an_order")}</Link>
-                  <div className="-ms-3 flex items-center gap-1 sm:hidden">
+                  <div className="-ms-3 flex flex-wrap items-center gap-1 sm:hidden">
                     <LanguageSwitch />
-                    <ThemeToggle />
+                    <ThemeToggle inMenu />
                   </div>
                 </motion.li>
               </motion.ul>
