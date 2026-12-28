@@ -1,6 +1,9 @@
 # Runs on every push and pull request. A red result means something below is broken.
 name: Checks
 
+permissions:
+  contents: read
+
 on:
   push:
   pull_request:
@@ -32,3 +35,24 @@ jobs:
           npx --yes wait-on http://localhost:3000/en --timeout 60000
           npm run check:orders -- http://localhost:3000
           npm run check:security -- http://localhost:3000
+
+  # main only, and only after every check above is green
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency: live-shop
+    permissions: {}
+    steps:
+      - name: Put this version live
+        env:
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOST }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$KNOWN" ]; then echo "::notice::No server connected yet, nothing to update."; exit 0; fi
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "jd@${KNOWN%% *}" "$GITHUB_SHA"

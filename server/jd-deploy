@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Puts one version of the shop live. Installed by setup.sh as /usr/local/bin/jd-deploy and started by GitHub
+# over SSH: the GitHub key can run this script and nothing else on the server.
+# Only a commit that is on the main branch is accepted. If the new version doesn't answer, the old one comes back.
+set -Eeuo pipefail
+umask 027
+ROOT="${JD_ROOT:-/srv/jd}"
+REPO="${JD_REPO:-https://github.com/Nomi-ngj/jd-dawaa-online.git}"
+PORT="${JD_PORT:-3000}"
+RESTART="${JD_RESTART:-sudo -n /usr/bin/systemctl restart jd.service}"
+KEEP=3
+
+want="${SSH_ORIGINAL_COMMAND:-${1:-main}}"
+[[ "$want" == main || "$want" =~ ^[0-9a-f]{40}$ ]] || { echo "Refused: send a commit id or 'main'."; exit 2; }
+
+exec 9>"$ROOT/deploy.lock"
+flock -w 1200 9 || { echo "Another update is still running."; exit 3; }
+
+[ -d "$ROOT/repo.git" ] || git clone --quiet --bare "$REPO" "$ROOT/repo.git"
+git -C "$ROOT/repo.git" fetch --quiet --prune "$REPO" "+refs/heads/main:refs/heads/main"
+if [ "$want" = main ]; then sha=$(git -C "$ROOT/repo.git" rev-parse main); else sha=$want; fi
+git -C "$ROOT/repo.git" merge-base --is-ancestor "$sha" main 2>/dev/null || { echo "Refused: $sha is not on main."; exit 2; }
+
+old=$(readlink "$ROOT/current" 2>/dev/null || true)
+new="$ROOT/releases/$(date -u +%Y%m%d%H%M%S)-${sha:0:8}"
+echo "Building ${sha:0:8} (the shop stays open meanwhile)"
+mkdir -p "$new"
+drop() { [ "$(readlink "$ROOT/current" 2>/dev/null || true)" = "$new" ] || rm -rf "$new"; }
+trap 'echo "Update failed. The shop still runs the previous version."; drop' ERR
+git -C "$ROOT/repo.git" archive "$sha" | tar -x -C "$new"
+rm -rf "$new/data"
+ln -s "$ROOT/shared/data" "$new/data"   # orders, uploads and payment screenshots live outside the code
+ln -s "$ROOT/shared/.env" "$new/.env"
+cd "$new"
+export NEXT_TELEMETRY_DISABLED=1
+npm ci --no-audit --no-fund --loglevel=error
+[ -f "$ROOT/shared/data/jd.db" ] && "${JD_BACKUP:-/usr/local/bin/jd-backup}" before-update
+npm run build
+
+healthy() {
+  for _ in $(seq 1 40); do
+    [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://127.0.0.1:$PORT/en")" = 200 ] && return 0
+    sleep 1
+  done
+  return 1
+}
+switch() { ln -sfn "$1" "$ROOT/current.new" && mv -Tf "$ROOT/current.new" "$ROOT/current" && $RESTART; }
+
+trap - ERR
+if switch "$new" && sleep 2 && healthy; then
+  echo "Live: ${sha:0:8}"
+else
+  echo "The new version did not answer."
+  if [ -n "$old" ] && [ -d "$old" ]; then switch "$old" && healthy && echo "The previous version is back."; fi
+  drop
+  exit 1
+fi
+# keep the newest few versions
+ls -1dt "$ROOT"/releases/*/ | tail -n +$((KEEP + 1)) | while read -r d; do
+  [ "${d%/}" = "$(readlink "$ROOT/current")" ] || rm -rf "$d"
+done

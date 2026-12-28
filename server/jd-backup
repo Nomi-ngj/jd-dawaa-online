@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Safe copy of the database (also while orders come in), pictures and payment screenshots.
+# Daily by jd-backup.timer (kept 14 days) and before every update (last 5).
+set -Eeuo pipefail
+umask 077
+ROOT="${JD_ROOT:-/srv/jd}"
+kind="${1:-daily}"
+[[ "$kind" =~ ^[a-z-]+$ ]] || exit 2
+out="$ROOT/backups"
+mkdir -p "$out"
+tmp=$(mktemp -d "$out/.work.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+python3 - "$ROOT/shared/data/jd.db" "$tmp/jd.db" <<'PY'
+import sqlite3, sys
+a = sqlite3.connect(sys.argv[1], timeout=30)
+b = sqlite3.connect(sys.argv[2])
+a.backup(b)
+assert b.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+b.close()
+PY
+for d in uploads payment-proofs; do [ -d "$ROOT/shared/data/$d" ] && cp -a "$ROOT/shared/data/$d" "$tmp/"; done
+name="$out/$kind-$(date -u +%Y%m%d-%H%M%S).tar.gz"
+tar -czf "$name.part" -C "$tmp" .
+mv "$name.part" "$name"
+if [ "$kind" = daily ]; then find "$out" -name 'daily-*.tar.gz' -mtime +14 -delete
+else ls -1t "$out/$kind"-*.tar.gz | tail -n +6 | xargs -r rm -f; fi
+echo "Backup: $name"
