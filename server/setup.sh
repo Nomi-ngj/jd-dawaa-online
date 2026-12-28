@@ -101,10 +101,19 @@ if [ -e $ROOT/current ]; then systemctl restart jd.service; fi
 
 echo "6/7 Web address and https"
 mkdir -p /etc/caddy/sites
-grep -q 'import sites/' /etc/caddy/Caddyfile 2>/dev/null || echo 'import sites/*.caddy' > /etc/caddy/Caddyfile
+# HTTP/3 is off: on some home and mobile connections in Pakistan its large packets get lost, and pages hang after the first one
+cat > /etc/caddy/Caddyfile <<CADDY
+{
+	servers {
+		protocols h1 h2
+	}
+}
+import sites/*.caddy
+CADDY
 cat > /etc/caddy/sites/jd.caddy <<CADDY
 $DOMAIN {
 	encode zstd gzip
+	header Alt-Svc clear
 	$HIDE
 	request_body {
 		max_size 12MB
@@ -117,12 +126,12 @@ www.$DOMAIN {
 CADDY
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
 systemctl enable -q caddy
-systemctl reload-or-restart caddy
+systemctl restart caddy
 
 echo "7/7 Firewall and updates"
 ufw allow OpenSSH >/dev/null
 ufw allow 80/tcp >/dev/null
-ufw allow 443 >/dev/null
+ufw allow 443/tcp >/dev/null
 ufw --force enable >/dev/null
 systemctl enable -q --now fail2ban
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
