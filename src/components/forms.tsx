@@ -6,7 +6,7 @@ import { useState } from "react";
 import { cities } from "@/lib/catalog";
 import { Icon } from "./Icon";
 import { btnClass } from "./ui";
-import { useT, useTm } from "./I18nProvider";
+import { useI18n, useT, useTm } from "./I18nProvider";
 
 async function postJSON(url: string, body: unknown) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -50,22 +50,22 @@ function Success({ title, text }: { title: string; text: string }) {
   );
 }
 
-export function NewsletterForm({ dark }: { dark?: boolean }) {
-  const t = useT();
-  const tm = useTm();
+/** "Get our offers by email", at the bottom of the website. */
+export function OffersForm() {
+  const { t, tm, lang } = useI18n();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [err, setErr] = useState("");
-  if (state === "done") return <p className={`font-medium ${dark ? "text-gold-300" : "text-herb-600"}`}>{t("newsletter_thanks")}</p>;
+  if (state === "done") return <p role="status" className="font-medium text-gold-300">{t("offers_thanks")}</p>;
   return (
     <form
-      className="flex w-full max-w-lg flex-col gap-3 sm:flex-row"
+      className="w-full"
       onSubmit={async (e) => {
         e.preventDefault();
         const d = fd(e.currentTarget);
         setState("loading");
         setErr("");
         try {
-          await postJSON("/api/messages", { name: "Newsletter", phone: d.phone, message: "Subscribe to updates", kind: "newsletter" });
+          await postJSON("/api/offers", { email: d.email, lang });
           setState("done");
         } catch (x) {
           setErr(tm((x as Error).message) || t("error_try_again"));
@@ -73,11 +73,13 @@ export function NewsletterForm({ dark }: { dark?: boolean }) {
         }
       }}
     >
-      <input name="phone" type="tel" required placeholder={t("your_whatsapp_number")} aria-label={t("whatsapp_number")} className={`input flex-1 !rounded-full ${dark ? "!border-ink-0/20 !bg-ink-0/10 !text-ink-0 placeholder:!text-ink-0/50" : ""}`} />
-      <button className={btnClass("primary", "md", dark ? "!bg-ink-0 !text-ink-900 hover:!bg-gold-300 !shadow-none" : "")} disabled={state === "loading"}>
-        {state === "loading" ? t("joining") : t("get_updates")}
-      </button>
-      {err ? <p className="text-sm text-danger">{err}</p> : null}
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <input name="email" type="email" required autoComplete="email" dir="ltr" placeholder={t("your_email")} aria-label={t("your_email")} className="input sm:flex-1 !border-ink-0/25 !bg-ink-0/10 !text-ink-0 placeholder:!text-ink-0/60 rtl:text-right" />
+        <button className={btnClass("primary", "md", "!bg-ink-0 !text-ink-900 hover:!bg-gold-300 !shadow-none")} disabled={state === "loading"}>
+          {state === "loading" ? t("joining") : t("get_offers")}
+        </button>
+      </div>
+      {err ? <p role="alert" className="mt-2 text-sm text-gold-300">{err}</p> : null}
     </form>
   );
 }

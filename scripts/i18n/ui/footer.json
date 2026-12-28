@@ -17,6 +17,11 @@
   "talk_to_us": "Talk to us",
   "footer_copyright": "© {year} Jadeed Dawaa. Herbal products support wellbeing and are not a substitute for medical advice.",
   "footer_payment_methods": "Pay by {payment_methods}",
-  "skip_to_content": "Skip to content"
+  "skip_to_content": "Skip to content",
+  "offers_title": "Get our offers by email",
+  "offers_text": "New oils, kits and discounts. You can stop whenever you like.",
+  "your_email": "Your email",
+  "get_offers": "Get offers",
+  "offers_thanks": "Thank you! We'll email you our next offer."
  }
 }

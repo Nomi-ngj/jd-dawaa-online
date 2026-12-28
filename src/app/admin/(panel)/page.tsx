@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { getStats, getTodo, listOrders, listConsultations } from "@/lib/queries";
+import { offerReminder } from "@/lib/subscribers";
 import { emailMode } from "@/lib/email";
 import { getSettings } from "@/lib/settings";
 import { siteUrl } from "@/lib/site-settings";
@@ -12,7 +13,7 @@ export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   await requireAdmin();
-  const [s, todo, orders, consults, settings, mail] = await Promise.all([getStats(), getTodo(), listOrders(), listConsultations(), getSettings(), emailMode()]);
+  const [s, todo, orders, consults, settings, mail, offers] = await Promise.all([getStats(), getTodo(), listOrders(), listConsultations(), getSettings(), emailMode(), offerReminder()]);
   const live = process.env.NODE_ENV === "production";
   // a live site that still calls itself localhost gives Google and share previews broken links
   const setup = [
@@ -49,6 +50,15 @@ export default async function Dashboard() {
             ))}
           </ul>
         </Card>
+      ) : null}
+      {offers ? (
+        <Link href="/admin/offers" className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-gold-500 bg-white px-5 py-4 hover:shadow-[var(--shadow-card)]">
+          <span className="flex items-center gap-3 text-sm">
+            <Icon name="mail" size={20} className="shrink-0 text-gold-700" />
+            <span><span className="font-semibold text-ink-800">Time to send an offer</span> <span className="block text-ink-500 sm:inline">{offers === 1 ? "1 new customer is" : `${offers} new customers are`} waiting for your offers by email.</span></span>
+          </span>
+          <Icon name="chevronRight" size={18} className="shrink-0 text-ink-400" />
+        </Link>
       ) : null}
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         {waiting.map((c) => (

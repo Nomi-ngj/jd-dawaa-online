@@ -19,6 +19,8 @@
   "privacy_keeping": "How long we keep it",
   "privacy_keeping_1": "Order records are kept for accounting and warranty. Visit counts are deleted after about 13 months.",
   "privacy_rights": "Your choices",
-  "privacy_rights_1": "You can ask us to show, correct or delete your details at any time. Message us on WhatsApp at {phone} or write to {email}."
+  "privacy_rights_1": "You can ask us to show, correct or delete your details at any time. Message us on WhatsApp at {phone} or write to {email}.",
+  "privacy_offers": "Offers by email",
+  "privacy_offers_1": "If you ask for offers, we keep your name and email on our offers list and send them through an email service. We add you only if you ask. To stop, use the link in the email or message us."
  }
 }

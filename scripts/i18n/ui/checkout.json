@@ -43,6 +43,8 @@
   "place_order": "Place Order",
   "pay_on_delivery": "Pay on delivery",
   "genuine_100": "100% genuine",
-  "delivery_by_city": "Depends on your city"
+  "delivery_by_city": "Depends on your city",
+  "offers_checkbox": "Send me offers and new products by email",
+  "offers_need_email": "Add your email to get offers, or untick the offers box"
  }
 }

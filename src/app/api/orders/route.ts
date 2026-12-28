@@ -5,6 +5,7 @@ import { createOrder } from "@/lib/queries";
 import { firstError, orderSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/ratelimit";
 import { currentCustomerId } from "@/lib/customer";
+import { addSubscriber } from "@/lib/subscribers";
 
 export async function POST(req: Request) {
   if (!rateLimit(req, "orders", 6)) return NextResponse.json({ error: "Too many attempts. Please wait a minute and try again." }, { status: 429 });
@@ -14,6 +15,9 @@ export async function POST(req: Request) {
   try {
     const customerId = await currentCustomerId();
     const { orderNo, total, earned } = await createOrder({ ...parsed.data, customerId, redeemPoints: customerId ? parsed.data.redeemPoints : 0 });
+    const { offers, email, firstName, lastName } = parsed.data;
+    // the order is already saved: a problem with the offers list must not look like a failed order
+    if (offers && email) await addSubscriber({ email, firstName, lastName, source: "checkout" }).catch((e) => console.error("offers list", e));
     const res = NextResponse.json({ orderNo, total, earned });
     // lets this browser view the confirmation page for its own order
     res.cookies.set(await orderCookie(orderNo));

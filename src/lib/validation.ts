@@ -17,6 +17,7 @@ export const orderSchema = z.object({
   proofId: z.string().regex(/^[a-z0-9]{24}\.(jpg|png|webp|avif)$/).optional(), // payment screenshot from /api/payment-proof
   phone,
   email: z.union([z.literal(""), z.email()]).optional().nullable().transform((v) => v || null),
+  offers: z.boolean().optional().default(false), // ticked "send me offers by email"
   city: str(2, 60, "Please select your city"),
   area: z.string().trim().max(80).optional().default(""),
   address: str(8, 300, "Please enter your full address"),
@@ -55,6 +56,8 @@ export function firstError(e: z.ZodError) {
 
 export const password = z.string().min(8, "Password must be at least 8 characters").max(100);
 export const emailField = z.email("Please enter a valid email").transform((e) => e.trim().toLowerCase());
+
+export const offersSchema = z.object({ email: emailField, lang: z.string().regex(/^[a-z]{2,8}(-[A-Za-z0-9]{2,8})?$/).optional() });
 
 export const registerSchema = z.object({
   firstName: str(1, 40, "Please enter your first name"),

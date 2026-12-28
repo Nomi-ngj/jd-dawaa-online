@@ -3,6 +3,7 @@ import { S, waLink } from "@/lib/catalog";
 import type { Concern } from "@/lib/content";
 import type { T } from "@/lib/i18n/core";
 import { HideOn } from "./HideOn";
+import { OffersForm } from "./forms";
 import { Icon, WhatsAppIcon } from "./Icon";
 
 export function Footer({ t, concerns }: { t: T; concerns: Pick<Concern, "slug">[] }) {
@@ -31,6 +32,13 @@ export function Footer({ t, concerns }: { t: T; concerns: Pick<Concern, "slug">[
             <WhatsAppIcon size={18} className="text-whatsapp" /> <span dir="ltr">{c.phoneDisplay}</span>
           </a>
         </div>
+      </div>
+      <div className="container-site grid gap-6 border-b border-ink-0/10 py-10 lg:grid-cols-2 lg:items-center">
+        <div>
+          <p className="font-display text-2xl">{t("offers_title")}</p>
+          <p className="mt-2 text-[15px] text-ink-0/75">{t("offers_text")}</p>
+        </div>
+        <OffersForm />
       </div>
       <div className="container-site grid grid-cols-2 gap-x-6 gap-y-12 py-14 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
         {cols.map((col) => (

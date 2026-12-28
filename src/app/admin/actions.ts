@@ -276,3 +276,11 @@ export async function saveSettingsAction(json: string) {
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/** Somebody asked not to get offers any more. */
+export async function stopOffersAction(form: FormData) {
+  await requireAdmin();
+  const { stopSubscriber } = await import("@/lib/subscribers");
+  await stopSubscriber(Number(form.get("id")) || 0);
+  revalidatePath("/admin/offers");
+}

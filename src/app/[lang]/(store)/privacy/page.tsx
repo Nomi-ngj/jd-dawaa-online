@@ -20,6 +20,7 @@ export default async function PrivacyPage({ params }: P) {
     { id: "orders", t: t("privacy_orders"), body: [t("privacy_orders_1"), t("privacy_orders_2")] },
     { id: "visits", t: t("privacy_visits"), body: [t("privacy_visits_1"), t("privacy_visits_2")] },
     { id: "cookies", t: t("privacy_cookies"), body: [t("privacy_cookies_1")] },
+    { id: "offers", t: t("privacy_offers"), body: [t("privacy_offers_1")] },
     { id: "sharing", t: t("privacy_sharing"), body: [t("privacy_sharing_1")] },
     { id: "keeping", t: t("privacy_keeping"), body: [t("privacy_keeping_1")] },
     { id: "rights", t: t("privacy_rights"), body: [t("privacy_rights_1", v)] },

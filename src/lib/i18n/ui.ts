@@ -45,7 +45,12 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "talk_to_us": "Talk to us",
     "footer_copyright": "© {year} Jadeed Dawaa. Herbal products support wellbeing and are not a substitute for medical advice.",
     "footer_payment_methods": "Pay by {payment_methods}",
-    "skip_to_content": "Skip to content"
+    "skip_to_content": "Skip to content",
+    "offers_title": "Get our offers by email",
+    "offers_text": "New oils, kits and discounts. You can stop whenever you like.",
+    "your_email": "Your email",
+    "get_offers": "Get offers",
+    "offers_thanks": "Thank you! We'll email you our next offer."
 } },
   { id: "common", label: "Common words", texts: {
     "chat_on_whatsapp": "Chat on WhatsApp",
@@ -82,11 +87,7 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
   { id: "forms", label: "Forms", texts: {
     "error_try_again": "Something went wrong. Please try again.",
     "optional": "(optional)",
-    "newsletter_thanks": "✓ Thank you! You'll get our tips and offers on WhatsApp.",
-    "your_whatsapp_number": "Your WhatsApp number",
-    "whatsapp_number": "WhatsApp number",
     "joining": "Joining…",
-    "get_updates": "Get Updates",
     "request_received": "Request received",
     "request_received_text": "Our hakeem will contact you shortly at your preferred time. Your information stays private.",
     "full_name": "Full name",
@@ -323,7 +324,9 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "place_order": "Place Order",
     "pay_on_delivery": "Pay on delivery",
     "genuine_100": "100% genuine",
-    "delivery_by_city": "Depends on your city"
+    "delivery_by_city": "Depends on your city",
+    "offers_checkbox": "Send me offers and new products by email",
+    "offers_need_email": "Add your email to get offers, or untick the offers box"
 } },
   { id: "about", label: "About page", texts: {
     "about_title": "Rooted in Tradition, Made with Care",
@@ -711,7 +714,9 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "privacy_keeping": "How long we keep it",
     "privacy_keeping_1": "Order records are kept for accounting and warranty. Visit counts are deleted after about 13 months.",
     "privacy_rights": "Your choices",
-    "privacy_rights_1": "You can ask us to show, correct or delete your details at any time. Message us on WhatsApp at {phone} or write to {email}."
+    "privacy_rights_1": "You can ask us to show, correct or delete your details at any time. Message us on WhatsApp at {phone} or write to {email}.",
+    "privacy_offers": "Offers by email",
+    "privacy_offers_1": "If you ask for offers, we keep your name and email on our offers list and send them through an email service. We add you only if you ask. To stop, use the link in the email or message us."
 } },
   { id: "remedies", label: "Remedy pages", texts: {
     "remedies": "Remedies",

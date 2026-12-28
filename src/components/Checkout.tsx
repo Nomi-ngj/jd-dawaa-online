@@ -195,6 +195,7 @@ export function CheckoutView() {
     if (!/^(\+?92|0)?3\d{2}[-\s]?\d{7}$/.test((d.phone || "").replace(/\s/g, ""))) errs.phone = t("error_enter_valid_mobile");
     if (!d.city) errs.city = t("error_please_select_your_city");
     if (!d.address || d.address.trim().length < 8) errs.address = t("error_please_enter_your_full_address");
+    if (d.offers && !d.email) errs.email = t("offers_need_email");
     setErrors(errs);
     if (Object.keys(errs).length) {
       document.getElementById(Object.keys(errs)[0])?.focus();
@@ -206,7 +207,7 @@ export function CheckoutView() {
       const r = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, key: orderKey.current, payment, ...(payment !== "cod" && proofId ? { proofId } : {}), redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
+        body: JSON.stringify({ ...d, offers: Boolean(d.offers), key: orderKey.current, payment, ...(payment !== "cod" && proofId ? { proofId } : {}), redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error || "Could not place order");
@@ -272,6 +273,9 @@ export function CheckoutView() {
             <Field label={t("last_name")} name="lastName" autoComplete="family-name" defaultValue={me.customer?.lastName} />
             <Field label={t("mobile_number")} name="phone" type="tel" required autoComplete="tel" placeholder={t("phone_placeholder")} error={errors.phone} defaultValue={me.customer?.phone ?? undefined} />
             <Field label={t("email")} name="email" type="email" autoComplete="email" error={errors.email} defaultValue={me.customer?.email} />
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink-600 sm:col-span-2">
+              <input type="checkbox" name="offers" value="1" className="h-5 w-5 shrink-0 accent-herb-500" /> {t("offers_checkbox")}
+            </label>
             {!me.customer ? <p className="text-xs text-ink-500 sm:col-span-2">{t("add_email_to_save_points")}</p> : null}
           </div>
         </section>

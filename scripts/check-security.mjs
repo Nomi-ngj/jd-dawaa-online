@@ -69,6 +69,10 @@ try {
   const h = (await get("/en")).headers;
   check("security headers are on", ["content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy"].every((k) => h.has(k)));
 
+  // the offers list: only for the admin, only real emails, and no formulas in the file
+  check("offers list can't be downloaded without login", [307, 401].includes((await get("/admin/offers/export")).status));
+  check("offers sign-up refuses a wrong email", (await post("/api/offers", { email: "=cmd()" })).status === 400);
+
   // behind the live server's https front (which sends these headers) addresses must stay on the shop's own domain
   const front = { "x-forwarded-host": "shop.example", "x-forwarded-proto": "https" };
   const to = async (p) => (await get(p, front)).headers.get("location") ?? "";
