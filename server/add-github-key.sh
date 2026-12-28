@@ -6,7 +6,8 @@ set -Eeuo pipefail
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 ssh-keygen -q -t ed25519 -N "" -C "github-updates" -f "$t/key"
 install -d -o jd -g jd -m 700 /home/jd/.ssh
-printf 'command="/usr/local/bin/jd-deploy",restrict %s\n' "$(cat "$t/key.pub")" | install -o jd -g jd -m 600 /dev/stdin /home/jd/.ssh/authorized_keys
+printf 'command="/usr/local/bin/jd-deploy",restrict %s\n' "$(cat "$t/key.pub")" > "$t/allowed"
+install -o jd -g jd -m 600 "$t/allowed" /home/jd/.ssh/authorized_keys
 echo "GitHub > Settings > Secrets and variables > Actions > New repository secret"
 echo; echo "DEPLOY_KEY  (copy everything between the lines, then clear the screen)"
 echo "--------"; cat "$t/key"; echo "--------"

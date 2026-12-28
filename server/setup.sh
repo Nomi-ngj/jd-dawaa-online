@@ -43,10 +43,16 @@ echo "4/7 User and folders"
 id jd >/dev/null 2>&1 || useradd --create-home --home-dir /home/jd --shell /bin/bash jd
 install -d -o jd -g jd -m 750 $ROOT $ROOT/releases $ROOT/shared
 install -d -o jd -g jd -m 700 $ROOT/shared/data $ROOT/shared/data/uploads $ROOT/shared/data/payment-proofs $ROOT/backups /home/jd/.ssh
-[ -f $ROOT/shared/.env ] || install -o jd -g jd -m 600 /dev/stdin $ROOT/shared/.env <<< "DATABASE_URL=file:./data/jd.db"
+tmp=$(mktemp)
+if [ ! -f $ROOT/shared/.env ]; then
+  echo "DATABASE_URL=file:./data/jd.db" > "$tmp"
+  install -o jd -g jd -m 600 "$tmp" $ROOT/shared/.env
+fi
 install -m 755 "$HERE/jd-deploy" "$HERE/jd-backup" /usr/local/bin/
-install -m 440 /dev/stdin /etc/sudoers.d/jd <<< "jd ALL=(root) NOPASSWD: /usr/bin/systemctl restart jd.service"
-visudo -cq
+echo "jd ALL=(root) NOPASSWD: /usr/bin/systemctl restart jd.service" > "$tmp"
+visudo -cqf "$tmp"
+install -m 440 "$tmp" /etc/sudoers.d/jd
+rm -f "$tmp"
 
 echo "5/7 Services"
 cat > /etc/systemd/system/jd.service <<UNIT
@@ -91,6 +97,7 @@ UNIT
 systemctl daemon-reload
 systemctl enable -q jd.service jd-backup.timer
 systemctl start jd-backup.timer
+if [ -e $ROOT/current ]; then systemctl restart jd.service; fi
 
 echo "6/7 Web address and https"
 mkdir -p /etc/caddy/sites
