@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { SESSION_COOKIE, changeAdminLogin, checkCredentials, createSession, revokeAllSessions, sessionCookie, requireAdmin } from "@/lib/auth";
 import { emailConfig, saveEmailConfig, saveProxyMode, type ProxyMode } from "@/lib/secrets";
-import { sendEmail } from "@/lib/email";
+import { ownServer, sendEmail } from "@/lib/email";
 import { clientIp, hit } from "@/lib/ratelimit";
 
 type Result = { ok?: string; error?: string };
@@ -83,7 +83,9 @@ export async function saveEmailSettingsAction(_: Result, form: FormData): Promis
     testTo: d.testTo,
   };
   if (next.mode === "resend" && !next.resendKey) return { error: "Add the Resend API key, or choose another way to send." };
-  if (next.mode === "smtp" && (!next.smtpHost || !next.smtpUser || !next.smtpPass)) return { error: "Fill in the SMTP server, user and password." };
+  const own = ownServer(next.smtpHost);
+  if (next.mode === "smtp" && own && !next.from) return { error: "Fill in From, for example Jadeed Dawaa <orders@yourdomain.com>." };
+  if (next.mode === "smtp" && !own && (!next.smtpHost || !next.smtpUser || !next.smtpPass)) return { error: "Fill in the SMTP server, user and password." };
   await saveEmailConfig(next);
   revalidatePath("/admin/emails");
   return { ok: "Email settings saved." };

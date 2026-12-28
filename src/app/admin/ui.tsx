@@ -47,5 +47,5 @@ export function Card({ children, className = "" }: { children: React.ReactNode; 
 }
 
 export function fmtDate(s: string) {
-  return new Date(s.replace(" ", "T") + "Z").toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(s.replace(" ", "T") + "Z").toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" });
 }

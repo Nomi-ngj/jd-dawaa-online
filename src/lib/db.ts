@@ -219,6 +219,7 @@ const MIGRATIONS: { table: string; column: string; def: string }[] = [
   // wallet / bank payments: none (cash on delivery) | awaiting | submitted (screenshot sent) | verified | rejected
   { table: "orders", column: "payment_status", def: "TEXT NOT NULL DEFAULT 'none'" },
   { table: "orders", column: "payment_proof", def: "TEXT" },
+  { table: "orders", column: "emailed_at", def: "TEXT" }, // when the confirmation emails were handed over
 ];
 
 /** A build runs several workers that open the same file at once: wait for each other instead of failing. */

@@ -2,7 +2,7 @@ import { getSettings } from "@/lib/settings";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getOrderById, getOrderEvents } from "@/lib/queries";
+import { getOrderById, getOrderByNo, getOrderEvents } from "@/lib/queries";
 import { ORDER_STATUSES } from "@/lib/types";
 import { formatPrice, paymentName } from "@/lib/catalog";
 import { Card, PageTitle, PaymentPill, StatusPill, fmtDate } from "../../../ui";
@@ -14,7 +14,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
   await requireAdmin();
   const brand = (await getSettings()).brand.name;
   const { id } = await params;
-  const o = await getOrderById(Number(id));
+  const o = /^\d+$/.test(id) ? await getOrderById(Number(id)) : await getOrderByNo(id); // the order number works in the address too
   if (!o) notFound();
   const events = await getOrderEvents(o.id);
   const intl = o.phone.replace(/\D/g, "").replace(/^0/, "92");

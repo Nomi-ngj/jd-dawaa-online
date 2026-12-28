@@ -478,7 +478,12 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "email_subject_reset": "Your password reset code: {code}",
     "email_subject_verify": "Your verification code: {code}",
     "email_code": "Code",
-    "email_expires": "This code expires in 10 minutes. If you didn't request it, you can ignore this email."
+    "email_expires": "This code expires in 10 minutes. If you didn't request it, you can ignore this email.",
+    "email_order_subject": "Your order {order} is received | {brand}",
+    "email_order_intro": "Thank you! We have received your order {order}. We will call or WhatsApp you to confirm the delivery.",
+    "email_order_intro_paid": "Thank you! We have received your order {order}. We will confirm it after checking your payment.",
+    "email_order_discount": "Points discount",
+    "email_order_help": "Something wrong with this order? Message us on WhatsApp and we will fix it."
 } },
   { id: "home", label: "Home page", texts: {
     "explore_mens_vitality": "Explore Men's Vitality",

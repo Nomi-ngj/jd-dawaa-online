@@ -23,7 +23,7 @@ export default async function AccountPage({ params }: P) {
   const me = await currentCustomer();
   if (!me) redirect(`/${lang}/account/login`);
   const [bal, ledger, orders] = await Promise.all([getBalance(me.id), getLedger(me.id), customerOrders(me.id)]);
-  const fmtDate = (s: string) => new Date(s.replace(" ", "T") + "Z").toLocaleDateString(`${lang}-PK`, { dateStyle: "medium" });
+  const fmtDate = (s: string) => new Date(s.replace(" ", "T") + "Z").toLocaleDateString(`${lang}-PK`, { dateStyle: "medium", timeZone: "Asia/Karachi" });
   return (
     <div className="container-site section pt-8">
       <div className="flex flex-wrap items-center justify-between gap-4">

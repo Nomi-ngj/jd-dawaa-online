@@ -48,18 +48,23 @@ try {
   // 3. the same request sent twice (double click, network retry) makes one order
   const key = randomUUID();
   const ip = "10.8.8.8";
-  const [r3, r4] = await Promise.all([post({ ...base, key, items: [{ slug: a.slug, qty: 1 }] }, ip), post({ ...base, key, items: [{ slug: a.slug, qty: 1 }] }, ip)]);
+  const [r3, r4] = await Promise.all([post({ ...base, email: "check@example.com", key, items: [{ slug: a.slug, qty: 1 }] }, ip), post({ ...base, email: "check@example.com", key, items: [{ slug: a.slug, qty: 1 }] }, ip)]);
   check("repeat request returns the same order", r3.status === 200 && r4.status === 200 && r3.body.orderNo === r4.body.orderNo, JSON.stringify([r3, r4]));
   const n = Number((await db.execute({ sql: "SELECT COUNT(*) n FROM orders WHERE idem_key = ?", args: [key] })).rows[0].n);
   check("only one order is stored for that request", n === 1, `found ${n}`);
+
+  await new Promise((r) => setTimeout(r, 1500)); // emails go out after the answer
+  const mails = Number((await db.execute({ sql: "SELECT COUNT(*) n FROM email_outbox WHERE subject LIKE ?", args: [`%Your order ${r3.body.orderNo}%`] })).rows[0].n);
+  check("the customer gets one confirmation email, not two", mails === 1, `found ${mails}`);
 
   // 4. bad input is refused
   const r5 = await post({ ...base, phone: "123", items: [{ slug: a.slug, qty: 1 }] });
   check("invalid phone is refused", r5.status === 400, JSON.stringify(r5));
 } finally {
-  // clean up: test orders and stock
+  // clean up: test orders, their emails and stock
   const ids = (await db.execute({ sql: "SELECT id FROM orders WHERE notes = ?", args: [NOTE] })).rows.map((r) => Number(r.id));
   for (const id of ids) {
+    await db.execute({ sql: "DELETE FROM email_outbox WHERE body LIKE '%' || (SELECT order_no FROM orders WHERE id = ?) || '%'", args: [id] });
     await db.execute({ sql: "DELETE FROM order_events WHERE order_id = ?", args: [id] });
     await db.execute({ sql: "DELETE FROM orders WHERE id = ?", args: [id] });
   }

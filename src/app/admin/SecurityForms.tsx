@@ -79,7 +79,7 @@ export function EmailSettingsForm({ c, adminEmail }: { c: EmailView; adminEmail:
         <div className={only("resend")}><Field label="Resend API key" name="resendKey" type="password" autoComplete="off" placeholder={c.keySaved ? `Saved (${c.keySaved}). Type to replace.` : "re_…"} /></div>
         <div className={only("smtp")}>
         <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
-          <Field label="SMTP server" name="smtpHost" defaultValue={c.smtpHost} placeholder="smtp.gmail.com" />
+          <Field label="SMTP server" name="smtpHost" defaultValue={c.smtpHost} placeholder="smtp.gmail.com" hint="Write localhost for the mail program on this server; it needs no user or password." />
           <Field label="Port" name="smtpPort" type="number" defaultValue={c.smtpPort} />
         </div>
         <div className="grid gap-4 md:grid-cols-2">

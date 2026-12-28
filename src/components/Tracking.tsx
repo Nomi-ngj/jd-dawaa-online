@@ -47,7 +47,7 @@ export function Timeline({ status, events }: { status: string; events: { status:
             </motion.span>
             <span>
               <span className={`block text-sm font-semibold ${done ? "text-ink-800" : "text-ink-400"}`}>{tr(statusKey(s))}</span>
-              {t ? <span className="block text-xs text-ink-500">{new Date(t.replace(" ", "T") + "Z").toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}</span> : null}
+              {t ? <span className="block text-xs text-ink-500">{new Date(t.replace(" ", "T") + "Z").toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" })}</span> : null}
             </span>
           </li>
         );

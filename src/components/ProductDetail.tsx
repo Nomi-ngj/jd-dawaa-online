@@ -97,7 +97,7 @@ export function Gallery({ images, name, dark, slug }: { images: string[]; name: 
 export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
   const router = useLangRouter();
   const { t, lang } = useI18n();
-  const { add } = useStore();
+  const { add, setCartOpen } = useStore();
   const variants = p.variants.length ? p.variants : [{ size: p.size, price: p.price, oldPrice: p.oldPrice }];
   const [vi, setVi] = useState(0);
   const [qty, setQty] = useState(1);
@@ -175,6 +175,7 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
         disabled={out}
         onClick={() => {
           add(line, qty, null);
+          setCartOpen(false); // straight to checkout, without the cart on top
           router.push("/checkout");
         }}
         className={btnClass(dark ? "gold" : "secondary", "lg", "w-full")}
