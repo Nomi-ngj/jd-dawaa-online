@@ -37,9 +37,12 @@ npm ci --no-audit --no-fund --loglevel=error
 [ -f "$ROOT/shared/data/jd.db" ] && "${JD_BACKUP:-/usr/local/bin/jd-backup}" before-update
 npm run build
 
+# the answer must come from the version that was just started, not from an older process
 healthy() {
+  local id
+  id=$(cat "$1/.next/BUILD_ID")
   for _ in $(seq 1 40); do
-    [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://127.0.0.1:$PORT/en")" = 200 ] && return 0
+    if curl -sf -m 5 "http://127.0.0.1:$PORT/en" -o "$ROOT/answer.html" && grep -qF "$id" "$ROOT/answer.html"; then return 0; fi
     sleep 1
   done
   return 1
@@ -47,11 +50,11 @@ healthy() {
 switch() { ln -sfn "$1" "$ROOT/current.new" && mv -Tf "$ROOT/current.new" "$ROOT/current" && $RESTART; }
 
 trap - ERR
-if switch "$new" && sleep 2 && healthy; then
+if switch "$new" && healthy "$new"; then
   echo "Live: ${sha:0:8}"
 else
   echo "The new version did not answer."
-  if [ -n "$old" ] && [ -d "$old" ]; then switch "$old" && healthy && echo "The previous version is back."; fi
+  if [ -n "$old" ] && [ -d "$old" ]; then switch "$old" && healthy "$old" && echo "The previous version is back."; fi
   drop
   exit 1
 fi
