@@ -58,7 +58,8 @@ Wants=network-online.target
 User=jd
 WorkingDirectory=$ROOT/current
 Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
-ExecStart=/usr/local/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+# "localhost", not 127.0.0.1: Next compares this name with its own address when it answers "not found"
+ExecStart=/usr/local/bin/node node_modules/next/dist/bin/next start -H localhost -p 3000
 Restart=always
 RestartSec=3
 UMask=0077
@@ -101,7 +102,7 @@ $DOMAIN {
 	request_body {
 		max_size 12MB
 	}
-	reverse_proxy 127.0.0.1:3000
+	reverse_proxy localhost:3000
 }
 www.$DOMAIN {
 	redir https://$DOMAIN{uri} permanent

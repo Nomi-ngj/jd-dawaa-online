@@ -31,7 +31,7 @@ jobs:
         run: npm run build
       - name: Order and security checks
         run: |
-          npm start &
+          npm start -- -H localhost &
           npx --yes wait-on http://localhost:3000/en --timeout 60000
           npm run check:orders -- http://localhost:3000
           npm run check:security -- http://localhost:3000

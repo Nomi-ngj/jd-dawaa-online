@@ -68,6 +68,14 @@ try {
   for (const p of ["/.env", "/data/jd.db", "/uploads/..%2f..%2f.env"]) check(`${p} can't be downloaded`, (await get(p)).status !== 200);
   const h = (await get("/en")).headers;
   check("security headers are on", ["content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy"].every((k) => h.has(k)));
+
+  // behind the live server's https front (which sends these headers) addresses must stay on the shop's own domain
+  const front = { "x-forwarded-host": "shop.example", "x-forwarded-proto": "https" };
+  const to = async (p) => (await get(p, front)).headers.get("location") ?? "";
+  check("sign-in redirect stays on the shop's address", (await to("/admin")).startsWith("https://shop.example/admin/login"), await to("/admin"));
+  check("old links redirect on the shop's address", (await to("/shop")).startsWith("https://shop.example/"), await to("/shop"));
+  const none = (await get("/en/product/not-a-product", front)).status;
+  check("a missing product answers 404 behind https", none === 404, String(none));
 } finally {
   if (orderNo) {
     const r = (await db.execute({ sql: "SELECT id, items FROM orders WHERE order_no = ?", args: [orderNo] })).rows[0];

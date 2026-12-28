@@ -5,6 +5,20 @@ import { loadProxyMode } from "@/lib/secrets";
 /* ---------- languages: every store address starts with one (/en/shop, /ur/shop) ---------- */
 type Known = Record<string, string[]>;
 let langCache: { codes: string[]; def: string; pages: string[] | null; known: Known; at: number } | null = null;
+/** The shop asks itself for the list. Behind https on a server the public address can't be used for that: this process speaks plain http on its own port. */
+const self = (req: NextRequest) => (process.env.PORT ? `http://localhost:${process.env.PORT}` : req.nextUrl.origin);
+
+/** Sends the visitor to another page on the address they are using (behind a server's https front, Next only knows "localhost"). */
+function sendTo(req: NextRequest, pathname: string, params: Record<string, string> = {}, status = 307) {
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.host;
+  const proto = req.headers.get("x-forwarded-proto")?.split(",")[0].trim() === "https" ? "https" : req.headers.get("x-forwarded-proto") ? "http" : req.nextUrl.protocol.replace(":", "");
+  const url = new URL(`${proto}://${host}`);
+  url.pathname = pathname;
+  url.search = req.nextUrl.search;
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  return NextResponse.redirect(url, status);
+}
+
 async function languages(origin: string, maxAge = 30_000) {
   if (langCache && Date.now() - langCache.at < maxAge) return langCache;
   try {
@@ -32,10 +46,7 @@ async function adminGuard(req: NextRequest) {
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
   if (!session) {
     if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const url = req.nextUrl.clone();
-    url.pathname = "/admin/login";
-    url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
+    return sendTo(req, "/admin/login", { next: pathname });
   }
   return NextResponse.next();
 }
@@ -62,7 +73,7 @@ export async function middleware(req: NextRequest) {
   if (pathname.startsWith("/api/")) return NextResponse.next();
   if (pathname === "/") return NextResponse.next(); // app/route.ts picks the language
 
-  const { codes, def } = await languages(req.nextUrl.origin);
+  const { codes, def } = await languages(self(req));
   const first = pathname.split("/")[1];
   if (codes.includes(first)) {
     // pages already know how to show "not found"; this makes the answer a real 404 for browsers and Google.
@@ -70,7 +81,7 @@ export async function middleware(req: NextRequest) {
     const parts = pathname.split("/").slice(2).filter(Boolean);
     let gone = missing(parts, langCache?.pages ?? null, langCache?.known ?? {});
     if (gone) {
-      const fresh = await languages(req.nextUrl.origin, 2_000);
+      const fresh = await languages(self(req), 2_000);
       gone = missing(parts, fresh.pages, fresh.known);
     }
     const res = gone ? NextResponse.rewrite(req.nextUrl, { status: 404 }) : NextResponse.next();
@@ -81,9 +92,7 @@ export async function middleware(req: NextRequest) {
   // an address without a language (old links, typed addresses): open it in the visitor's language
   const saved = req.cookies.get("jd-lang")?.value;
   const lang = saved && codes.includes(saved) ? saved : def;
-  const url = req.nextUrl.clone();
-  url.pathname = `/${lang}${pathname}`;
-  return NextResponse.redirect(url, 308);
+  return sendTo(req, `/${lang}${pathname}`, {}, 308);
 }
 
 export const config = {
