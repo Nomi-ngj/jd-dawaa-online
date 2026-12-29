@@ -1,4 +1,5 @@
 import { getSettings } from "@/lib/settings";
+import { asksProof } from "@/lib/site-settings";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,8 @@ import { WhatsAppIcon } from "@/components/Icon";
 
 export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
-  const brand = (await getSettings()).brand.name;
+  const settings = await getSettings();
+  const brand = settings.brand.name;
   const { id } = await params;
   const o = /^\d+$/.test(id) ? await getOrderById(Number(id)) : await getOrderByNo(id); // the order number works in the address too
   if (!o) notFound();
@@ -67,7 +69,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
                   <img src={`/admin/payment-proofs/${o.paymentProof}`} alt="Payment screenshot from the customer" className="max-h-96 w-full object-contain bg-ink-25" />
                 </a>
               ) : (
-                <p className="rounded-xl bg-gold-100 p-3 text-sm text-gold-700">No screenshot yet. The customer can still send it from their order page, or on WhatsApp.</p>
+                <p className="rounded-xl bg-gold-100 p-3 text-sm text-gold-700">{asksProof(settings.catalog.payments.find((m) => m.id === o.payment)) ? "No screenshot yet. The customer can still send it from their order page, or on WhatsApp." : "This method doesn't ask for a screenshot. Look for the payment in your account."}</p>
               )}
               {o.paymentStatus !== "verified" ? (
                 <div className="flex flex-wrap gap-2">

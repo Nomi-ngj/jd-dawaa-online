@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { track } from "./Analytics";
 import { PaymentDetails, ProofUpload } from "./PaymentDetails";
 import { S, cities, paymentMethods, deliveryFor, deliveryKnown, formatPrice, maxRedeemable, pointsFor, pointsValue } from "@/lib/catalog";
+import { asksProof } from "@/lib/site-settings";
 import { useStore } from "./StoreProvider";
 import { FreeDeliveryBar, QtyStepper } from "./CartDrawer";
 import { Field } from "./forms";
@@ -150,7 +151,8 @@ export function CheckoutView() {
   const router = useLangRouter();
   const { t, tm } = useI18n();
   const { cart, clear, hydrated, subtotal } = useStore();
-  const [payment, setPayment] = useState("cod");
+  const [payment, setPayment] = useState(() => paymentMethods()[0]?.id ?? "cod");
+  const needsProof = asksProof(paymentMethods().find((m) => m.id === payment));
   const [proofId, setProofId] = useState(""); // payment screenshot for wallets and bank transfer
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -207,7 +209,7 @@ export function CheckoutView() {
       const r = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...d, offers: Boolean(d.offers), key: orderKey.current, payment, ...(payment !== "cod" && proofId ? { proofId } : {}), redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
+        body: JSON.stringify({ ...d, offers: Boolean(d.offers), key: orderKey.current, payment, ...(needsProof && proofId ? { proofId } : {}), redeemPoints: redeem, items: cart.map((l) => ({ slug: l.slug, size: l.size, vi: l.vi, qty: l.qty })) }),
       });
       const res = await r.json();
       if (!r.ok) throw new Error(res.error || "Could not place order");
@@ -328,7 +330,7 @@ export function CheckoutView() {
           {payment !== "cod" ? (
             <div className="mt-5 space-y-4">
               <PaymentDetails method={payment} amount={deliveryKnown(subtotal, city) ? subtotal - discount + deliveryFor(subtotal, city) : undefined} />
-              <ProofUpload done={!!proofId} onDone={setProofId} />
+              {needsProof ? <ProofUpload done={!!proofId} onDone={setProofId} /> : <p className="text-sm text-ink-600">{t("pay_then_order")}</p>}
             </div>
           ) : null}
         </section>

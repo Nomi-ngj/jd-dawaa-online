@@ -1,14 +1,14 @@
 import "server-only";
 import { getDb } from "./db";
 import { button, escapeHtml, sendEmail, shell } from "./email";
-import { formatPrice } from "./catalog";
+import { formatPrice, paymentName } from "./catalog";
 import { cityKey, type T } from "./i18n/core";
 import { getLiveLanguages, getT } from "./i18n/server";
 import { localProduct } from "./i18n/localize";
 import { getOrderById, getProducts } from "./queries";
 import { adminAccount } from "./secrets";
 import { getSettings } from "./settings";
-import { siteUrl } from "./site-settings";
+import { S, asksProof, siteUrl } from "./site-settings";
 import type { Order } from "./types";
 
 /**
@@ -75,7 +75,7 @@ async function customerEmail(o: Order, t: T, lang: string, rtl: boolean) {
 /** For the shop owner, in English like the rest of the admin. */
 function ownerEmail(o: Order) {
   const lines: Line[] = [...o.items.map((i): Line => [`${i.name} (${i.size}) × ${i.qty}`, formatPrice(i.price * i.qty)]), ["Delivery", o.delivery ? formatPrice(o.delivery) : "Free"], ["Total", formatPrice(o.total)]];
-  const who = [`${o.name}, ${o.phone}`, [o.address, o.area, o.city].filter(Boolean).join(", "), `Payment: ${o.payment === "cod" ? "Cash on Delivery" : `${o.payment}, ${o.paymentStatus === "submitted" ? "screenshot uploaded, please check it" : "no screenshot yet"}`}`, o.notes ? `Note: ${o.notes}` : ""].filter(Boolean);
+  const who = [`${o.name}, ${o.phone}`, [o.address, o.area, o.city].filter(Boolean).join(", "), `Payment: ${o.payment === "cod" ? "Cash on Delivery" : `${paymentName(o.payment)}, ${o.paymentStatus === "submitted" ? "screenshot uploaded, please check it" : asksProof(S().catalog.payments.find((m) => m.id === o.payment)) ? "no screenshot yet" : "please check your account"}`}`, o.notes ? `Note: ${o.notes}` : ""].filter(Boolean);
   const link = `${siteUrl()}/admin/orders/${o.id}`;
   return {
     subject: `New order ${o.orderNo}: ${formatPrice(o.total)}, ${o.city}`,

@@ -387,6 +387,13 @@ async function init(client: Client) {
     }
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:site-url', '1')");
   }
+  // one-time: "and upload the screenshot" leaves the payment notes, since each method now says itself whether it asks for one
+  const notes = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:payment-notes'");
+  if (!notes.rows.length) {
+    await client.execute("UPDATE settings SET value = REPLACE(value, ' and upload the screenshot', '') WHERE key = 'site'");
+    await client.execute("UPDATE texts SET value = REPLACE(REPLACE(value, ' اور اسکرین شاٹ اپ لوڈ کریں', ''), ' and upload the screenshot', '') WHERE key LIKE 'pay\\_%\\_note' ESCAPE '\\'");
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:payment-notes', '1')");
+  }
   // one-time: the shop is called Jadeed Dawaa (JD already stands for it), so "JD Dawaa" goes from the saved texts and settings too
   const brand = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:jadeed-dawaa'");
   if (!brand.rows.length) {

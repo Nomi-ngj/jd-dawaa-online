@@ -117,9 +117,11 @@ export function isPkMobile(phone: string) {
 }
 
 export type CategorySetting = { slug: string; name: string; blurb: string; image: string; dark?: boolean; hidden?: boolean };
-export type PaymentId = "cod" | "jazzcash" | "easypaisa" | "bank";
-/** For wallets and bank transfer: where customers send money. Shown at checkout with a screenshot upload. */
-export type PaymentSetting = { id: PaymentId; name: string; note: string; enabled: boolean; popular?: boolean; title?: string; account?: string; bank?: string };
+/** Payment methods that always exist (they can be switched off). Others are added and removed in Admin → Settings. */
+export const BUILT_IN_PAYMENTS = ["cod", "jazzcash", "easypaisa", "bank"];
+/** For everything but cash: where customers send money, shown at checkout. `proof: false` = don't ask for a payment screenshot. */
+export type PaymentSetting = { id: string; name: string; note: string; enabled: boolean; popular?: boolean; title?: string; account?: string; bank?: string; proof?: boolean };
+export const asksProof = (m?: PaymentSetting) => Boolean(m && m.id !== "cod" && m.proof !== false);
 export const PAGE_IMAGES = {
   homeMens: "Home: Men's Vitality section",
   homeMotherhood: "Home: Motherhood section",
@@ -238,9 +240,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     ],
     payments: [
       { id: "cod", name: "Cash on Delivery", note: "Pay when your parcel arrives", enabled: true, popular: true },
-      { id: "jazzcash", name: "JazzCash", note: "Send to our JazzCash account and upload the screenshot", enabled: true, title: "", account: "03458942580" },
-      { id: "easypaisa", name: "Easypaisa", note: "Send to our Easypaisa account and upload the screenshot", enabled: true, title: "", account: "03458942580" },
-      { id: "bank", name: "Bank Transfer", note: "Transfer to our bank account and upload the screenshot", enabled: true, title: "", account: "995601012308868", bank: "" },
+      { id: "jazzcash", name: "JazzCash", note: "Send to our JazzCash account", enabled: true, title: "", account: "03458942580" },
+      { id: "easypaisa", name: "Easypaisa", note: "Send to our Easypaisa account", enabled: true, title: "", account: "03458942580" },
+      { id: "bank", name: "Bank Transfer", note: "Transfer to our bank account", enabled: true, title: "", account: "995601012308868", bank: "" },
     ],
   },
   pages: {

@@ -8,7 +8,8 @@ import { SESSION_COOKIE, checkCredentials, createSession, revokeSession, session
 import { headers } from "next/headers";
 import { clientIp, hit } from "@/lib/ratelimit";
 import { mayTry, rememberDevice, wrongPassword } from "@/lib/known-device";
-import { deleteProduct, saveProduct, setConsultationStatus, updateOrder, type ProductInput } from "@/lib/queries";
+import { getSettings } from "@/lib/settings";
+import { deleteProduct, paymentUsed, saveProduct, setConsultationStatus, updateOrder, type ProductInput } from "@/lib/queries";
 import { ORDER_STATUSES, type OrderStatus, type Variant } from "@/lib/types";
 
 export async function loginAction(_: unknown, form: FormData) {
@@ -253,14 +254,19 @@ export async function saveSettingsAction(json: string) {
     if (s.catalog.cities.includes(city) && Number.isFinite(Number(fee))) fees[city] = num(fee, 0, 100_000);
   }
   s.store.cityFees = fees;
-  const ids = ["cod", "jazzcash", "easypaisa", "bank"] as const;
-  s.catalog.payments = ids.map((id) => {
-    const m = s.catalog.payments.find((x) => x.id === id) ?? DEFAULT_SETTINGS.catalog.payments.find((x) => x.id === id)!;
+  // the built-in methods always stay in the list; added ones need a name
+  const sent = s.catalog.payments.filter((m, i, all) => /^[a-z0-9-]{2,30}$/.test(m.id) && all.findIndex((x) => x.id === m.id) === i).slice(0, 15);
+  for (const d of DEFAULT_SETTINGS.catalog.payments) if (!sent.some((m) => m.id === d.id)) sent.push(d);
+  if (sent.some((m) => !String(m.name ?? "").trim())) return { error: "Give every payment method a name, or remove it" };
+  const gone = (await getSettings()).catalog.payments.filter((m) => !sent.some((x) => x.id === m.id));
+  for (const m of gone) if (await paymentUsed(m.id)) return { error: `${m.name} has orders, so it can't be removed. Turn it off instead.` };
+  s.catalog.payments = sent.map((m) => {
+    const id = m.id;
     const base = { id, name: String(m.name || id).trim().slice(0, 40), note: String(m.note ?? "").trim().slice(0, 120), enabled: m.enabled !== false, ...(m.popular ? { popular: true } : {}) };
     if (id === "cod") return base;
     // where customers send the money: shown at checkout and on the order page
     const account = String(m.account ?? "").replace(/[^\dA-Za-z +-]/g, "").trim().slice(0, 40);
-    return { ...base, title: String(m.title ?? "").trim().slice(0, 80), account, ...(id === "bank" ? { bank: String(m.bank ?? "").trim().slice(0, 80) } : {}) };
+    return { ...base, title: String(m.title ?? "").trim().slice(0, 80), account, bank: String(m.bank ?? "").trim().slice(0, 80), proof: m.proof !== false };
   });
   if (!s.catalog.payments.some((m) => m.enabled)) return { error: "Keep at least one payment method on" };
   const noAccount = s.catalog.payments.find((m) => m.enabled && m.id !== "cod" && !m.account);

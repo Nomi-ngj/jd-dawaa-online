@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "./I18nProvider";
+import { S, asksProof } from "@/lib/site-settings";
 import { PaymentDetails, ProofUpload } from "./PaymentDetails";
 import { btnClass } from "./ui";
 import type { PaymentStatus } from "@/lib/types";
@@ -23,7 +24,8 @@ export function OrderPayment({ orderNo, method, status, amount }: { orderNo: str
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
-  const canSend = status === "awaiting" || status === "rejected";
+  const proof = asksProof(S().catalog.payments.find((m) => m.id === method));
+  const canPay = status === "awaiting" || status === "rejected";
   const send = async () => {
     setBusy(true);
     setError("");
@@ -42,10 +44,10 @@ export function OrderPayment({ orderNo, method, status, amount }: { orderNo: str
   return (
     <div className="w-full max-w-xl space-y-4 rounded-2xl border border-ink-200 bg-white p-5 text-start">
       <h2 className="font-display text-lg font-semibold">{t("payment_heading")}</h2>
-      <p role="status" className={`rounded-xl px-4 py-3 text-sm ${TONE[msg ? "submitted" : status]}`}>{msg || t(`payment_status_${status}`)}</p>
-      {status === "awaiting" ? <p className="text-sm text-ink-600">{t("you_chose_payment", { method: t(`pay_${method}`) })}</p> : null}
-      {status !== "verified" ? <PaymentDetails method={method} amount={canSend ? amount : undefined} /> : null}
-      {canSend && !msg ? (
+      <p role="status" className={`rounded-xl px-4 py-3 text-sm ${TONE[msg ? "submitted" : status]}`}>{msg || t(status === "rejected" && !proof ? "payment_status_rejected_plain" : `payment_status_${status}`)}</p>
+      {proof && status === "awaiting" ? <p className="text-sm text-ink-600">{t("you_chose_payment", { method: t(`pay_${method}`) })}</p> : null}
+      {status !== "verified" ? <PaymentDetails method={method} amount={canPay ? amount : undefined} /> : null}
+      {proof && canPay && !msg ? (
         <div className="space-y-3">
           <ProofUpload done={!!proofId} onDone={setProofId} />
           {proofId ? (

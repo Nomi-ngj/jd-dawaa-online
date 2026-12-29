@@ -19,7 +19,7 @@ export function PaymentDetails({ method, amount }: { method: string; amount?: nu
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
         {m.bank ? <><dt className="text-ink-500">{t("bank_name")}</dt><dd className="font-medium text-ink-800">{m.bank}</dd></> : null}
         {m.title ? <><dt className="text-ink-500">{t("account_title")}</dt><dd className="font-medium text-ink-800">{m.title}</dd></> : null}
-        <dt className="text-ink-500">{t(method === "bank" ? "account_number" : "wallet_number")}</dt>
+        <dt className="text-ink-500">{t(method === "bank" || m.bank ? "account_number" : "wallet_number")}</dt>
         <dd className="flex flex-wrap items-center gap-2">
           <span dir="ltr" className="font-mono text-base font-semibold tracking-wide text-ink-800">{m.account}</span>
           <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-lg border border-ink-200 px-2 py-1 text-xs font-medium text-ink-600 hover:bg-ink-100">

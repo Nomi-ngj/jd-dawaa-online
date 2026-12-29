@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import "server-only";
 import { proofExists } from "./payment-proof";
-import { S } from "./site-settings";
+import { S, asksProof } from "./site-settings";
 import type { Row } from "@libsql/client";
 import { getDb } from "./db";
 import type { Consultation, Order, OrderItem, OrderStatus, Product, Variant } from "./types";
@@ -313,7 +313,7 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
     const pointsStatus = input.customerId ? "claimed" : earned > 0 ? "unclaimed" : "none";
     const name = `${input.firstName} ${input.lastName}`.trim();
     // wallets and bank transfer wait for the admin to check the payment
-    const proof = input.payment !== "cod" && input.proofId && (await proofExists(input.proofId)) && !(await tx.execute({ sql: "SELECT 1 FROM orders WHERE payment_proof = ?", args: [input.proofId] })).rows.length ? input.proofId : null;
+    const proof = asksProof(S().catalog.payments.find((m) => m.id === input.payment)) && input.proofId && (await proofExists(input.proofId)) && !(await tx.execute({ sql: "SELECT 1 FROM orders WHERE payment_proof = ?", args: [input.proofId] })).rows.length ? input.proofId : null;
     const paymentStatus = input.payment === "cod" ? "none" : proof ? "submitted" : "awaiting";
 
     let orderNo = makeOrderNo();
@@ -343,6 +343,11 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
   } finally {
     tx.close();
   }
+}
+
+/** True when an order was placed with this payment method (then it can be switched off, not removed). */
+export async function paymentUsed(id: string) {
+  return (await (await getDb()).execute({ sql: "SELECT 1 FROM orders WHERE payment = ? LIMIT 1", args: [id] })).rows.length > 0;
 }
 
 export async function getOrderByNo(orderNo: string) {

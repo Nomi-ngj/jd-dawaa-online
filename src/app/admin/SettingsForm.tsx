@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useTransition } from "react";
 import { ImageField } from "./ImageField";
-import { BODY_FONTS, DEFAULT_SETTINGS, PAGE_IMAGES, type CategorySetting, type PageImage, HEADING_FONTS, THEME_PRESETS, fontStack, googleFontsUrl, isPkMobile, toWhatsApp, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
+import { BODY_FONTS, BUILT_IN_PAYMENTS, DEFAULT_SETTINGS, PAGE_IMAGES, type CategorySetting, type PageImage, HEADING_FONTS, THEME_PRESETS, fontStack, googleFontsUrl, isPkMobile, toWhatsApp, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
 import { saveSettingsAction } from "./actions";
 import { btnClass } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -437,27 +437,36 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
               <Section title="Cities and delivery charges" sub={`City names in English for checkout and consultation forms ("Other" is always added at the end). Leave a charge empty to use the standard charge above (${s.store.deliveryFee ? "Rs. " + s.store.deliveryFee.toLocaleString("en-PK") : "not set"}). Orders above Rs. ${s.store.freeDeliveryOver.toLocaleString("en-PK")} are free everywhere. Translate names in Translations → Cities.`}>
                 <CityFees s={s} setS={setS} />
               </Section>
-              <Section title="Payment methods" sub="Turn methods on or off and change what customers read. For JazzCash, Easypaisa and bank transfer, customers see the account below at checkout and upload a payment screenshot; you check it on the order. Translate names and notes in Translations → Payment methods.">
+              <Section title="Payment methods" sub="Turn methods on or off, or add your own (SadaPay, NayaPay, another bank…). Customers see the account at checkout. Tick “Ask for a screenshot” if they should upload one. You check every payment on the order. Translate names and notes in Translations → Payment methods.">
                 <div className="space-y-4">
                   {s.catalog.payments.map((m, i) => {
+                    const own = !BUILT_IN_PAYMENTS.includes(m.id);
+                    const bank = own || m.id === "bank";
                     const upd = (patch: Partial<typeof m>) => set("catalog", { payments: s.catalog.payments.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
                     return (
                       <div key={m.id} className="space-y-3 rounded-xl border border-ink-100 p-4">
                         <div className="grid items-end gap-3 md:grid-cols-[auto_1fr_2fr]">
                           <label className="flex h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.enabled} onChange={(e) => upd({ enabled: e.target.checked })} className="h-4 w-4" /> On</label>
-                          <Text label={`Name (${m.id})`} value={m.name} onChange={(v) => upd({ name: v })} />
+                          <Text label={own ? "Name" : `Name (${m.id})`} value={m.name} onChange={(v) => upd({ name: v })} />
                           <Text label="Note under it" value={m.note} onChange={(v) => upd({ note: v })} />
                         </div>
                         {m.id !== "cod" ? (
-                          <div className={`grid gap-3 ${m.id === "bank" ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-                            {m.id === "bank" ? <Text label="Bank name" value={m.bank ?? ""} onChange={(v) => upd({ bank: v })} hint="e.g. Meezan Bank" /> : null}
-                            <Text label="Account title" value={m.title ?? ""} onChange={(v) => upd({ title: v })} hint="Name on the account" />
-                            <Text label={m.id === "bank" ? "Account number / IBAN" : "Account number (mobile)"} value={m.account ?? ""} onChange={(v) => upd({ account: v })} />
-                          </div>
+                          <>
+                            <div className={`grid gap-3 ${bank ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+                              {bank ? <Text label="Bank name" value={m.bank ?? ""} onChange={(v) => upd({ bank: v })} hint={own ? "Only for a bank account. Leave empty for a mobile wallet." : "e.g. Meezan Bank"} /> : null}
+                              <Text label="Account title" value={m.title ?? ""} onChange={(v) => upd({ title: v })} hint="Name on the account" />
+                              <Text label={bank ? "Account number / IBAN" : "Account number (mobile)"} value={m.account ?? ""} onChange={(v) => upd({ account: v })} />
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.proof !== false} onChange={(e) => upd({ proof: e.target.checked })} className="h-4 w-4" /> Ask for a screenshot of the payment</label>
+                              {own ? <button type="button" onClick={() => set("catalog", { payments: s.catalog.payments.filter((_, j) => j !== i) })} className="h-11 rounded-lg border border-ink-200 px-4 text-sm font-medium text-brand-600 hover:border-brand-500">Remove {m.name}</button> : null}
+                            </div>
+                          </>
                         ) : null}
                       </div>
                     );
                   })}
+                  <button type="button" onClick={() => set("catalog", { payments: [...s.catalog.payments, { id: `p-${Math.random().toString(36).slice(2, 8)}`, name: "", note: "", enabled: true, title: "", account: "", bank: "", proof: true }] })} className="h-11 rounded-xl border border-dashed border-ink-300 px-5 text-sm font-semibold text-ink-700 hover:border-ink-500">+ Add a payment method</button>
                 </div>
               </Section>
               <Section title="Loyalty points" sub={`Example with these rules: a Rs. 2,000 order earns ${Math.floor(2000 * s.loyalty.pointsPerRupee).toLocaleString()} points, worth Rs. ${Math.floor(2000 * s.loyalty.pointsPerRupee * s.loyalty.pointValue).toLocaleString()} off a later order.`}>
@@ -570,9 +579,9 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
               <motion.p key="dirty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-ink-500">You have unsaved changes</motion.p>
             ) : null}
           </AnimatePresence>
-          <div className="ml-auto flex gap-2">
+          <div className="ml-auto flex flex-wrap justify-end gap-2">
             <button type="button" onClick={() => setS(initial)} disabled={!dirty || pending} className={btnClass("ghost", "md")}>Discard</button>
-            <button type="button" onClick={() => setS({ ...s, theme: DEFAULT_SETTINGS.theme })} className={btnClass("secondary", "md")}>Reset look to default</button>
+            {tab === "look" ? <button type="button" onClick={() => setS({ ...s, theme: DEFAULT_SETTINGS.theme })} className={btnClass("secondary", "md")}>Reset look to default</button> : null}
             <button type="button" onClick={save} disabled={pending || !dirty} className={btnClass("primary", "md")}>{pending ? "Saving…" : "Save changes"}</button>
           </div>
         </div>

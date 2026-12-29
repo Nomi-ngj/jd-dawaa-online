@@ -667,7 +667,9 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "payment_status_rejected": "We couldn't confirm this payment. Please check and send the screenshot again, or message us on WhatsApp.",
     "send_screenshot": "Send screenshot",
     "screenshot_sent": "Thank you! We'll check your payment shortly.",
-    "payment_heading": "Payment"
+    "payment_heading": "Payment",
+    "pay_then_order": "Send the money, then place your order. We'll check it and confirm.",
+    "payment_status_rejected_plain": "We couldn't confirm this payment. Please message us on WhatsApp."
 } },
   { id: "points", label: "Loyalty points", texts: {
     "you_earned": "You earned",
