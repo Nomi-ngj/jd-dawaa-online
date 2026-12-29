@@ -32,7 +32,7 @@ export function PaymentDetails({ method, amount }: { method: string; amount?: nu
 }
 
 /** Picks a payment screenshot and uploads it privately. Calls onDone with its id. */
-export function ProofUpload({ onDone, done, label }: { onDone: (id: string) => void; done?: boolean; label?: string }) {
+export function ProofUpload({ onDone, done, label, hint, problem }: { onDone: (id: string) => void; done?: boolean; label?: string; hint?: string; problem?: string }) {
   const { t, tm } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -65,13 +65,13 @@ export function ProofUpload({ onDone, done, label }: { onDone: (id: string) => v
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="" className="h-16 w-16 rounded-lg border border-ink-200 object-cover" />
         ) : null}
-        <input ref={input} id="proof-file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} />
+        <input ref={input} id="proof-file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-invalid={problem ? true : undefined} aria-describedby="proof-help" onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} />
         <label htmlFor="proof-file" className={btnClass("secondary", "sm", busy ? "pointer-events-none opacity-60" : "cursor-pointer")}>
           <Icon name="plus" size={14} /> {busy ? t("uploading") : done ? t("change_picture") : t("choose_picture")}
         </label>
         {done && !busy ? <span className="text-sm font-medium text-herb-600">{t("screenshot_attached")}</span> : null}
       </div>
-      {error ? <p role="alert" className="text-sm text-danger">{error}</p> : <p className="text-xs text-ink-500">{t("upload_payment_hint")}</p>}
+      {error || problem ? <p id="proof-help" role="alert" className="text-sm text-danger">{error || problem}</p> : <p id="proof-help" className="text-xs text-ink-500">{hint ?? t("upload_payment_hint")}</p>}
     </div>
   );
 }

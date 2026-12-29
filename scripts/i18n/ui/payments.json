@@ -10,6 +10,7 @@
   "copied": "Copied",
   "upload_payment_screenshot": "Upload the payment screenshot",
   "upload_payment_hint": "After paying, attach the screenshot so we can confirm faster. You can also send it later from your order page.",
+  "upload_payment_required": "Send the money first, then upload the screenshot here. It is needed to place your order.",
   "choose_picture": "Choose picture",
   "change_picture": "Change picture",
   "uploading": "Uploading…",

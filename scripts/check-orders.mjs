@@ -60,6 +60,22 @@ try {
   // 4. bad input is refused
   const r5 = await post({ ...base, phone: "123", items: [{ slug: a.slug, qty: 1 }] });
   check("invalid phone is refused", r5.status === 400, JSON.stringify(r5));
+
+  // 5. where a payment screenshot is required, there is no order without one
+  const wallet = { ...base, payment: "jazzcash", items: [{ slug: a.slug, qty: 1 }] };
+  const r6 = await post(wallet);
+  check("wallet order without a screenshot is refused", r6.status === 400, JSON.stringify(r6));
+  if (/screenshot/.test(r6.body.error ?? "")) {
+    const fd = new FormData();
+    fd.append("file", new Blob([Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64")], { type: "image/png" }), "paid.png");
+    const { id: proofId } = await (await fetch(`${BASE}/api/payment-proof`, { method: "POST", body: fd })).json();
+    const fake = await post({ ...wallet, proofId: "a".repeat(24) + ".png" });
+    check("a made-up screenshot is refused", fake.status === 400, JSON.stringify(fake));
+    const r7 = await post({ ...wallet, proofId });
+    check("wallet order with a screenshot is accepted", r7.status === 200, JSON.stringify(r7));
+    const r8 = await post({ ...wallet, proofId });
+    check("one screenshot can't pay for two orders", r8.status === 400, JSON.stringify(r8));
+  } else console.log("SKIP  screenshot checks (JazzCash is off or doesn't need one)");
 } finally {
   // clean up: test orders, their emails and stock
   const ids = (await db.execute({ sql: "SELECT id FROM orders WHERE notes = ?", args: [NOTE] })).rows.map((r) => Number(r.id));

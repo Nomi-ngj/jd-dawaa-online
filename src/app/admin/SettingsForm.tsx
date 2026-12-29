@@ -437,7 +437,7 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
               <Section title="Cities and delivery charges" sub={`City names in English for checkout and consultation forms ("Other" is always added at the end). Leave a charge empty to use the standard charge above (${s.store.deliveryFee ? "Rs. " + s.store.deliveryFee.toLocaleString("en-PK") : "not set"}). Orders above Rs. ${s.store.freeDeliveryOver.toLocaleString("en-PK")} are free everywhere. Translate names in Translations → Cities.`}>
                 <CityFees s={s} setS={setS} />
               </Section>
-              <Section title="Payment methods" sub="Turn methods on or off, or add your own (SadaPay, NayaPay, another bank…). Customers see the account at checkout. Tick “Ask for a screenshot” if they should upload one. You check every payment on the order. Translate names and notes in Translations → Payment methods.">
+              <Section title="Payment methods" sub="Turn methods on or off, or add your own (SadaPay, NayaPay, another bank…). Customers see the account at checkout. Tick “Screenshot required” and customers can't place the order until they upload one. You check every payment on the order. Translate names and notes in Translations → Payment methods.">
                 <div className="space-y-4">
                   {s.catalog.payments.map((m, i) => {
                     const own = !BUILT_IN_PAYMENTS.includes(m.id);
@@ -458,7 +458,7 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
                               <Text label={bank ? "Account number / IBAN" : "Account number (mobile)"} value={m.account ?? ""} onChange={(v) => upd({ account: v })} />
                             </div>
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                              <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.proof !== false} onChange={(e) => upd({ proof: e.target.checked })} className="h-4 w-4" /> Ask for a screenshot of the payment</label>
+                              <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={m.proof !== false} onChange={(e) => upd({ proof: e.target.checked })} className="h-4 w-4" /> Screenshot required to place the order</label>
                               {own ? <button type="button" onClick={() => set("catalog", { payments: s.catalog.payments.filter((_, j) => j !== i) })} className="h-11 rounded-lg border border-ink-200 px-4 text-sm font-medium text-brand-600 hover:border-brand-500">Remove {m.name}</button> : null}
                             </div>
                           </>

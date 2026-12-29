@@ -198,6 +198,7 @@ export function CheckoutView() {
     if (!d.city) errs.city = t("error_please_select_your_city");
     if (!d.address || d.address.trim().length < 8) errs.address = t("error_please_enter_your_full_address");
     if (d.offers && !d.email) errs.email = t("offers_need_email");
+    if (needsProof && !proofId) errs["proof-file"] = t("error_please_upload_the_payment_screenshot_to_place_your_order");
     setErrors(errs);
     if (Object.keys(errs).length) {
       document.getElementById(Object.keys(errs)[0])?.focus();
@@ -330,7 +331,17 @@ export function CheckoutView() {
           {payment !== "cod" ? (
             <div className="mt-5 space-y-4">
               <PaymentDetails method={payment} amount={deliveryKnown(subtotal, city) ? subtotal - discount + deliveryFor(subtotal, city) : undefined} />
-              {needsProof ? <ProofUpload done={!!proofId} onDone={setProofId} /> : <p className="text-sm text-ink-600">{t("pay_then_order")}</p>}
+              {needsProof ? (
+                <ProofUpload
+                  done={!!proofId}
+                  hint={t("upload_payment_required")}
+                  problem={errors["proof-file"]}
+                  onDone={(id) => {
+                    setProofId(id);
+                    setErrors((x) => ({ ...x, "proof-file": "" }));
+                  }}
+                />
+              ) : <p className="text-sm text-ink-600">{t("pay_then_order")}</p>}
             </div>
           ) : null}
         </section>

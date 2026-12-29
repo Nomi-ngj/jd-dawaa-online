@@ -244,6 +244,7 @@ export type NewOrder = {
 type PlacedOrder = { orderNo: string; total: number; orderId: number; earned: number };
 
 export const PAYMENT_OFF = "This payment method isn't available right now. Please choose another.";
+export const PROOF_NEEDED = "Please upload the payment screenshot to place your order.";
 export const OUT_OF_STOCK = "Some items in your cart are no longer in stock. Please update your cart.";
 
 // Orders are written one at a time, so stock and points can't be spent twice.
@@ -313,7 +314,9 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
     const pointsStatus = input.customerId ? "claimed" : earned > 0 ? "unclaimed" : "none";
     const name = `${input.firstName} ${input.lastName}`.trim();
     // wallets and bank transfer wait for the admin to check the payment
-    const proof = asksProof(S().catalog.payments.find((m) => m.id === input.payment)) && input.proofId && (await proofExists(input.proofId)) && !(await tx.execute({ sql: "SELECT 1 FROM orders WHERE payment_proof = ?", args: [input.proofId] })).rows.length ? input.proofId : null;
+    const needsProof = asksProof(S().catalog.payments.find((m) => m.id === input.payment));
+    const proof = needsProof && input.proofId && (await proofExists(input.proofId)) && !(await tx.execute({ sql: "SELECT 1 FROM orders WHERE payment_proof = ?", args: [input.proofId] })).rows.length ? input.proofId : null;
+    if (needsProof && !proof) throw new Error(PROOF_NEEDED); // no screenshot (or one already used for another order), no order
     const paymentStatus = input.payment === "cod" ? "none" : proof ? "submitted" : "awaiting";
 
     let orderNo = makeOrderNo();
