@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { cloneElement, isValidElement, useActionState, useEffect, useId, useState } from "react";
+import { cloneElement, isValidElement, useId, useState } from "react";
 import type { Product } from "@/lib/types";
 import { allCategories, concernTags } from "@/lib/catalog";
 import { saveProductAction } from "./actions";
@@ -31,14 +31,24 @@ function F({ label, children, hint, className = "" }: { label: string; children:
 }
 
 export function ProductForm({ p }: { p?: Product }) {
-  const [state, action, pending] = useActionState(saveProductAction, null as null | { error?: string; ok?: boolean });
-  // a full page load: the list always shows what was just saved
-  useEffect(() => {
-    if (state?.ok) window.location.assign("/admin/products?saved=1");
-  }, [state]);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const save = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setPending(true);
+    setError("");
+    try {
+      const r = await saveProductAction(null, new FormData(e.currentTarget));
+      if (r && "ok" in r) return window.location.assign("/admin/products?saved=1"); // a full load: the list shows what was just saved
+      setError(r?.error || "Not saved. Please try again.");
+    } catch {
+      setError("Not saved. Check your internet and try again.");
+    }
+    setPending(false);
+  };
   const [previews, setPreviews] = useState<string[]>([]);
   return (
-    <form action={action} className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+    <form onSubmit={save} className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
       {p ? <input type="hidden" name="id" value={p.id} /> : null}
       <div className="space-y-6">
         <section className="space-y-4 rounded-2xl border border-ink-200 bg-white p-6">
@@ -123,7 +133,7 @@ export function ProductForm({ p }: { p?: Product }) {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} className="accent-herb-500" /> Visible in store</label>
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="soon" defaultChecked={p?.soon} className="mt-1 accent-herb-500" /> <span>Coming soon<span className="block text-ink-500">Customers see it without a price and can ask the hakeem, but can’t order it. Untick to open orders.</span></span></label>
         </section>
-        {state?.error ? <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{state.error}</p> : null}
+        {error ? <p role="alert" className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{error}</p> : null}
         <button className={btnClass("primary", "lg", "w-full")} disabled={pending}>{pending ? "Saving…" : p ? "Save changes" : "Create product"}</button>
       </div>
     </form>
