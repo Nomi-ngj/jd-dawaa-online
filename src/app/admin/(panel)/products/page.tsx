@@ -5,7 +5,7 @@ import { allCategories, formatPrice } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 import type { Product } from "@/lib/types";
 import { Card, PageTitle } from "../../ui";
-import { toggleProductAction } from "../../actions";
+import { ProductToggle } from "../../ProductToggle";
 import { btnClass } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 
@@ -15,17 +15,9 @@ type SP = Promise<{ saved?: string; q?: string; category?: string; show?: string
 
 const catName = (slug: string) => allCategories().find((c) => c.slug === slug)?.name ?? slug;
 
-function Toggle({ p, field, label }: { p: Product; field: "featured" | "active"; label: string }) {
-  return (
-    <form action={toggleProductAction}>
-      <input type="hidden" name="id" value={p.id} />
-      <input type="hidden" name="field" value={field} />
-      <button aria-label={`${label}: ${p[field] ? "on" : "off"} for ${p.name}`} aria-pressed={p[field]} className={`relative h-6 w-11 rounded-full transition-colors ${p[field] ? "bg-herb-500" : "bg-ink-300"}`}>
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${p[field] ? "left-[22px]" : "left-0.5"}`} />
-      </button>
-    </form>
-  );
-}
+const Toggle = ({ p, field, label }: { p: Product; field: "featured" | "active" | "soon"; label: string }) => (
+  <ProductToggle key={`${p.id}-${field}-${p[field]}`} id={p.id} name={p.name} field={field} label={label} value={p[field]} />
+);
 
 export default async function ProductsPage({ searchParams }: { searchParams: SP }) {
   await requireAdmin();
@@ -75,12 +67,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
               <div className="min-w-0 flex-1">
                 <p className="font-medium [overflow-wrap:anywhere]">{p.name}</p>
                 <p className="text-sm text-ink-500">{catName(p.category)} · {p.size}</p>
-                <p className="mt-1 text-sm"><b>{formatPrice(p.price)}</b> · <span className={p.stock < 10 ? "font-semibold text-danger" : ""}>{p.stock} in stock</span></p>
+                <p className="mt-1 text-sm"><b>{p.price ? formatPrice(p.price) : "No price"}</b> · <span className={p.stock < 10 ? "font-semibold text-danger" : ""}>{p.stock} in stock</span></p>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink-100 pt-3 text-sm">
               <span className="flex items-center gap-2"><Toggle p={p} field="active" label="Visible in store" /> Visible</span>
               <span className="flex items-center gap-2"><Toggle p={p} field="featured" label="Best seller on home" /> Best seller</span>
+              <span className="flex items-center gap-2"><Toggle p={p} field="soon" label="Coming soon" /> Coming soon</span>
               <span className="ms-auto flex gap-2">
                 {p.active ? <Link href={`/product/${p.slug}`} target="_blank" className="rounded-lg px-3 py-2 text-ink-600 hover:bg-ink-100">View</Link> : null}
                 <Link href={`/admin/products/${p.id}`} className="inline-flex items-center gap-1 rounded-lg bg-ink-800 px-4 py-2 font-medium text-white"><Icon name="edit" size={14} /> Edit</Link>
@@ -102,6 +95,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
                   <th className="px-4 py-3 text-right">Price</th>
                   <th className="px-4 py-3 text-right">Stock</th>
                   <th className="px-4 py-3">Best seller</th>
+                  <th className="px-4 py-3">Coming soon</th>
                   <th className="px-4 py-3">Visible</th>
                   <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
@@ -117,9 +111,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
                       </div>
                     </td>
                     <td className="hidden px-4 py-3 lg:table-cell">{catName(p.category)}</td>
-                    <td className="px-4 py-3 text-right font-semibold">{formatPrice(p.price)}</td>
+                    <td className="px-4 py-3 text-right font-semibold">{p.price ? formatPrice(p.price) : "No price"}</td>
                     <td className={`px-4 py-3 text-right font-semibold ${p.stock < 10 ? "text-danger" : ""}`}>{p.stock}</td>
                     <td className="px-4 py-3"><Toggle p={p} field="featured" label="Best seller on home" /></td>
+                    <td className="px-4 py-3"><Toggle p={p} field="soon" label="Coming soon" /></td>
                     <td className="px-4 py-3"><Toggle p={p} field="active" label="Visible in store" /></td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end gap-2">

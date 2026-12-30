@@ -6,11 +6,11 @@ import { useI18n, useT } from "./I18nProvider";
 import Link from "./Link";
 import { useRef, useState } from "react";
 import type { Product } from "@/lib/types";
-import { S, formatPrice } from "@/lib/catalog";
+import { S, comingSoon, formatPrice, waLink } from "@/lib/catalog";
 import { useStore } from "./StoreProvider";
 import { AddToCartButton, WishButton } from "./ProductCard";
 import { QtyStepper } from "./CartDrawer";
-import { Icon } from "./Icon";
+import { Icon, WhatsAppIcon } from "./Icon";
 import { RollingNumber } from "./motion";
 import { Badge, Stars, badgeTone, btnClass } from "./ui";
 
@@ -102,7 +102,8 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
   const [vi, setVi] = useState(0);
   const [qty, setQty] = useState(1);
   const v = variants[vi];
-  const out = p.stock <= 0;
+  const soon = comingSoon(p);
+  const out = soon || p.stock <= 0;
   const line = { slug: p.slug, name: p.name, size: v.size, price: v.price, image: p.images[0], vi: p.variants.length ? vi : undefined };
   const save = v.oldPrice && v.oldPrice > v.price ? Math.round(((v.oldPrice - v.price) / v.oldPrice) * 100) : 0;
   const muted = dark ? "text-ink-300" : "text-ink-500";
@@ -112,9 +113,12 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
       <div className="flex flex-wrap items-center gap-2">
         {p.badge && !(save && badgeTone(p.badge) === "sale") ? <Badge tone={dark ? "dark" : badgeTone(p.badge)}>{p.badge}</Badge> : null}
         {!dark ? (
-          <Badge tone="pure">
-            <Icon name="leaf" size={12} /> {t("pure_100")}
-          </Badge>
+          // only where the ingredients say so, e.g. "100% olive oil"
+          /^100\s?[%٪]/.test(p.ingredients.trim()) ? (
+            <Badge tone="pure">
+              <Icon name="leaf" size={12} /> {t("pure_100")}
+            </Badge>
+          ) : null
         ) : (
           <Badge tone="dark">
             <Icon name="lock" size={12} /> {t("discreet_packaging")}
@@ -137,7 +141,7 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
       </div>
       <div className="flex flex-wrap items-baseline gap-3">
         <span className={`font-display text-3xl font-bold ${dark ? "text-gold-300" : "text-brand-500"}`}>
-          <RollingNumber value={v.price} format={formatPrice} />
+          {soon ? t("coming_soon") : <RollingNumber value={v.price} format={formatPrice} />}
         </span>
         {v.oldPrice && v.oldPrice > v.price ? <span className="text-lg text-ink-400 line-through">{formatPrice(v.oldPrice)}</span> : null}
         <AnimatePresence>
@@ -165,6 +169,15 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
           ))}
         </div>
       </div>
+      {soon ? (
+        <div className="space-y-3">
+          <a href={waLink(t("ask_about_product", { name: p.name }))} target="_blank" rel="noopener noreferrer" className={btnClass("primary", "lg", "w-full")}>
+            <WhatsAppIcon size={18} /> {t("ask_our_hakeem")}
+          </a>
+          <p className={`text-sm ${muted}`}>{t("coming_soon_note")}</p>
+        </div>
+      ) : (
+      <>
       <div className="flex items-center gap-2 sm:gap-3">
         <QtyStepper size="lg" value={qty} onChange={(n) => setQty(Math.max(1, Math.min(20, n)))} />
         <AddToCartButton line={line} qty={qty} size="lg" className={`min-w-0 flex-1 !px-3 ${dark ? "!bg-gold-500 !text-on-accent" : ""}`} disabled={out} />
@@ -182,6 +195,9 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
       >
         {t("buy_now")}
       </button>
+      </>
+      )}
+      {soon ? null : (
       <ul className={`grid gap-3 rounded-2xl p-4 text-sm sm:grid-cols-3 ${dark ? "bg-ink-800 text-ink-200" : "bg-white text-ink-600"} border ${dark ? "border-gold-700/30" : "border-ink-200"}`}>
         <li className="flex items-center gap-2">
           <Icon name="cash" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> {t("cash_on_delivery")}
@@ -193,10 +209,11 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
           <Icon name="refresh" size={18} className={dark ? "text-gold-500" : "text-herb-500"} /> {t("easy_returns")}
         </li>
       </ul>
-      {out ? <p className="font-semibold text-danger">{t("out_of_stock_preorder")}</p> : p.stock < 10 ? <p className="text-sm font-semibold text-warn">{t("only_n_left", { count: p.stock })}</p> : null}
+      )}
+      {soon ? null : out ? <p className="font-semibold text-danger">{t("out_of_stock_preorder")}</p> : p.stock < 10 ? <p className="text-sm font-semibold text-warn">{t("only_n_left", { count: p.stock })}</p> : null}
 
       {/* Sticky mobile bar */}
-      <div className={`fixed inset-x-0 bottom-0 z-[140] flex items-center gap-3 border-t p-3 md:hidden ${dark ? "border-ink-700 bg-ink-900/95" : "border-ink-200 bg-white/95"} backdrop-blur`}>
+      <div className={`fixed inset-x-0 bottom-0 z-[140] ${soon ? "hidden" : "flex"} items-center gap-3 border-t p-3 md:hidden ${dark ? "border-ink-700 bg-ink-900/95" : "border-ink-200 bg-white/95"} backdrop-blur`}>
         <div className="flex-1">
           <p className={`text-xs ${muted}`}>{v.size}</p>
           <p className={`font-bold ${dark ? "text-gold-300" : "text-brand-500"}`}>{formatPrice(v.price)}</p>
@@ -210,7 +227,7 @@ export function BuyBox({ p, dark }: { p: Product; dark?: boolean }) {
 export function ProductTabs({ p, dark }: { p: Product; dark?: boolean }) {
   const t = useT();
   const tabs = [
-    { id: "desc", label: t("tab_description"), body: <p>{p.description}</p> },
+    { id: "desc", label: t("tab_description"), body: <p className="whitespace-pre-line">{p.description}</p> },
     {
       id: "benefits",
       label: t("tab_benefits"),

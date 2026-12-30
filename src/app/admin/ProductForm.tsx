@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { cloneElement, isValidElement, useActionState, useId, useState } from "react";
+import { cloneElement, isValidElement, useActionState, useEffect, useId, useState } from "react";
 import type { Product } from "@/lib/types";
 import { allCategories, concernTags } from "@/lib/catalog";
 import { saveProductAction } from "./actions";
@@ -31,7 +31,11 @@ function F({ label, children, hint, className = "" }: { label: string; children:
 }
 
 export function ProductForm({ p }: { p?: Product }) {
-  const [state, action, pending] = useActionState(saveProductAction, null as null | { error?: string });
+  const [state, action, pending] = useActionState(saveProductAction, null as null | { error?: string; ok?: boolean });
+  // a full page load: the list always shows what was just saved
+  useEffect(() => {
+    if (state?.ok) window.location.assign("/admin/products?saved=1");
+  }, [state]);
   const [previews, setPreviews] = useState<string[]>([]);
   return (
     <form action={action} className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
@@ -84,7 +88,7 @@ export function ProductForm({ p }: { p?: Product }) {
         <section className="space-y-4 rounded-2xl border border-ink-200 bg-white p-6">
           <h2 className="font-display text-xl font-semibold">Pricing & stock</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <F label="Price (Rs.) *"><input name="price" type="number" min={1} required defaultValue={p?.price} className="input" /></F>
+            <F label="Price (Rs.) *" hint="0 only while the product is “Coming soon”"><input name="price" type="number" min={0} required defaultValue={p?.price} className="input" /></F>
             <F label="Old price (Rs.)" hint="Shows as struck-through"><input name="oldPrice" type="number" min={0} defaultValue={p?.oldPrice ?? ""} className="input" /></F>
             <F label="Size / pack"><input name="size" defaultValue={p?.size} placeholder="60ml" className="input" /></F>
             <F label="Stock"><input name="stock" type="number" min={0} defaultValue={p?.stock ?? 100} className="input" /></F>
@@ -117,6 +121,7 @@ export function ProductForm({ p }: { p?: Product }) {
           </p>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="accent-herb-500" /> Show in Best Sellers on home page</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={p ? p.active : true} className="accent-herb-500" /> Visible in store</label>
+          <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="soon" defaultChecked={p?.soon} className="mt-1 accent-herb-500" /> <span>Coming soon<span className="block text-ink-500">Customers see it without a price and can ask the hakeem, but can’t order it. Untick to open orders.</span></span></label>
         </section>
         {state?.error ? <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700">{state.error}</p> : null}
         <button className={btnClass("primary", "lg", "w-full")} disabled={pending}>{pending ? "Saving…" : p ? "Save changes" : "Create product"}</button>

@@ -36,8 +36,13 @@ export async function getConcern(slug: string) {
   return (await visibleConcerns()).find((c) => c.slug === slug);
 }
 /** Remedy names for the consultation form (English values; the form shows them translated). */
-export async function concernChoices() {
-  return (await getConcerns()).map((c) => ({ slug: c.slug, name: c.name }));
+/** For the hakeem form: `name` is saved, `label` is what the visitor reads (these texts are not sent to the browser's own dictionary). */
+export async function concernChoices(t: (key: string) => string) {
+  return (await getConcerns()).map((c) => {
+    const key = `concern_${c.slug.replace(/-/g, "_")}_name`;
+    const label = t(key);
+    return { slug: c.slug, name: c.name, label: label === key ? c.name : label };
+  });
 }
 export const getFaqs = (): Promise<FaqGroup[]> => faqs();
 

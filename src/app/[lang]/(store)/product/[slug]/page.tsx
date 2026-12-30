@@ -2,7 +2,7 @@ import { scriptJson } from "@/lib/safe";
 import { getSettings } from "@/lib/settings";
 import { siteUrl } from "@/lib/site-settings";
 import { notFound } from "next/navigation";
-import { categoryBySlug, waLink } from "@/lib/catalog";
+import { categoryBySlug, comingSoon, waLink } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localCategory, localProduct } from "@/lib/i18n/localize";
 import { getProductReviews, starShares } from "@/lib/reviews";
@@ -43,7 +43,7 @@ export default async function ProductPage({ params }: P) {
   const cat = base ? localCategory(base, t) : null;
   const related = (await getRelated(raw, 4)).map((x) => localProduct(x, t));
   // a package already holds its products, so nothing is suggested to buy with it
-  const fbt = p.category === "bundles" ? [] : [p, ...related.slice(0, 2)];
+  const fbt = p.category === "bundles" || comingSoon(p) || p.stock <= 0 ? [] : [p, ...related.filter((x) => !comingSoon(x) && x.stock > 0).slice(0, 2)];
   // only real reviews for this product (Admin → Reviews); no made-up numbers
   const reviews = await getProductReviews(raw.id);
   const dist = starShares(reviews);
@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: P) {
       : {}),
     brand: { "@type": "Brand", name: t("brand_short") },
     sku: p.slug,
-    offers: { "@type": "Offer", priceCurrency: "PKR", price: p.price, url: abs(`/${lang}/product/${p.slug}`), availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
+    ...(comingSoon(p) ? {} : { offers: { "@type": "Offer", priceCurrency: "PKR", price: p.price, url: abs(`/${lang}/product/${p.slug}`), availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }),
   };
 
   return (

@@ -208,6 +208,7 @@ const SCHEMA = [
 
 // columns added after the first release — added in place on existing databases
 const MIGRATIONS: { table: string; column: string; def: string }[] = [
+  { table: "products", column: "soon", def: "INTEGER NOT NULL DEFAULT 0" },
   { table: "orders", column: "customer_id", def: "INTEGER" },
   { table: "orders", column: "first_name", def: "TEXT" },
   { table: "orders", column: "last_name", def: "TEXT" },
@@ -452,6 +453,25 @@ async function init(client: Client) {
       } catch {}
     }
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:box-images', '1')");
+  }
+  // one-time: the sample "Fertility Support Majoon" becomes Habb-e-Hamal, shown as "coming soon" (no price, not for sale)
+  // until its ingredients, dose and price are known. A row the owner already renamed is left alone.
+  const habb = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:habb-e-hamal'");
+  if (!habb.rows.length) {
+    await client.execute({
+      sql: `UPDATE products SET slug = 'habb-e-hamal', name = 'Habb-e-Hamal', urdu_name = 'حبِ حمل', size = 'Tablets', price = 0, old_price = NULL, variants = '[]', stock = 100, featured = 0, active = 1, soon = 1, badge = NULL,
+              short = ?, description = ?, benefits = ?, how_to_use = ?, ingredients = ?, precautions = ?, images = '["/images/jd-box-habb-e-hamal.webp"]'
+            WHERE slug = 'fertility-support-majoon' AND name LIKE '%(sample%'`,
+      args: [
+        "Unani tablets for women who hope to conceive.",
+        "Children are a gift from Allah alone. Ours is only the effort.\n\nThis medicine is for women hoping to conceive. Every woman is different, so results can differ too, and no medicine can promise a pregnancy.",
+        JSON.stringify(["For women hoping to conceive", "Taken with our hakeem's advice", "Plain, private packaging"]),
+        "Only as directed by our hakeem.",
+        "The full list of ingredients will be published here before orders open.",
+        "Speak to our hakeem or your doctor before use. Stop as soon as you are pregnant and see a doctor. If you have been trying for a year (six months if you are over 35), both husband and wife should be tested. Not a substitute for medical care.",
+      ],
+    });
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:habb-e-hamal', '1')");
   }
 }
 

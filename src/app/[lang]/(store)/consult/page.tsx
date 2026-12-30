@@ -92,7 +92,7 @@ export default async function ConsultPage({ params }: P) {
           </div>
           <Reveal delay={0.1} className="rounded-2xl border border-ink-200 bg-white p-6 md:p-8">
             <h2 className="mb-6 font-display text-2xl font-semibold">{t("request_a_consultation")}</h2>
-            <ConsultForm concerns={await concernChoices()} />
+            <ConsultForm concerns={await concernChoices(t)} />
           </Reveal>
         </div>
       </section>

@@ -42,6 +42,7 @@ function toProduct(r: Row): Product {
     reviews: Number(r.reviews),
     stock: Number(r.stock),
     featured: Number(r.featured) === 1,
+    soon: Number(r.soon) === 1,
     active: Number(r.active) === 1,
     createdAt: String(r.created_at),
   };
@@ -110,6 +111,7 @@ export type ProductFilter = {
 };
 
 export async function getProducts(f: ProductFilter = {}): Promise<Product[]> {
+  if (f.includeInactive) return loadProducts(f); // admin and order pages: always straight from the database
   return readProducts(JSON.stringify(f));
 }
 
@@ -187,19 +189,19 @@ export async function saveProduct(input: ProductInput, id?: number) {
     input.slug, input.name, input.urduName, input.category, JSON.stringify(input.concerns), input.size, input.price,
     input.oldPrice, JSON.stringify(input.variants), input.short, input.description, JSON.stringify(input.benefits),
     input.howToUse, input.ingredients, input.precautions, JSON.stringify(input.images), input.badge,
-    input.stock, input.featured ? 1 : 0, input.active ? 1 : 0,
+    input.stock, input.featured ? 1 : 0, input.active ? 1 : 0, input.soon ? 1 : 0,
   ];
   // rating and review count are never typed in: they come from real reviews (lib/reviews.ts)
   if (id) {
     await db.execute({
-      sql: `UPDATE products SET slug=?,name=?,urdu_name=?,category=?,concerns=?,size=?,price=?,old_price=?,variants=?,short=?,description=?,benefits=?,how_to_use=?,ingredients=?,precautions=?,images=?,badge=?,stock=?,featured=?,active=? WHERE id=?`,
+      sql: `UPDATE products SET slug=?,name=?,urdu_name=?,category=?,concerns=?,size=?,price=?,old_price=?,variants=?,short=?,description=?,benefits=?,how_to_use=?,ingredients=?,precautions=?,images=?,badge=?,stock=?,featured=?,active=?,soon=? WHERE id=?`,
       args: [...args, id],
     });
     refreshStore(TAG.products);
     return id;
   }
   const r = await db.execute({
-    sql: `INSERT INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,?,?,?)`,
+    sql: `INSERT INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured,active,soon) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,?,?,?,?)`,
     args,
   });
   refreshStore(TAG.products);
@@ -281,6 +283,7 @@ async function writeOrder(input: NewOrder): Promise<PlacedOrder> {
     // the size option by its number (works in every language), else by its English name
     const v = (line.vi !== undefined ? p.variants[line.vi] : undefined) ?? p.variants.find((x) => x.size === line.size);
     const price = v ? v.price : p.price;
+    if (p.soon || price <= 0) throw new Error(OUT_OF_STOCK); // shown as "coming soon", not for sale yet
     const size = v ? v.size : p.size;
     const qty = Math.max(1, Math.min(20, Math.floor(line.qty)));
     items.push({ slug: p.slug, name: p.name, size, price, qty, image: p.images[0] ?? "" });

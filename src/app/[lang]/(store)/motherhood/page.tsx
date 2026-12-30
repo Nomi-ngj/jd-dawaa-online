@@ -1,7 +1,7 @@
 import { getSettings } from "@/lib/settings";
 import { concernChoices } from "@/lib/content";
 import { getProduct, getProducts } from "@/lib/queries";
-import { S, pageImage, waLink } from "@/lib/catalog";
+import { S, pageImage, waLink, comingSoon } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
@@ -28,7 +28,7 @@ export default async function MotherhoodPage({ params }: P) {
   const all = (await getProducts({ category: "motherhood" })).map((p) => localProduct(p, t));
   const rawPkg = (await getProduct("motherhood-complete-package")) ?? null;
   const pkg = rawPkg ? localProduct(rawPkg, t) : null;
-  const showPkg = pkg && pkg.active ? pkg : all.find((p) => /package|kit|course/i.test(p.slug)) ?? null;
+  const showPkg = [pkg, ...all.filter((p) => /package|kit|course/i.test(p.slug))].find((p) => p && p.active && !comingSoon(p)) ?? null;
   const by = (tag: string) => all.filter((p) => p.concerns.includes(tag) && p.slug !== showPkg?.slug).map(toCard);
 
   return (
@@ -158,7 +158,7 @@ export default async function MotherhoodPage({ params }: P) {
             </Reveal>
             <Reveal delay={0.1} className="rounded-[var(--radius-card)] bg-ink-50 p-6 text-ink-800 md:p-9">
               <FormNote />
-              <ConsultForm defaultConcern="Trying to conceive" concerns={await concernChoices()} />
+              <ConsultForm defaultConcern="Trying to conceive" concerns={await concernChoices(t)} />
             </Reveal>
           </div>
         </div>

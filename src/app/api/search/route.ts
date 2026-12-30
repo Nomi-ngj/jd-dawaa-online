@@ -15,5 +15,5 @@ export async function GET(req: Request) {
     .map((raw) => ({ raw, p: localProduct(raw, t) }))
     .filter(({ raw, p }) => [raw.name, raw.short, raw.urduName, raw.category, p.name, p.short].some((x) => x?.toLowerCase().includes(q)))
     .slice(0, 8);
-  return NextResponse.json({ products: found.map(({ p }) => ({ slug: p.slug, name: p.name, category: p.category, image: p.images[0] ?? "", price: p.price })) });
+  return NextResponse.json({ products: found.map(({ p }) => ({ slug: p.slug, name: p.name, category: p.category, image: p.images[0] ?? "", price: p.price, soon: p.soon })) });
 }

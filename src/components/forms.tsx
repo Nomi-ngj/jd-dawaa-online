@@ -97,7 +97,7 @@ export function FormNote() {
 }
 
 /** `concerns`: the published remedies (passed from the page), shown as choices. */
-export function ConsultForm({ defaultConcern, compact, concerns = [] }: { defaultConcern?: string; compact?: boolean; concerns?: { slug: string; name: string }[] }) {
+export function ConsultForm({ defaultConcern, compact, concerns = [] }: { defaultConcern?: string; compact?: boolean; concerns?: { slug: string; name: string; label: string }[] }) {
   const t = useT();
   const tm = useTm();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
@@ -153,7 +153,7 @@ export function ConsultForm({ defaultConcern, compact, concerns = [] }: { defaul
             {t("select_a_concern")}
           </option>
           {concerns.map((c) => (
-            <option key={c.slug} value={c.name}>{t(`concern_${c.slug.replace(/-/g, "_")}_name`)}</option>
+            <option key={c.slug} value={c.name}>{c.label}</option>
           ))}
           <option value="Men's Vitality">{t("concern_mens_vitality")}</option>
           <option value="Trying to conceive">{t("concern_trying_to_conceive")}</option>

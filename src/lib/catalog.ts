@@ -6,6 +6,9 @@ export function waLink(text: string) {
   return `https://wa.me/${S().contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 }
 
+/** Shown in the shop but not for sale yet: marked "Coming soon" in admin, or it has no price. */
+export const comingSoon = (p: { price: number; soon?: boolean }) => Boolean(p.soon) || p.price <= 0;
+
 type WaKey = "general" | "hakeem" | "floating" | "mens" | "motherhood" | "stage" | "orderHelp" | "review";
 /** WhatsApp link with the message set in Admin → Settings → WhatsApp. {stage}, {order}, {product} are filled in. */
 export function waMsg(key: WaKey, vars: Record<string, string> = {}) {

@@ -4,7 +4,7 @@ import Link from "./Link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useEffect, useState } from "react";
-import { S, formatPrice, waLink } from "@/lib/catalog";
+import { S, comingSoon, formatPrice, waLink } from "@/lib/catalog";
 import { useI18n, useT } from "./I18nProvider";
 import { useLangRouter } from "./useLangRouter";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -12,7 +12,7 @@ import { useStore } from "./StoreProvider";
 import { Icon, WhatsAppIcon } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
 
-export type NavProduct = { slug: string; name: string; category: string; image: string; price: number };
+export type NavProduct = { slug: string; name: string; category: string; image: string; price: number; soon?: boolean };
 export type HeaderAccount = { firstName: string; points: number } | null;
 
 const NAV = [
@@ -107,7 +107,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={p.image} alt="" className="h-16 w-16 rounded-xl object-cover" />
                             <span className="flex-1 font-medium">{p.name}</span>
-                            <span className="text-ink-500">{formatPrice(p.price)}</span>
+                            <span className="text-ink-500">{comingSoon(p) ? t("coming_soon") : formatPrice(p.price)}</span>
                           </Link>
                         </motion.li>
                       ))}

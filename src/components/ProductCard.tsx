@@ -8,8 +8,9 @@ import type { Product } from "@/lib/types";
 import { useStore } from "./StoreProvider";
 import { Icon } from "./Icon";
 import { Badge, Price, badgeTone } from "./ui";
+import { comingSoon } from "@/lib/catalog";
 
-export type CardProduct = Pick<Product, "slug" | "name" | "short" | "size" | "price" | "oldPrice" | "images" | "badge" | "rating" | "reviews" | "stock" | "category">;
+export type CardProduct = Pick<Product, "slug" | "name" | "short" | "size" | "price" | "oldPrice" | "images" | "badge" | "rating" | "reviews" | "stock" | "category"> & { soon?: boolean };
 
 
 export function WishButton({ slug, className = "", dark }: { slug: string; className?: string; dark?: boolean }) {
@@ -129,6 +130,7 @@ function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
   const [done, setDone] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   const out = p.stock <= 0;
+  if (comingSoon(p)) return null; // nothing to order yet
   return (
     <button
       ref={ref}
@@ -160,6 +162,7 @@ function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
 }
 
 export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: boolean; priority?: boolean }) {
+  const t = useT();
   const img2 = p.images[1];
   // "Almond Oil (Roghan Badam)" reads better as a name with the traditional name under it
   const [, title = p.name, inside] = p.name.replace(/^JD /, "").match(/^(.*?)(?:\s*\(([^)]*)\))?$/) ?? [];
@@ -202,7 +205,7 @@ export function ProductCard({ p, dark, priority }: { p: CardProduct; dark?: bool
           <span className="max-w-[45%] shrink-0 truncate">{p.size}</span>
         </p>
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-2">
-          <Price price={p.price} oldPrice={p.oldPrice} dark={dark} />
+          {comingSoon(p) ? <span className={`text-[15px] font-medium ${dark ? "text-gold-300" : "text-brand-500"}`}>{t("coming_soon")}</span> : <Price price={p.price} oldPrice={p.oldPrice} dark={dark} />}
           {p.reviews > 0 ? <span className={`flex items-center gap-1 text-[13px] ${dark ? "text-ink-0/60" : "text-ink-500"}`}><Icon name="star" size={12} fill="currentColor" className="text-gold-500" /> {p.rating.toFixed(1)}</span> : null}
         </div>
       </div>

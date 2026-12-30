@@ -98,7 +98,9 @@ export async function saveProductAction(_: unknown, form: FormData) {
   const name = String(form.get("name") ?? "").trim();
   if (!name) return { error: "Name is required" };
   const price = Number(form.get("price"));
-  if (!Number.isFinite(price) || price <= 0) return { error: "Enter a valid price" };
+  const soon = form.get("soon") === "on";
+  if (!Number.isFinite(price) || price < 0) return { error: "Enter a valid price" };
+  if (!price && !soon) return { error: "Enter the price first, or tick “Coming soon”" };
 
   // uploads
   const images = lines(form.get("images"));
@@ -141,6 +143,7 @@ export async function saveProductAction(_: unknown, form: FormData) {
     stock: Math.max(0, Number(form.get("stock") || 0)),
     featured: form.get("featured") === "on",
     active: form.get("active") === "on",
+    soon,
   };
   try {
     await saveProduct(input, id);
@@ -149,7 +152,7 @@ export async function saveProductAction(_: unknown, form: FormData) {
     return { error: msg.includes("UNIQUE") ? "Another product already uses this URL slug" : msg };
   }
   revalidatePath("/", "layout");
-  redirect("/admin/products?saved=1");
+  return { ok: true }; // the form then opens the product list
 }
 
 export async function deleteProductAction(form: FormData) {
@@ -159,19 +162,19 @@ export async function deleteProductAction(form: FormData) {
   redirect("/admin/products");
 }
 
-export async function toggleProductAction(form: FormData) {
+export async function toggleProductAction(id: number, field: "featured" | "active" | "soon", value: boolean): Promise<{ value: boolean; needsPrice?: boolean }> {
   await requireAdmin();
+  if (!["featured", "active", "soon"].includes(field)) throw new Error("Unknown switch");
   const { getProductById } = await import("@/lib/queries");
-  const p = await getProductById(Number(form.get("id")));
-  if (!p) return;
-  const field = String(form.get("field"));
+  const p = await getProductById(Number(id));
+  if (!p) throw new Error("Product not found");
+  if (field === "soon" && !value && p.price <= 0) return { value: true, needsPrice: true };
   const { id: _id, createdAt: _c, ...rest } = p;
   void _id;
   void _c;
-  if (field === "active") rest.active = !p.active;
-  if (field === "featured") rest.featured = !p.featured;
-  await saveProduct(rest, p.id);
+  await saveProduct({ ...rest, [field]: Boolean(value) }, p.id);
   revalidatePath("/admin/products");
+  return { value: Boolean(value) };
 }
 
 export async function adjustPointsAction(form: FormData) {

@@ -23,6 +23,7 @@ export type Product = {
   reviews: number;
   stock: number;
   featured: boolean;
+  soon: boolean; // shown in the shop, can't be ordered yet
   active: boolean;
   createdAt: string;
 };

@@ -7,7 +7,7 @@ import { ConsultForm, FormNote } from "@/components/forms";
 import { Icon } from "@/components/Icon";
 import { Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { ButtonLink, SectionHeader, WhatsAppButton } from "@/components/ui";
-import { S, formatPrice, pageImage, waLink } from "@/lib/catalog";
+import { S, formatPrice, pageImage, waLink, comingSoon } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
@@ -26,7 +26,7 @@ export default async function MensPage({ params }: P) {
   const t = await getT(lang);
   const products = (await getProducts({ category: "mens-vitality" })).concat((await getProduct("vitality-kit")) ?? []).map((p) => localProduct(p, t));
   const spotlight = products.find((p) => p.slug === S().pages.mensSpotlight) ?? products[0];
-  const kit = products.find((p) => p.slug === "vitality-kit");
+  const kit = products.find((p) => p.slug === "vitality-kit" && !comingSoon(p));
   return (
     <div className="tone-fixed bg-ink-900 text-ink-50">
       {/* Hero */}
@@ -133,7 +133,7 @@ export default async function MensPage({ params }: P) {
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap items-center gap-4">
-                <span className="font-display text-3xl font-bold text-gold-300">{formatPrice(spotlight.price)}</span>
+                <span className="font-display text-3xl font-bold text-gold-300">{comingSoon(spotlight) ? t("coming_soon") : formatPrice(spotlight.price)}</span>
                 <ButtonLink href={`/product/${spotlight.slug}`} size="lg" className="!bg-gold-500 !text-on-accent hover:!bg-gold-300 !shadow-none">{t("view_product")}</ButtonLink>
               </div>
             </Reveal>
@@ -178,7 +178,7 @@ export default async function MensPage({ params }: P) {
           </Reveal>
           <Reveal delay={0.1} className="rounded-2xl bg-ink-50 p-6 text-ink-800">
             <FormNote />
-            <ConsultForm compact defaultConcern="Men's Vitality" concerns={await concernChoices()} />
+            <ConsultForm compact defaultConcern="Men's Vitality" concerns={await concernChoices(t)} />
           </Reveal>
         </div>
       </section>

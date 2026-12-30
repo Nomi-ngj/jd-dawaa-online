@@ -1,6 +1,6 @@
 import { scriptJson } from "@/lib/safe";
 import Link from "@/components/Link";
-import { concernTags, formatPrice, pageImage } from "@/lib/catalog";
+import { concernTags, formatPrice, pageImage, comingSoon } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
 import { localProduct } from "@/lib/i18n/localize";
 import { seoMeta } from "@/lib/i18n/meta";
@@ -130,7 +130,7 @@ export default async function HomePage({ params }: P) {
                       <li key={p.slug}>
                         <Link href={`/product/${p.slug}`} className="group flex items-center justify-between gap-6 border-b border-ink-0/12 py-4">
                           <span className="text-[16px] text-ink-0/90 transition-transform duration-500 ease-[var(--ease-enter)] group-hover:translate-x-1.5">{p.name}</span>
-                          <span className="shrink-0 font-display text-[18px] text-gold-300">{formatPrice(p.price)}</span>
+                          <span className="shrink-0 font-display text-[18px] text-gold-300">{comingSoon(p) ? t("coming_soon") : formatPrice(p.price)}</span>
                         </Link>
                       </li>
                     ))}
