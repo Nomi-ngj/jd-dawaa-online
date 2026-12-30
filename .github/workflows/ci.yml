@@ -36,23 +36,19 @@ jobs:
           npm run check:orders -- http://localhost:3000
           npm run check:security -- http://localhost:3000
 
-  # main only, and only after every check above is green
-  deploy:
+  # main only, and only after every check above is green: moves the branch "live" to this version.
+  # The server looks at that branch every few minutes and updates itself, so no server key is kept here.
+  release:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    concurrency: live-shop
-    permissions: {}
+    timeout-minutes: 5
+    concurrency: release
+    permissions:
+      contents: write
     steps:
-      - name: Put this version live
-        env:
-          KEY: ${{ secrets.DEPLOY_KEY }}
-          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOST }}
-        run: |
-          if [ -z "$KEY" ] || [ -z "$KNOWN" ]; then echo "::notice::No server connected yet, nothing to update."; exit 0; fi
-          umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$KEY" > ~/.ssh/deploy
-          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "jd@${KNOWN%% *}" "$GITHUB_SHA"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Mark this version as ready to go live
+        run: git push origin "$GITHUB_SHA:refs/heads/live"

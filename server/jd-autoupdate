@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Runs every few minutes (jd-autoupdate.timer). GitHub moves the branch "live" to a new version of main once every
+# check is green; when that happens, this puts the version live. The server only reads GitHub: nobody can log in here
+# or start anything from outside, and GitHub holds no key of this server.
+set -Eeuo pipefail
+umask 027
+ROOT="${JD_ROOT:-/srv/jd}"
+REPO="${JD_REPO:-https://github.com/Nomi-ngj/jd-dawaa-online.git}"
+DEPLOY="${JD_DEPLOY:-/usr/local/bin/jd-deploy}"
+export GIT_TERMINAL_PROMPT=0
+seen="$ROOT/last-autoupdate"
+
+line=$(timeout 60 git ls-remote "$REPO" refs/heads/live) || { echo "GitHub did not answer, trying again later."; exit 0; }
+sha=${line%%[[:space:]]*}
+[[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 0
+[ "$sha" != "$(cat "$seen" 2>/dev/null || true)" ] || exit 0
+
+# already live, or an older version than the one put live by hand: nothing to do
+now=$(readlink "$ROOT/current" 2>/dev/null || true); now=${now##*-}
+if [ -n "$now" ] && [ -d "$ROOT/repo.git" ]; then
+  git -C "$ROOT/repo.git" fetch --quiet "$REPO" "+refs/heads/main:refs/heads/main"
+  if git -C "$ROOT/repo.git" merge-base --is-ancestor "$sha" "$now" 2>/dev/null; then echo "$sha" > "$seen"; exit 0; fi
+fi
+echo "New version ${sha:0:8}"
+echo "$sha" > "$seen" # one try per version: a version that fails must not be built again every few minutes
+"$DEPLOY" "$sha"

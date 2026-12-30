@@ -105,5 +105,5 @@ Decisions and known trade-offs are in `docs/decisions.md`.
 1. Every task gets its own branch, made from `main`.
 2. The work is done, checked and pushed on that branch.
 3. The owner sees it first (screenshots of a local copy).
-4. Merging into `main` is the release. Only a commit on `main` can go live.
+4. Merging into `main` is the release. When every check is green, GitHub moves the branch `live` to that commit; the server looks at `live` every 3 minutes and updates itself (`server/jd-autoupdate`). Never push to `live` by hand. To undo a release, revert the commit on `main`.
 5. Once ads are running and real orders come in: release at quiet hours, and only after the owner says yes. `jd-deploy` makes a backup first and puts the old version back if the new one doesn't answer.

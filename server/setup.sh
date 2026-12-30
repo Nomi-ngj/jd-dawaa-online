@@ -135,4 +135,4 @@ ufw allow 443/tcp >/dev/null
 ufw --force enable >/dev/null
 systemctl enable -q --now fail2ban
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
-echo "Done. Next: add GitHub's key with add-github-key.sh, then the first update."
+echo "Done. Next: the first update (sudo -u jd -H jd-deploy main), then setup-autoupdate.sh."

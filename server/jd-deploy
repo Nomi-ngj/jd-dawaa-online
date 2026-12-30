@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Puts one version of the shop live. Installed by setup.sh as /usr/local/bin/jd-deploy and started by GitHub
-# over SSH: the GitHub key can run this script and nothing else on the server.
+# Puts one version of the shop live. Installed by setup.sh as /usr/local/bin/jd-deploy and started by
+# jd-autoupdate, or by hand: sudo -u jd -H jd-deploy <commit>
 # Only a commit that is on the main branch is accepted. If the new version doesn't answer, the old one comes back.
 set -Eeuo pipefail
 umask 027
@@ -10,7 +10,7 @@ PORT="${JD_PORT:-3000}"
 RESTART="${JD_RESTART:-sudo -n /usr/bin/systemctl restart jd.service}"
 KEEP=3
 
-want="${SSH_ORIGINAL_COMMAND:-${1:-main}}"
+want="${1:-main}"
 [[ "$want" == main || "$want" =~ ^[0-9a-f]{40}$ ]] || { echo "Refused: send a commit id or 'main'."; exit 2; }
 
 exec 9>"$ROOT/deploy.lock"
