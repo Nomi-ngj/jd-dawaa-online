@@ -99,3 +99,11 @@ Decisions and known trade-offs are in `docs/decisions.md`.
 - **Hosting:** a VPS or any Node host works as-is (`npm run build && npm start`). On Vercel, the local SQLite file and image uploads won't persist — use a Turso database (`DATABASE_URL` + `DATABASE_AUTH_TOKEN`) and add images to `public/images/` instead of uploading.
 - **Online card payments** are not connected yet; JazzCash / Easypaisa / Bank are handled manually over WhatsApp.
 - Product images from Stitch are AI-generated placeholders (512px). Replace them with real product photos when available.
+
+## How changes go live
+
+1. Every task gets its own branch, made from `main`.
+2. The work is done, checked and pushed on that branch.
+3. The owner sees it first (screenshots of a local copy).
+4. Merging into `main` is the release. Only a commit on `main` can go live.
+5. Once ads are running and real orders come in: release at quiet hours, and only after the owner says yes. `jd-deploy` makes a backup first and puts the old version back if the new one doesn't answer.

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     metadataBase: new URL(siteUrl(s)),
     title: { default: brand, template: `%s | ${brand}` },
     applicationName: brand,
-    openGraph: { siteName: brand, type: "website", locale: lang, images: [s.seo.shareImage || "/images/jd-hero-oils-lineup.jpg"] },
+    openGraph: { siteName: brand, type: "website", locale: lang, images: [s.seo.shareImage || "/images/jd-boxes-share.jpg"] },
     twitter: { card: "summary_large_image" },
     robots: s.seo.indexing ? { index: true, follow: true } : { index: false, follow: false },
     alternates: { languages: Object.fromEntries(all.map((l) => [l.code, `/${l.code}`])) },

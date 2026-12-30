@@ -20,7 +20,7 @@ export async function seoMeta(lang: string, id: string, path: string, opts: { ab
   const description = t(`seo_${id}_description`);
   const keywords = t(`seo_${id}_keywords`);
   // a page's openGraph replaces the layout's, so the share picture is repeated here (Admin → Search engines)
-  const image = opts.image || (await getSettings()).seo.shareImage || "/images/jd-hero-oils-lineup.jpg";
+  const image = opts.image || (await getSettings()).seo.shareImage || "/images/jd-boxes-share.jpg";
   return {
     title: opts.absolute ? { absolute: title } : title,
     description,

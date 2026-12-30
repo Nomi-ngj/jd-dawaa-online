@@ -243,6 +243,9 @@ async function setUp(client: Client, local: boolean) {
   }
 }
 
+/** Products that have a photo of their own box in public/images (jd-box-<slug>.webp). */
+const BOX_PRODUCTS = new Set(["almond-oil", "olive-oil", "coconut-oil", "castor-oil", "rose-oil", "amla-oil", "taramira-oil", "kesudraz-hair-oil", "flaxseed-oil", "malkangni-oil", "coriander-oil", "jasmine-oil", "clove-oil", "pain-relief-oil", "levotus-syrup", "king-power-syrup", "king-power-majoon", "salajeet-khas-syrup", "laboob-azam-khas", "pure-oils-collection", "vitality-kit"]);
+
 async function init(client: Client) {
   for (const sql of SCHEMA) await client.execute(sql);
   for (const m of MIGRATIONS) {
@@ -410,6 +413,45 @@ async function init(client: Client) {
   if (!webp.rows.length) {
     await client.execute("UPDATE products SET images = REPLACE(images, '/images/jd-almond-oil-detail.png', '/images/jd-almond-oil-detail.webp') WHERE images LIKE '%/images/jd-almond-oil-detail.png%'");
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:webp-images', '1')");
+  }
+  // one-time: photos of the new Jadeed Dawaa boxes take the place of the starting photos.
+  // A product or page whose photo the owner uploaded or chose himself stays as it is.
+  const boxes = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:box-images'");
+  if (!boxes.rows.length) {
+    const rows = await client.execute("SELECT id, slug, images FROM products");
+    for (const r of rows.rows) {
+      const slug = String(r.slug);
+      let now: string[] = [];
+      try { now = JSON.parse(String(r.images || "[]")); } catch {}
+      if (!BOX_PRODUCTS.has(slug) || now.some((i) => !i.startsWith("/images/jd-"))) continue;
+      await client.execute({ sql: "UPDATE products SET images = ? WHERE id = ?", args: [JSON.stringify([`/images/jd-box-${slug}.webp`]), Number(r.id)] });
+    }
+    await client.execute("UPDATE products SET urdu_name = 'روغن جوہرِ کدو' WHERE slug = 'pain-relief-oil' AND urdu_name = 'روغن پین کلر'");
+    const site = await client.execute("SELECT value FROM settings WHERE key = 'site'");
+    if (site.rows.length) {
+      try {
+        const v = JSON.parse(String(site.rows[0].value));
+        const swap = (o: Record<string, unknown> | undefined, k: string, was: string, next: string) => { if (o && o[k] === was) o[k] = next; };
+        const LINEUP = "/images/jd-hero-oils-lineup.jpg";
+        swap(v.content, "heroImage", LINEUP, "/images/jd-boxes-oils.webp");
+        swap(v.seo, "shareImage", LINEUP, "/images/jd-boxes-share.jpg");
+        const pages = v.images ?? v.pages?.images;
+        swap(pages, "homeMens", "/images/jd-mens-vitality-jar-roots.jpg", "/images/jd-box-vitality-kit.webp");
+        swap(pages, "mensHero", "/images/jd-king-power-syrup-120ml.jpg", "/images/jd-box-king-power-syrup.webp");
+        swap(pages, "about", LINEUP, "/images/jd-boxes-oils.webp");
+        swap(pages, "orderConfirmed", "/images/jd-herbal-parcel-confirmed.jpg", "/images/jd-box-courier.webp");
+        const CATS: Record<string, [string, string]> = {
+          "herbal-oils": [LINEUP, "/images/jd-box-pure-oils-collection.webp"],
+          "hair-care": ["/images/jd-herbal-hair-oil-blend.jpg", "/images/jd-box-kesudraz-hair-oil.webp"],
+          syrups: ["/images/jd-herbal-digestive-syrup.jpg", "/images/jd-box-levotus-syrup.webp"],
+          "mens-vitality": ["/images/jd-mens-vitality-jar-roots.jpg", "/images/jd-box-king-power-majoon.webp"],
+          bundles: [LINEUP, "/images/jd-box-pure-oils-collection.webp"],
+        };
+        for (const c of (v.catalog?.categories ?? []) as Record<string, unknown>[]) { const m = CATS[String(c.slug)]; if (m) swap(c, "image", m[0], m[1]); }
+        await client.execute({ sql: "UPDATE settings SET value = ? WHERE key = 'site'", args: [JSON.stringify(v)] });
+      } catch {}
+    }
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:box-images', '1')");
   }
 }
 
