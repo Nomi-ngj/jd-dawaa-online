@@ -511,12 +511,17 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "keep_reading": "Keep reading"
 } },
   { id: "mens", label: "Men's Vitality page", texts: {
+    "mens_colours": "Page colours",
+    "mens_theme_classic": "Black and gold",
+    "mens_theme_ocean": "Ocean green",
+    "mens_theme_forest": "Forest green",
+    "mens_theme_royal": "Royal purple",
     "mens_private_and_discreet": "Private and discreet",
     "mens_hero_title": "Natural Strength & Vitality for Men",
     "mens_hero_text": "Time-tested Unani formulas made with shilajit, honey, nuts and select herbs, delivered in plain packaging with complete privacy.",
     "shop_the_range": "Shop the range",
     "private_consultation": "Private Consultation",
-    "mens_hero_image_alt": "Herbal tonic with saffron, honey and roots",
+    "mens_hero_image_alt": "King Power Syrup in its black and gold box",
     "discreet_plain_packaging": "Discreet Plain Packaging",
     "private_billing_name": "Private Billing Name",
     "confidential_consultation": "Confidential Consultation",

@@ -189,7 +189,7 @@ export async function adjustPointsAction(form: FormData) {
 
 export async function saveSettingsAction(json: string) {
   await requireAdmin();
-  const { mergeSettings, DEFAULT_SETTINGS } = await import("@/lib/site-settings");
+  const { mergeSettings, DEFAULT_SETTINGS, MENS_THEMES } = await import("@/lib/site-settings");
   const { saveSettings } = await import("@/lib/settings");
   let parsed: unknown;
   try {
@@ -279,6 +279,7 @@ export async function saveSettingsAction(json: string) {
   for (const k of Object.keys(DEFAULT_SETTINGS.pages.images) as (keyof typeof DEFAULT_SETTINGS.pages.images)[]) s.pages.images[k] = img(s.pages.images[k]) || DEFAULT_SETTINGS.pages.images[k];
   s.pages.stats = { customers: num(s.pages.stats.customers, 0, 100_000_000), products: num(s.pages.stats.products, 0, 100_000), cities: num(s.pages.stats.cities, 0, 10_000) };
   s.pages.hakeemPhoto = img(s.pages.hakeemPhoto);
+  if (!MENS_THEMES.some((m) => m.id === s.theme.mens)) s.theme.mens = DEFAULT_SETTINGS.theme.mens;
   s.pages.mensSpotlight = String(s.pages.mensSpotlight ?? "").trim();
 
   await saveSettings(s);

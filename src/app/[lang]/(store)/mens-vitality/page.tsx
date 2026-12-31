@@ -1,3 +1,5 @@
+import { MensThemePicker } from "@/components/MensThemePicker";
+import { DEFAULT_SETTINGS } from "@/lib/site-settings";
 import { ShrinkHero } from "@/components/ShrinkHero";
 import { ComingSoonFeature } from "@/components/ComingSoonFeature";
 import { getSettings } from "@/lib/settings";
@@ -22,6 +24,9 @@ export async function generateMetadata({ params }: P) {
   return seoMeta(lang, "mens_vitality", "/mens-vitality");
 }
 
+/** The King Power Syrup photo has a version for each colour theme (.mens-shot in themeCss); other pictures stay as they are. */
+const shot = (src: string) => `h-full w-full bg-cover bg-center ${src === DEFAULT_SETTINGS.pages.images.mensHero ? "mens-shot" : ""}`;
+
 export default async function MensPage({ params }: P) {
   const { lang } = await params;
   await getSettings();
@@ -31,9 +36,10 @@ export default async function MensPage({ params }: P) {
   const kit = products.find((p) => p.slug === "vitality-kit" && !comingSoon(p));
   const soon = products.find(comingSoon);
   return (
-    <div className="tone-fixed bg-ink-900 text-ink-50">
+    <div className="tone-fixed mens-theme bg-ink-900 text-ink-50">
       {/* Hero */}
-      <ShrinkHero className="relative overflow-hidden">
+      <ShrinkHero className="relative isolate overflow-hidden">
+        <span className="mens-glow absolute inset-0 -z-10" aria-hidden />
         <div className="container-site grid items-center shrink-pad gap-10 [--pb:3rem] [--pt:3rem] md:[--pb:5rem] md:[--pt:5rem] lg:grid-cols-2">
           <div>
             <Reveal>
@@ -45,11 +51,12 @@ export default async function MensPage({ params }: P) {
               <ButtonLink href="#products" size="lg" className="!bg-gold-500 !text-on-accent hover:!bg-gold-300 !shadow-none">{t("shop_the_range")}</ButtonLink>
               <ButtonLink href="#private-consult" variant="gold" size="lg">{t("private_consultation")}</ButtonLink>
             </Reveal>
+            <Reveal delay={0.15} className="mt-7"><MensThemePicker initial={S().theme.mens} /></Reveal>
           </div>
           <Reveal delay={0.1} className="shrink-media relative aspect-[4/3] overflow-hidden rounded-[var(--radius-banner)] border border-gold-700/30">
             <Parallax className="absolute -inset-y-8 inset-x-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={pageImage("mensHero")} alt={t("mens_hero_image_alt")} className="h-full w-full object-cover" />
+              <div className={shot(pageImage("mensHero"))}><img src={pageImage("mensHero")} alt={t("mens_hero_image_alt")} className="h-full w-full object-cover" /></div>
             </Parallax>
             <div className="absolute inset-0 bg-gradient-to-t from-ink-900/60 to-transparent" />
           </Reveal>
@@ -116,7 +123,7 @@ export default async function MensPage({ params }: P) {
           <div className="container-site grid items-center gap-10 lg:grid-cols-2">
             <Reveal className="overflow-hidden rounded-[var(--radius-banner)] border border-gold-700/30">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={spotlight.images[0]} alt={spotlight.name} className="aspect-[4/3] w-full object-cover" />
+              <div className={`aspect-[4/3] overflow-hidden ${shot(spotlight.images[0])}`}><img src={spotlight.images[0]} alt={spotlight.name} className="h-full w-full object-cover" /></div>
             </Reveal>
             <Reveal delay={0.1}>
               <p className="text-overline text-gold-500">{t("featured")}</p>

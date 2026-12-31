@@ -108,7 +108,8 @@ export default async function HomePage({ params }: P) {
       {/* MEN'S VITALITY */}
       <section className={best.length ? "section pt-0" : "section"}>
         <div className="container-site">
-          <div className="tone-fixed relative isolate grid overflow-hidden rounded-[var(--radius-banner)] bg-[color-mix(in_oklab,var(--t-ink)_92%,var(--t-action))] text-ink-0 lg:grid-cols-2">
+          <div className="tone-fixed mens-theme relative isolate grid overflow-hidden rounded-[var(--radius-banner)] bg-[color-mix(in_oklab,var(--t-ink)_92%,var(--t-action))] text-ink-0 lg:grid-cols-2">
+            <span className="mens-glow absolute inset-0 -z-10" aria-hidden />
             <Link href="/mens-vitality" className="group relative block min-h-[280px] overflow-hidden sm:min-h-[380px] lg:min-h-[640px]" aria-label={t("explore_mens_vitality")}>
               <Parallax className="absolute -inset-y-12 inset-x-0" distance={44}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

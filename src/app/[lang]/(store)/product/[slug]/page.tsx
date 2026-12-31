@@ -74,7 +74,7 @@ export default async function ProductPage({ params }: P) {
   };
 
   return (
-    <div className={dark ? "tone-fixed bg-ink-900 text-ink-50" : ""}>
+    <div className={dark ? "tone-fixed mens-theme bg-ink-900 text-ink-50" : ""}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
       <div className="container-site pb-24 pt-8 md:pb-16">
         <Breadcrumb dark={dark} items={crumbs} />

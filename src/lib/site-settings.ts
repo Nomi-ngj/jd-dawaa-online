@@ -18,6 +18,7 @@ export type ThemeSettings = {
   bodyFont: string;
   radius: "sharp" | "soft" | "round";
   motion: "full" | "subtle" | "off";
+  mens: string; // colours of the men's section (id in MENS_THEMES)
 };
 
 export type SiteSettings = {
@@ -137,7 +138,7 @@ export type PageImage = keyof typeof PAGE_IMAGES;
 export const HEADING_FONTS = ["Bodoni Moda", "Bricolage Grotesque", "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Outfit", "Syne", "Lora"];
 export const BODY_FONTS = ["Jost", "Figtree", "DM Sans", "Manrope", "Plus Jakarta Sans", "Nunito Sans", "Work Sans", "Lato"];
 
-export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omit<ThemeSettings, "preset" | "motion" | "defaultMode" | "allowToggle"> }[] = [
+export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omit<ThemeSettings, "preset" | "motion" | "defaultMode" | "allowToggle" | "mens"> }[] = [
   {
     id: "shahi-dawakhana",
     name: "Shahi Dawakhana",
@@ -176,8 +177,19 @@ export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omi
   },
 ];
 
+/**
+ * Colours of the men's section only: 60% near-black (main), 30% a deep second colour, 10% one bright accent.
+ * "classic" keeps the shop's own black and gold.
+ */
+export const MENS_THEMES = [
+  { id: "classic", name: "Black & gold", main: "#17100F", second: "#4E1420", accent: "#B48A4E" },
+  { id: "ocean", name: "Ocean green", main: "#091415", second: "#238687", accent: "#3DF2F0", ink: "#111F21", button: "#1A6869" },
+  { id: "forest", name: "Forest green", main: "#0C1810", second: "#1F5A3B", accent: "#45F592", ink: "#14251A", button: "#1F5A3B" },
+  { id: "royal", name: "Royal purple", main: "#0E0B13", second: "#2D1058", accent: "#F73194", ink: "#17121F", button: "#4A1C8C" },
+] as const;
+
 export const DEFAULT_SETTINGS: SiteSettings = {
-  theme: { preset: "shahi-dawakhana", ...THEME_PRESETS[0].theme, motion: "full", defaultMode: "light", allowToggle: true, allowPalettes: true },
+  theme: { preset: "shahi-dawakhana", ...THEME_PRESETS[0].theme, motion: "full", defaultMode: "light", allowToggle: true, allowPalettes: true, mens: "ocean" },
   content: {
     announcement: "Free delivery on orders above {free_over} — Cash on Delivery all over Pakistan",
     heroTitle: "Pure oils and old remedies, made for today",
@@ -356,6 +368,18 @@ export function themeCss(t: ThemeSettings) {
       css += `html[data-palette="${p.id}"] .tone-fixed{${pl}}`;
     }
   }
+  // the men's section: the shop's choice, or the visitor's own (<html data-mens="id">)
+  for (const m of MENS_THEMES) {
+    if (!("ink" in m)) continue;
+    const v = `--t-bg:#EDF2F1;--t-surface:#FAFCFB;--t-ink:${m.ink};--t-primary:${m.button};--t-action:${m.button};--t-accent:${m.accent};--mens-second:${m.second};--mens-shot:url(/images/jd-mens-${m.id}.webp);`;
+    const at = (x: string) => `html[data-mens="${m.id}"] ${x}${t.mens === m.id ? `,html:not([data-mens]) ${x}` : ""}`;
+    css += `${at(".tone-fixed.mens-theme")}{${v}}`;
+    css += `${at(".mens-theme .text-gold-300")}{color:color-mix(in oklab,var(--t-accent) 14%,white)}`;
+    css += `${at(".mens-theme .bg-ink-800")}{background-color:color-mix(in oklab,var(--mens-second) 26%,var(--t-ink))}`;
+    css += `${at(".mens-theme .mens-glow")}{background:radial-gradient(70% 90% at 82% 30%,color-mix(in oklab,var(--mens-second) 78%,transparent),transparent 72%),radial-gradient(45% 60% at 0% 100%,color-mix(in oklab,var(--mens-second) 38%,transparent),transparent 75%)}`;
+    css += `${at(".mens-theme .mens-shot")}{background-image:var(--mens-shot)}`;
+    css += `${at(".mens-theme .mens-shot > img")}{opacity:0}`;
+  }
   return css;
 }
 
@@ -367,7 +391,7 @@ export function paletteFonts(): Record<string, string> {
 /** Runs before the page paints so there's no flash of the wrong mode. */
 export function modeScript(t: ThemeSettings) {
   const fonts = t.allowPalettes !== false ? paletteFonts() : {};
-  return `(function(){try{var h=document.documentElement,d=${JSON.stringify(t.defaultMode)},a=${t.allowToggle ? "true" : "false"},m=a?localStorage.getItem("jd-mode"):null;if(m!=="light"&&m!=="dark")m=d;if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";h.setAttribute("data-theme",m);var F=${JSON.stringify(fonts)},p=localStorage.getItem("jd-palette");if(p&&F[p]&&p!==${JSON.stringify(t.preset)}){h.setAttribute("data-palette",p);var l=document.createElement("link");l.rel="stylesheet";l.href=F[p];l.id="jd-palette-font";document.head.appendChild(l);}}catch(e){}})();`;
+  return `(function(){try{var h=document.documentElement,d=${JSON.stringify(t.defaultMode)},a=${t.allowToggle ? "true" : "false"},m=a?localStorage.getItem("jd-mode"):null;if(m!=="light"&&m!=="dark")m=d;if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";h.setAttribute("data-theme",m);var F=${JSON.stringify(fonts)},p=localStorage.getItem("jd-palette");if(p&&F[p]&&p!==${JSON.stringify(t.preset)}){h.setAttribute("data-palette",p);var l=document.createElement("link");l.rel="stylesheet";l.href=F[p];l.id="jd-palette-font";document.head.appendChild(l);}var M=localStorage.getItem("jd-mens");if(M&&${JSON.stringify(MENS_THEMES.map((m) => m.id))}.indexOf(M)>=0)h.setAttribute("data-mens",M);}catch(e){}})();`;
 }
 
 export function googleFontsUrl(t: ThemeSettings) {
