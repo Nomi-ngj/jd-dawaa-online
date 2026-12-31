@@ -243,3 +243,27 @@ html[lang="ur"] body { line-height: 2.1; }
 html[lang="ur"] :is(h1, h2, h3, h4, .font-display, .text-display, .text-h1, .text-h2, .text-h3) { line-height: 1.75 !important; }
 html[lang="ur"] :is(button, .input, select, label, .label) { line-height: 1.9; }
 html[lang="ur"] .input { height: 56px; }
+
+/* ---- Admin sign-in: a slab of clear glass over the brand colours ---- */
+.glass-room { color: white; background: linear-gradient(150deg, color-mix(in oklab, var(--t-action) 88%, black), color-mix(in oklab, var(--t-ink) 90%, black)); }
+.glass-light { position: absolute; width: 130vmax; height: 130vmax; animation: glass-drift 24s ease-in-out infinite alternate; }
+.glass-light-1 { left: -45vmax; top: -72vmax; background: radial-gradient(closest-side, color-mix(in oklab, var(--t-accent) 85%, transparent), transparent); }
+.glass-light-2 { right: -52vmax; bottom: -66vmax; background: radial-gradient(closest-side, color-mix(in oklab, var(--t-action) 45%, #ff3d6b), transparent); opacity: .8; animation-delay: -9s; }
+.glass-light-3 { left: -62vmax; bottom: -84vmax; background: radial-gradient(closest-side, color-mix(in oklab, var(--t-primary) 90%, white), transparent); opacity: .75; animation-delay: -15s; }
+@keyframes glass-drift { from { transform: translate(-4vmin, -3vmin) scale(.95); } to { transform: translate(6vmin, 5vmin) scale(1.1); } }
+.glass-card { position: relative; width: 100%; max-width: 25rem; padding: 2rem; border-radius: 36px; background: linear-gradient(160deg, rgb(255 255 255 / .17), rgb(255 255 255 / .03) 45%, rgb(255 255 255 / .1)), rgb(20 6 8 / .3);
+  -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), inset 1.5px 1.5px 1px rgb(255 255 255 / .6), inset -1.5px -1.5px 1px rgb(255 255 255 / .28), inset 0 0 26px rgb(255 255 255 / .1), 0 40px 90px -30px rgb(0 0 0 / .65); }
+.glass-card[style*="--bend"] { backdrop-filter: var(--bend) blur(2.5px) saturate(165%); }
+.glass-chip { border-radius: 16px; background: rgb(255 255 255 / .18); box-shadow: inset 1px 1px 1px rgb(255 255 255 / .6), inset -1px -1px 1px rgb(255 255 255 / .22), 0 8px 20px -8px rgb(0 0 0 / .5); }
+.glass-input { height: 52px; width: 100%; border-radius: 18px; padding-inline: 18px; font-size: 1rem; color: white; caret-color: white; background: rgb(0 0 0 / .26); box-shadow: inset 0 2px 6px rgb(0 0 0 / .32), inset 0 0 0 1px rgb(255 255 255 / .2); outline: none; transition: box-shadow 200ms; }
+.glass-input:focus { box-shadow: inset 0 2px 6px rgb(0 0 0 / .32), inset 0 0 0 2px rgb(255 255 255 / .85); }
+.glass-input:-webkit-autofill { -webkit-text-fill-color: white; transition: background-color 99999s; }
+.glass-button { height: 54px; width: 100%; border-radius: 999px; font-weight: 600; color: color-mix(in oklab, var(--t-action) 85%, black); background: linear-gradient(180deg, rgb(255 255 255 / .95), rgb(255 255 255 / .76)); box-shadow: inset 0 1px 1px white, inset 0 -8px 16px -8px color-mix(in oklab, var(--t-accent) 60%, transparent), 0 16px 34px -14px rgb(0 0 0 / .6); transition: transform 250ms var(--ease-enter), filter 200ms; }
+.glass-button:hover { transform: scale(1.02); }
+.glass-button:active { transform: scale(.97); }
+.glass-button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.glass-button:disabled { opacity: .7; transform: none; }
+.glass-error { border-radius: 14px; padding: .65rem .9rem; background: rgb(0 0 0 / .38); color: white; }
+@media (prefers-reduced-motion: reduce) { .glass-light { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { .glass-card { background: color-mix(in oklab, var(--t-action) 80%, black); backdrop-filter: none; } }
