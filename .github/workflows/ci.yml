@@ -51,4 +51,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Mark this version as ready to go live
-        run: git push origin "$GITHUB_SHA:refs/heads/live"
+        # checks can finish out of order: when a newer version is already live, there is nothing to do
+        run: |
+          if git fetch -q origin live && git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then echo "Already live or older"; exit 0; fi
+          git push origin "$GITHUB_SHA:refs/heads/live"
