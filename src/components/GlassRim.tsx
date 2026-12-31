@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * A card of clear glass. Its rim bends what lies behind it, like a real slab: a small picture tells the browser how far to
+ * Put inside a piece of clear glass. Its rim bends what lies behind it, like a real slab: a small picture tells the browser how far to
  * shift each point (red = sideways, green = up/down, grey = not at all). Only Chrome and Edge can do that behind an
- * element; Safari and Firefox show the same card with plain frosted glass.
+ * element; Safari and Firefox show plain frosted glass.
+ * The parent's CSS uses it through var(--bend).
  */
-export function GlassCard({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+export function GlassRim({ id, radius = 36, rim = 30, strength = 90 }: { id: string; radius?: number; rim?: number; strength?: number }) {
+  const ref = useRef<SVGSVGElement>(null);
   const [map, setMap] = useState<{ w: number; h: number; src: string } | null>(null);
   useEffect(() => {
-    const el = ref.current;
+    const el = ref.current?.parentElement;
     if (!el || !("userAgentData" in navigator)) return;
     const draw = () => {
       const w = Math.round(el.offsetWidth);
@@ -22,8 +23,7 @@ export function GlassCard({ children }: { children: React.ReactNode }) {
       const g = c.getContext("2d");
       if (!g) return;
       const img = g.createImageData(w, h);
-      const r = 36;
-      const rim = 30;
+      const r = Math.min(radius, h / 2);
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
           // distance to the edge of a rounded rectangle, and the direction straight out of it
@@ -51,22 +51,23 @@ export function GlassCard({ children }: { children: React.ReactNode }) {
         }
       g.putImageData(img, 0, 0);
       setMap({ w, h, src: c.toDataURL() });
+      el.style.setProperty("--bend", `url(#${id})`);
     };
     const ro = new ResizeObserver(draw);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    return () => {
+      ro.disconnect();
+      el.style.removeProperty("--bend");
+    };
+  }, [id, radius, rim]);
   return (
-    <div ref={ref} className="glass-card" style={map ? ({ "--bend": "url(#glass-bend)" } as React.CSSProperties) : undefined}>
+    <svg ref={ref} width="0" height="0" className="absolute" aria-hidden>
       {map ? (
-        <svg width="0" height="0" className="absolute" aria-hidden>
-          <filter id="glass-bend" x="0" y="0" width={map.w} height={map.h} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-            <feImage href={map.src} x="0" y="0" width={map.w} height={map.h} preserveAspectRatio="none" result="map" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="90" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </svg>
+        <filter id={id} x="0" y="0" width={map.w} height={map.h} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feImage href={map.src} x="0" y="0" width={map.w} height={map.h} preserveAspectRatio="none" result="map" />
+          <feDisplacementMap in="SourceGraphic" in2="map" scale={strength} xChannelSelector="R" yChannelSelector="G" />
+        </filter>
       ) : null}
-      {children}
-    </div>
+    </svg>
   );
 }

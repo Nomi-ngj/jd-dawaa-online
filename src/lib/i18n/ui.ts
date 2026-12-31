@@ -73,7 +73,8 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "theme_classic_apothecary": "Classic Apothecary",
     "theme_midnight_oud": "Midnight Oud",
     "theme_rose_water": "Rose Water",
-    "theme_saffron_clay": "Saffron Clay"
+    "theme_saffron_clay": "Saffron Clay",
+    "theme_liquid_glass": "Liquid Glass"
 } },
   { id: "sections", label: "Shared sections", texts: {
     "consult_band_title": "Not sure which oil is right for you?",

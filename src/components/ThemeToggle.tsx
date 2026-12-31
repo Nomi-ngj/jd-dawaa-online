@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { S, THEME_PRESETS, googleFontsUrl } from "@/lib/site-settings";
+import { GLASS_THEME, S, THEME_PRESETS, googleFontsUrl } from "@/lib/site-settings";
 import { Icon } from "./Icon";
 import { useT } from "./I18nProvider";
 
@@ -17,7 +17,7 @@ function swatches(): Swatch[] {
   const site = THEME_PRESETS.find((p) => p.id === t.preset);
   const first: Swatch = { id: t.preset, name: site?.name ?? "JD Classic", note: "Our signature look", bg: t.bg, action: t.action, accent: t.accent, darkBg: t.dark.bg, darkAction: t.dark.action, darkAccent: t.dark.accent };
   const rest = THEME_PRESETS.filter((p) => p.id !== t.preset).map((p) => ({ id: p.id, name: p.name, note: p.note, bg: p.theme.bg, action: p.theme.action, accent: p.theme.accent, darkBg: p.theme.dark.bg, darkAction: p.theme.dark.action, darkAccent: p.theme.dark.accent }));
-  return [first, ...rest].slice(0, 6);
+  return [first, ...rest];
 }
 
 /** Apply a theme to the page and remember it on this device. The site's own theme means "no data-palette". */
@@ -39,6 +39,7 @@ function applyPalette(id: string) {
     link.href = googleFontsUrl({ ...S().theme, ...p.theme });
     root.setAttribute("data-palette", id);
   }
+  root.toggleAttribute("data-glass", id === GLASS_THEME);
   try {
     if (id === site) localStorage.removeItem(PALETTE_KEY);
     else localStorage.setItem(PALETTE_KEY, id);
@@ -56,7 +57,7 @@ function applyMode(m: Mode) {
   setTimeout(() => root.classList.remove("theme-switching"), 450);
 }
 
-/** Header button: pick one of six themes and light or dark. Both choices are remembered on this device.
+/** Header button: pick one of the themes and light or dark. Both choices are remembered on this device.
  *  `inMenu`: inside the phone menu the choices open below the button at full width (put it in a wrapping flex row). */
 export function ThemeToggle({ className = "", inMenu }: { className?: string; inMenu?: boolean }) {
   const tr = useT();

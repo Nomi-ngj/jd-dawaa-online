@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "./Link";
+import { GlassRim } from "./GlassRim";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useEffect, useState } from "react";
@@ -171,6 +172,20 @@ function CartButton() {
   );
 }
 
+/** True on computers while the Liquid Glass theme is on: only there the header's rim bends the page behind it (too heavy for phones). */
+function useGlass() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const look = () => setOn(root.hasAttribute("data-glass") && matchMedia("(pointer: fine) and (min-width: 1024px)").matches);
+    look();
+    const mo = new MutationObserver(look);
+    mo.observe(root, { attributes: true, attributeFilter: ["data-glass"] });
+    return () => mo.disconnect();
+  }, []);
+  return on;
+}
+
 export function Header() {
   const { t, path, dir } = useI18n();
   const pathname = path(usePathname());
@@ -178,6 +193,7 @@ export function Header() {
   const account = useAccount(pathname);
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
+  const glass = useGlass();
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
 
@@ -205,7 +221,8 @@ export function Header() {
       <header
         className={`sticky top-0 z-[200] transition-[background-color,box-shadow,backdrop-filter] duration-300 ${scrolled ? "bg-ink-50/85 shadow-[0_1px_0_var(--color-ink-200)] backdrop-blur-xl" : "bg-ink-50"}`}
       >
-        <div className={`container-site grid grid-cols-[1fr_auto_1fr] items-center gap-4 transition-[height] duration-300 ease-[var(--ease-standard)] ${scrolled ? "h-16" : "h-[84px]"}`}>
+        <div className={`header-bar container-site grid grid-cols-[1fr_auto_1fr] items-center gap-4 transition-[height] duration-300 ease-[var(--ease-standard)] ${scrolled ? "h-16" : "h-[84px]"}`}>
+          {glass ? <GlassRim id="glass-header" radius={32} rim={20} strength={46} /> : null}
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setDrawer(true)} className="-ms-2 grid h-11 w-11 place-items-center rounded-full hover:bg-ink-100 lg:hidden" aria-label={t("open_menu")}>
               <Icon name="menu" size={22} />

@@ -1,5 +1,5 @@
 import { adminAccount } from "@/lib/secrets";
-import { GlassCard } from "./Glass";
+import { GlassRim } from "@/components/GlassRim";
 import { LoginForm } from "./LoginForm";
 
 export const metadata = { title: "Sign in" };
@@ -19,7 +19,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           ))}
         </svg>
       </div>
-      <GlassCard>
+      <div className="glass-card">
+        <GlassRim id="glass-login" />
         <div className="mb-6 flex items-center gap-3">
           <span className="glass-chip grid h-12 w-12 place-items-center font-display text-xl">JD</span>
           <div>
@@ -32,7 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ) : (
           <p className="rounded-xl bg-gold-100 p-4 text-sm text-gold-700">No admin account yet. On the computer that runs the shop, open the project folder and run: npm run admin:reset</p>
         )}
-      </GlassCard>
+      </div>
     </div>
   );
 }

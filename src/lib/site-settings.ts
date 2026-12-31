@@ -138,6 +138,9 @@ export type PageImage = keyof typeof PAGE_IMAGES;
 export const HEADING_FONTS = ["Bodoni Moda", "Bricolage Grotesque", "Fraunces", "Playfair Display", "Cormorant Garamond", "DM Serif Display", "Outfit", "Syne", "Lora"];
 export const BODY_FONTS = ["Jost", "Figtree", "DM Sans", "Manrope", "Plus Jakarta Sans", "Nunito Sans", "Work Sans", "Lato"];
 
+/** The theme with see-through surfaces: <html data-glass> turns on the .glass rules at the end of globals.css. */
+export const GLASS_THEME = "liquid-glass";
+
 export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omit<ThemeSettings, "preset" | "motion" | "defaultMode" | "allowToggle" | "mens"> }[] = [
   {
     id: "shahi-dawakhana",
@@ -174,6 +177,12 @@ export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omi
     name: "Saffron Clay",
     note: "Terracotta earth and saffron — warm and bold",
     theme: { bg: "#F3EEE6", surface: "#FCFAF6", ink: "#231A14", primary: "#5F7B4A", action: "#7A3517", accent: "#D19A3C", headingFont: "Lora", bodyFont: "Work Sans", radius: "soft", dark: { bg: "#16110C", surface: "#211A13", ink: "#F1E7DB", primary: "#97B585", action: "#EB9462", accent: "#F0B544" } },
+  },
+  {
+    id: GLASS_THEME,
+    name: "Liquid Glass",
+    note: "Clear glass bars, cards and buttons over soft moving-water light, like the newest iPhones",
+    theme: { bg: "#E4EEF0", surface: "#FBFEFF", ink: "#0E1C22", primary: "#2C7355", action: "#0B5560", accent: "#DB9430", headingFont: "Outfit", bodyFont: "Figtree", radius: "round", dark: { bg: "#071217", surface: "#142730", ink: "#EAF5F7", primary: "#86D6AC", action: "#97E4E8", accent: "#FFC778" } },
   },
 ];
 
@@ -394,7 +403,7 @@ export function paletteFonts(): Record<string, string> {
 /** Runs before the page paints so there's no flash of the wrong mode. */
 export function modeScript(t: ThemeSettings) {
   const fonts = t.allowPalettes !== false ? paletteFonts() : {};
-  return `(function(){try{var h=document.documentElement,d=${JSON.stringify(t.defaultMode)},a=${t.allowToggle ? "true" : "false"},m=a?localStorage.getItem("jd-mode"):null;if(m!=="light"&&m!=="dark")m=d;if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";h.setAttribute("data-theme",m);var F=${JSON.stringify(fonts)},p=localStorage.getItem("jd-palette");if(p&&F[p]&&p!==${JSON.stringify(t.preset)}){h.setAttribute("data-palette",p);var l=document.createElement("link");l.rel="stylesheet";l.href=F[p];l.id="jd-palette-font";document.head.appendChild(l);}var M=localStorage.getItem("jd-mens");if(M&&${JSON.stringify(MENS_THEMES.map((m) => m.id))}.indexOf(M)>=0)h.setAttribute("data-mens",M);}catch(e){}})();`;
+  return `(function(){try{var h=document.documentElement,d=${JSON.stringify(t.defaultMode)},a=${t.allowToggle ? "true" : "false"},m=a?localStorage.getItem("jd-mode"):null;if(m!=="light"&&m!=="dark")m=d;if(m==="system")m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";h.setAttribute("data-theme",m);var F=${JSON.stringify(fonts)},p=localStorage.getItem("jd-palette");if(p&&F[p]&&p!==${JSON.stringify(t.preset)}){h.setAttribute("data-palette",p);var l=document.createElement("link");l.rel="stylesheet";l.href=F[p];l.id="jd-palette-font";document.head.appendChild(l);}if((h.getAttribute("data-palette")||${JSON.stringify(t.preset)})===${JSON.stringify(GLASS_THEME)}&&!/^\\/admin/.test(location.pathname))h.setAttribute("data-glass","");var M=localStorage.getItem("jd-mens");if(M&&${JSON.stringify(MENS_THEMES.map((m) => m.id))}.indexOf(M)>=0)h.setAttribute("data-mens",M);}catch(e){}})();`;
 }
 
 export function googleFontsUrl(t: ThemeSettings) {
