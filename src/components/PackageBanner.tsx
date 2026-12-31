@@ -3,7 +3,7 @@ import type { Product } from "@/lib/types";
 import type { T } from "@/lib/i18n/core";
 import { formatPrice } from "@/lib/catalog";
 import { Icon } from "./Icon";
-import { Reveal } from "./motion";
+import { Reveal, ScrollHeading } from "./motion";
 import { AddPackageButton } from "./AddPackageButton";
 
 /** What's in the box: the oils listed in "ingredients" when it is a list, otherwise the benefits. */
@@ -64,7 +64,7 @@ export function PackageBanner({ product, label, t }: { product: Product; label: 
               </p>
             </Reveal>
             <Reveal delay={0.08}>
-              <h1 className="mt-4 lg:mt-7 font-display text-[clamp(2.75rem,1.6rem+4.4vw,5.75rem)] leading-[0.98] tracking-[-0.02em] text-ink-0">{title}</h1>
+              <ScrollHeading className="mt-4 lg:mt-7 font-display text-[clamp(2.75rem,1.6rem+4.4vw,5.75rem)] leading-[0.98] tracking-[-0.02em] text-ink-0">{title}</ScrollHeading>
             </Reveal>
             <Reveal delay={0.16}>
               <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ink-0/72">{product.short}</p>
@@ -89,7 +89,7 @@ export function PackageBanner({ product, label, t }: { product: Product; label: 
               ) : null}
             </Reveal>
             <Reveal delay={0.4} className="mt-6 lg:mt-9 flex flex-wrap gap-3">
-              <AddPackageButton line={{ slug: product.slug, name: product.name, size: product.size, price: product.price, image }} />
+              <AddPackageButton line={{ slug: product.slug, name: product.name, size: product.size, price: product.price, image }} soldOut={product.stock <= 0} />
               <Link href={`/product/${product.slug}`} className="group inline-flex h-14 items-center gap-2 px-2 text-[15px] tracking-[0.02em] text-ink-0/85 transition-colors hover:text-ink-0">
                 <span className="link-underline">{t("see_whats_inside")}</span>
                 <Icon name="arrowRight" size={17} className="transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
@@ -142,7 +142,7 @@ export function PackageStrip({ product, label, t }: { product: Product; label: s
               <p className="font-display text-[24px] leading-none sm:text-[28px]">{formatPrice(product.price)}</p>
               {save ? <p className="mt-1.5 text-sm text-gold-300">{t("save_amount", { amount: formatPrice(save) })}</p> : null}
             </div>
-            <AddPackageButton line={{ slug: product.slug, name: product.name, size: product.size, price: product.price, image: product.images[0] }} small />
+            <AddPackageButton line={{ slug: product.slug, name: product.name, size: product.size, price: product.price, image: product.images[0] }} small soldOut={product.stock <= 0} />
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { toShop } from "@/lib/shop";
 import { ShopView } from "@/components/ShopView";
 import { ConsultForm, FormNote } from "@/components/forms";
 import { Icon } from "@/components/Icon";
-import { Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { Parallax, Reveal, Stagger, StaggerItem, ScrollHeading } from "@/components/motion";
 import { ButtonLink, SectionHeader, WhatsAppButton } from "@/components/ui";
 import { S, formatPrice, pageImage, waLink, comingSoon } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
@@ -37,7 +37,7 @@ export default async function MensPage({ params }: P) {
           <div>
             <Reveal>
               <p className="text-overline mb-3 text-gold-500">{t("mens_private_and_discreet")}</p>
-              <h1 className="text-display text-gold-300">{t("mens_hero_title")}</h1>
+              <ScrollHeading className="text-display text-gold-300">{t("mens_hero_title")}</ScrollHeading>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-200">{t("mens_hero_text")}</p>
             </Reveal>
             <Reveal delay={0.1} className="mt-8 flex flex-wrap gap-3">

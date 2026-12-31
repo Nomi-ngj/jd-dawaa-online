@@ -542,6 +542,21 @@ async function init(client: Client) {
     } catch {}
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:home-motherhood-image', '1')");
   }
+  // one-time, asked for by the owner on 31 Dec 2026: the running shop starts with no stock until he enters the real numbers.
+  // The old numbers are kept under "stock:before-2026-12-31". A new, empty shop is left alone.
+  const noStock = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:stock-zero-2026-12-31'");
+  if (!noStock.rows.length) {
+    if (sper.rows.length) {
+      await client.batch(
+        [
+          "INSERT OR IGNORE INTO settings (key, value) SELECT 'stock:before-2026-12-31', json_group_object(slug, stock) FROM products",
+          "UPDATE products SET stock = 0",
+          "INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:stock-zero-2026-12-31', '1')",
+        ],
+        "write",
+      );
+    } else await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:stock-zero-2026-12-31', '1')");
+  }
 }
 
 /** English and Urdu come built in. Urdu texts shipped with the code fill only keys that have no value yet,

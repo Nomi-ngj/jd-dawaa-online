@@ -12,7 +12,7 @@ import { FaqList } from "@/components/FaqList";
 import { Icon } from "@/components/Icon";
 import { MotherhoodJourney } from "@/components/MotherhoodJourney";
 import { PackageStrip } from "@/components/PackageBanner";
-import { Parallax, Reveal } from "@/components/motion";
+import { Parallax, Reveal, ScrollHeading } from "@/components/motion";
 import { WhatsAppButton } from "@/components/ui";
 
 type P = { params: Promise<{ lang: string }> };
@@ -45,7 +45,7 @@ export default async function MotherhoodPage({ params }: P) {
                 <span className="h-px w-10 bg-gold-500" />
                 {t("motherhood_care")}
               </p>
-              <h1 className="mt-6 font-display text-[clamp(2.75rem,1.6rem+4.2vw,5.5rem)] leading-[0.98] tracking-[-0.02em] text-ink-0">{t("motherhood_hero_title")}</h1>
+              <ScrollHeading className="mt-6 font-display text-[clamp(2.75rem,1.6rem+4.2vw,5.5rem)] leading-[0.98] tracking-[-0.02em] text-ink-0">{t("motherhood_hero_title")}</ScrollHeading>
               <p className="mt-8 max-w-xl text-[18px] leading-relaxed text-ink-0/75">{t("motherhood_hero_text")}</p>
             </Reveal>
             <Reveal delay={0.1} className="mt-10 flex flex-wrap gap-3">

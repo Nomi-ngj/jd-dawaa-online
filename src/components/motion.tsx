@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 export const EASE_ENTER = [0.16, 1, 0.3, 1] as const;
@@ -109,4 +109,27 @@ export function RollingNumber({ value, format }: { value: number; format?: (n: n
     return () => c.stop();
   }, [value, mv]);
   return <span className="tabular-nums">{format ? format(display) : display}</span>;
+}
+
+/** Page heading that shrinks as the page scrolls down and grows back to full size on the way up, for as long as it is on screen. */
+export function ScrollHeading({ children, className = "", to = 0.5 }: { children: React.ReactNode; className?: string; to?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const scale = useTransform(scrollY, (y) => {
+    const box = ref.current?.getBoundingClientRect(); // the wrapper keeps its full size, so nothing below moves
+    if (!box || reduce) return 1;
+    const start = Math.max(0, box.top + y - window.innerHeight * 0.5); // a heading low on the first screen waits its turn
+    const end = box.bottom + y - 72; // gone behind the menu bar
+    const done = Math.min(1, Math.max(0, (y - start) / Math.max(1, end - start)));
+    return 1 - (1 - to) * done;
+  });
+  const smooth = useSpring(scale, { stiffness: 320, damping: 38, mass: 0.6 });
+  return (
+    <div ref={ref}>
+      <motion.h1 style={{ scale: smooth }} className={`origin-bottom-left rtl:origin-bottom-right ${className}`}>
+        {children}
+      </motion.h1>
+    </div>
+  );
 }

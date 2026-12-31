@@ -131,12 +131,12 @@ function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
   const ref = useRef<HTMLButtonElement>(null);
   const out = p.stock <= 0;
   if (comingSoon(p)) return null; // nothing to order yet
+  if (out) return <span className={`inline-flex h-9 items-center rounded-full px-3.5 text-[13px] font-medium shadow-[var(--shadow-card)] ${dark ? "bg-ink-900/85 text-ink-100" : "bg-ink-0 text-ink-700"}`}>{t("out_of_stock")}</span>;
   return (
     <button
       ref={ref}
       type="button"
-      disabled={out}
-      aria-label={out ? t("out_of_stock") : t("add_name_to_cart", { name: p.name })}
+      aria-label={t("add_name_to_cart", { name: p.name })}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -155,7 +155,7 @@ function QuickAdd({ p, dark }: { p: CardProduct; dark?: boolean }) {
         </motion.span>
       </AnimatePresence>
       <span className="max-w-0 whitespace-nowrap text-sm font-medium opacity-0 transition-all duration-300 group-hover/add:ms-2 group-hover/add:max-w-[120px] group-hover/add:opacity-100">
-        {out ? t("sold_out") : done ? t("added") : t("add_to_cart_short")}
+        {done ? t("added") : t("add_to_cart_short")}
       </span>
     </button>
   );

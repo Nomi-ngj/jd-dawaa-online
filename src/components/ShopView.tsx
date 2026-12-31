@@ -152,7 +152,7 @@ export function ShopView({ products, showCategoryFilter = true, initialConcern, 
           {filters}
         </div>
       </aside>
-      <div>
+      <div className="min-w-0">
         {/* phones: one-tap categories, so the filter drawer isn't needed for the common case */}
         {!dark && showCategoryFilter && usedCats.length > 1 ? (
           <div className="no-scrollbar -mx-[var(--container-x)] mb-5 flex gap-2 overflow-x-auto px-[var(--container-x)] lg:hidden">

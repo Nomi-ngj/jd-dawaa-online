@@ -50,7 +50,9 @@ export default async function HomePage({ params }: P) {
   const pkg = raw ? localProduct(raw, t) : null;
   const mens = ((await getProducts({ category: "mens-vitality", limit: 3 })) ?? []).map((p) => localProduct(p, t));
   const shop = (await getProducts()).filter((p) => p.category !== "mens-vitality" && !p.concerns.includes("energy"));
-  const top = shop.filter((p) => p.featured && p.stock > 0 && p.slug !== pkg?.slug);
+  const featured = shop.filter((p) => p.featured && p.slug !== pkg?.slug);
+  const inStock = featured.filter((p) => p.stock > 0);
+  const top = inStock.length ? inStock : featured; // everything sold out: still show what the shop sells
   // full rows only: 4 or 8, or whatever there is when fewer than 4
   const best = top.slice(0, top.length >= 8 ? 8 : 4).map((p) => localProduct(p, t));
   const concerns = concernTags().filter((c) => shop.some((p) => p.concerns.includes(c.tag)));
