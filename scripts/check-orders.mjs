@@ -11,6 +11,7 @@ if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
   process.exit(2);
 }
 const db = createClient({ url: "file:./data/jd.db" });
+await db.execute("PRAGMA busy_timeout = 15000"); // the shop writes to the same file
 const NOTE = "automated-check";
 const base = { firstName: "Test", lastName: "Check", phone: "03001234567", city: "Lahore", area: "Gulberg", address: "House 1, Street 2, Block A", payment: "cod", notes: NOTE };
 const post = (body, ip) =>
@@ -56,6 +57,13 @@ try {
   await new Promise((r) => setTimeout(r, 1500)); // emails go out after the answer
   const mails = Number((await db.execute({ sql: "SELECT COUNT(*) n FROM email_outbox WHERE subject LIKE ?", args: [`%Your order ${r3.body.orderNo}%`] })).rows[0].n);
   check("the customer gets one confirmation email, not two", mails === 1, `found ${mails}`);
+
+  // many customers at the same moment: every order is stored and the stock is exact
+  await db.execute({ sql: "UPDATE products SET stock = 40 WHERE slug = ?", args: [a.slug] });
+  const rush = await Promise.all(Array.from({ length: 20 }, (_, i) => post({ ...base, items: [{ slug: a.slug, qty: 1 }] }, `10.7.${i}.1`)));
+  const left = Number((await db.execute({ sql: "SELECT stock FROM products WHERE slug = ?", args: [a.slug] })).rows[0].stock);
+  const nos = new Set(rush.map((r) => r.body.orderNo));
+  check("20 orders at the same moment are all stored", rush.every((r) => r.status === 200) && nos.size === 20 && left === 20, `statuses ${rush.map((r) => r.status)}, stock 40 -> ${left}`);
 
   // 4. bad input is refused
   const r5 = await post({ ...base, phone: "123", items: [{ slug: a.slug, qty: 1 }] });

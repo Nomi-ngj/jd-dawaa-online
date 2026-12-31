@@ -11,6 +11,7 @@ if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) {
   process.exit(2);
 }
 const db = createClient({ url: "file:./data/jd.db" });
+await db.execute("PRAGMA busy_timeout = 15000"); // the shop writes to the same file
 let failed = 0;
 const check = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : `  ${detail}`}`);

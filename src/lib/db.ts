@@ -223,6 +223,32 @@ const MIGRATIONS: { table: string; column: string; def: string }[] = [
   { table: "orders", column: "emailed_at", def: "TEXT" }, // when the confirmation emails were handed over
 ];
 
+/**
+ * Only one writer at a time can use the file. After a transaction the library opens a new connection that doesn't wait
+ * for its turn, so a save or an order email could fail with "database is locked" while another order was being stored.
+ * Waiting happens here, between tries, so the rest of the shop keeps answering. A refused call wrote nothing: safe to repeat.
+ */
+function waitForTurn(client: Client): Client {
+  const retry = async <T,>(run: () => Promise<T>): Promise<T> => {
+    const until = Date.now() + 10_000;
+    for (let pause = 15; ; pause = Math.min(pause * 1.6, 250)) {
+      try {
+        return await run();
+      } catch (e) {
+        if ((e as { code?: string })?.code !== "SQLITE_BUSY" || Date.now() > until) throw e;
+        await new Promise((r) => setTimeout(r, pause + Math.random() * pause));
+      }
+    }
+  };
+  const execute = client.execute.bind(client) as (...a: unknown[]) => ReturnType<Client["execute"]>;
+  const batch = client.batch.bind(client);
+  const transaction = client.transaction.bind(client) as Client["transaction"];
+  client.execute = ((...a: unknown[]) => retry(() => execute(...a))) as Client["execute"];
+  client.batch = (stmts, mode) => retry(() => batch(stmts, mode));
+  client.transaction = ((mode: "write" | "read" | "deferred" = "write") => retry(() => transaction(mode))) as Client["transaction"];
+  return client;
+}
+
 /** A build runs several workers that open the same file at once: wait for each other instead of failing. */
 async function setUp(client: Client, local: boolean) {
   if (local) {
@@ -568,10 +594,10 @@ export async function getDb(): Promise<Client> {
     global.__jdDb = { client, schema: CODE_STAMP, ready: setUp(client, (process.env.DATABASE_URL || "file:./data/jd.db").startsWith("file:")) };
   }
   if (!global.__jdDb) {
-    const client = createClient({
+    const client = waitForTurn(createClient({
       url: process.env.DATABASE_URL || "file:./data/jd.db",
       authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
-    });
+    }));
     const url = process.env.DATABASE_URL || "file:./data/jd.db";
     global.__jdDb = { client, schema: CODE_STAMP, ready: setUp(client, url.startsWith("file:")) };
   }
