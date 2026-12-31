@@ -248,7 +248,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   pages: {
     images: {
       homeMens: "/images/jd-box-vitality-kit.webp",
-      homeMotherhood: "/images/jd-rose-oil.jpg",
+      homeMotherhood: "/images/jd-motherhood-habb-e-hamal.webp",
       mensHero: "/images/jd-box-king-power-syrup.webp",
       motherhoodHero: "/images/jd-box-habb-e-hamal.webp",
       about: "/images/jd-boxes-oils.webp",

@@ -492,12 +492,12 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
 } },
   { id: "home", label: "Home page", texts: {
     "explore_mens_vitality": "Explore Men's Vitality",
-    "mens_image_alt": "A jar of herbal majoon with roots, almonds and walnuts",
+    "mens_image_alt": "King Power Syrup and King Power Majoon in their black and gold boxes",
     "plain_unmarked_packaging": "Plain, unmarked packaging",
     "stage_trying_text": "A calm routine to prepare your body, months before.",
     "stage_pregnancy_text": "Gentle care for each trimester, with your doctor's approval.",
     "explore_motherhood_care": "Explore Motherhood Care",
-    "motherhood_image_alt": "Rose oil in a glass dropper bottle with rose petals",
+    "motherhood_image_alt": "Habb-e-Hamal by Jadeed Dawaa, in its rose and pearl box",
     "home_best_title": "Our best sellers",
     "home_shop_by_concern": "Shop by health concern"
 } },

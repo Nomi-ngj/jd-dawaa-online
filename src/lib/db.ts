@@ -502,6 +502,19 @@ async function init(client: Client) {
     }
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:spergrow', '1')");
   }
+  // one-time: the home page's Motherhood picture, unless the owner chose another one
+  const homePic = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:home-motherhood-image'");
+  if (!homePic.rows.length) {
+    const saved = await client.execute("SELECT value FROM settings WHERE key = 'site'");
+    try {
+      const v = JSON.parse(String(saved.rows[0]?.value ?? "{}"));
+      if (/^\/images\/jd-rose-oil\.(jpg|webp)$/.test(v.pages?.images?.homeMotherhood ?? "")) {
+        v.pages.images.homeMotherhood = "/images/jd-motherhood-habb-e-hamal.webp";
+        await client.execute({ sql: "UPDATE settings SET value = ? WHERE key = 'site'", args: [JSON.stringify(v)] });
+      }
+    } catch {}
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:home-motherhood-image', '1')");
+  }
 }
 
 /** English and Urdu come built in. Urdu texts shipped with the code fill only keys that have no value yet,
