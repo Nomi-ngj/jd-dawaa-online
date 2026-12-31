@@ -1,3 +1,4 @@
+import { ComingSoonFeature } from "@/components/ComingSoonFeature";
 import { getSettings } from "@/lib/settings";
 import { concernChoices } from "@/lib/content";
 import { getProducts, getProduct } from "@/lib/queries";
@@ -27,6 +28,7 @@ export default async function MensPage({ params }: P) {
   const products = (await getProducts({ category: "mens-vitality" })).concat((await getProduct("vitality-kit")) ?? []).map((p) => localProduct(p, t));
   const spotlight = products.find((p) => p.slug === S().pages.mensSpotlight) ?? products[0];
   const kit = products.find((p) => p.slug === "vitality-kit" && !comingSoon(p));
+  const soon = products.find(comingSoon);
   return (
     <div className="tone-fixed bg-ink-900 text-ink-50">
       {/* Hero */}
@@ -104,6 +106,8 @@ export default async function MensPage({ params }: P) {
           <ShopView products={products.map(toShop)} showCategoryFilter={false} dark />
         </div>
       </section>
+
+      {soon ? <ComingSoonFeature p={soon} t={t} dark /> : null}
 
       {/* Spotlight */}
       {spotlight ? (

@@ -1,3 +1,4 @@
+import { ComingSoonFeature } from "@/components/ComingSoonFeature";
 import { getSettings } from "@/lib/settings";
 import { concernChoices } from "@/lib/content";
 import { getProduct, getProducts } from "@/lib/queries";
@@ -31,6 +32,7 @@ export default async function MotherhoodPage({ params }: P) {
   const showPkg = [pkg, ...all.filter((p) => /package|kit|course/i.test(p.slug))].find((p) => p && p.active && !comingSoon(p)) ?? null;
   const by = (tag: string) => all.filter((p) => p.concerns.includes(tag) && p.slug !== showPkg?.slug).map(toCard);
 
+  const soon = all.find(comingSoon);
   return (
     <>
       {/* Hero */}
@@ -140,6 +142,8 @@ export default async function MotherhoodPage({ params }: P) {
           </Reveal>
         </section>
       )}
+
+      {soon ? <ComingSoonFeature p={soon} t={t} /> : null}
 
       {/* Private consultation */}
       <section id="private-consult" className="scroll-mt-28 py-16 md:py-20">

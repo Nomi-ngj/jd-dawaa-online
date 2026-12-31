@@ -473,6 +473,35 @@ async function init(client: Client) {
     });
     await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:habb-e-hamal', '1')");
   }
+  // one-time: SperGrow, shown as "coming soon" until its ingredients, dose and price are known
+  const sper = await client.execute("SELECT 1 FROM settings WHERE key = 'migrate:spergrow'");
+  if (!sper.rows.length) {
+    await client.execute({
+      sql: `INSERT OR IGNORE INTO products (slug,name,urdu_name,category,concerns,size,price,old_price,variants,short,description,benefits,how_to_use,ingredients,precautions,images,badge,rating,reviews,stock,featured,active,soon)
+            VALUES ('spergrow','SperGrow','سپر گرو','mens-vitality','["fertility"]','For men',0,NULL,'[]',?,?,?,?,?,?,'["/images/jd-box-spergrow.webp"]',NULL,0,0,100,0,1,1)`,
+      args: [
+        "A Unani formula for men who hope to become fathers.",
+        "When a couple is trying for a child, the husband's health matters as much as the wife's. SperGrow is for men who hope to become fathers.\n\nEvery man is different, so results can differ too, and no medicine can promise a child.",
+        JSON.stringify(["For men hoping to become fathers", "Taken with our hakeem's advice", "Plain, private packaging"]),
+        "Only as directed by our hakeem.",
+        "The full list of ingredients will be published here before orders open.",
+        "For men over 18 only. A semen test before you start is a good idea. If you have heart disease, high blood pressure or diabetes, or take regular medicines, ask our hakeem or your doctor first. If you have been trying for a year, both husband and wife should be tested. Not a substitute for medical care.",
+      ],
+    });
+    // the Motherhood page opens with the new box, unless the owner chose another picture
+    const saved = await client.execute("SELECT value FROM settings WHERE key = 'site'");
+    if (saved.rows.length) {
+      try {
+        const v = JSON.parse(String(saved.rows[0].value));
+        const pics = v.images ?? v.pages?.images;
+        if (pics && /^\/images\/jd-rose-oil\.(jpg|webp)$/.test(pics.motherhoodHero)) {
+          pics.motherhoodHero = "/images/jd-box-habb-e-hamal.webp";
+          await client.execute({ sql: "UPDATE settings SET value = ? WHERE key = 'site'", args: [JSON.stringify(v)] });
+        }
+      } catch {}
+    }
+    await client.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('migrate:spergrow', '1')");
+  }
 }
 
 /** English and Urdu come built in. Urdu texts shipped with the code fill only keys that have no value yet,

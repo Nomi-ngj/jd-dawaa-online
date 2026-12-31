@@ -187,6 +187,7 @@ export const UI_GROUPS: { id: string; label: string; texts: Record<string, strin
     "coming_soon": "Coming soon",
     "coming_soon_note": "You can't order this yet. Our hakeem can tell you when it will be ready and whether it suits you.",
     "ask_about_product": "Assalam o Alaikum, I'd like to ask the hakeem about {name}.",
+    "see_details": "See details",
     "sold_out": "Sold out",
     "add_name_to_cart": "Add {name} to cart",
     "add_to_cart_short": "Add to cart",

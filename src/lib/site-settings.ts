@@ -250,7 +250,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       homeMens: "/images/jd-box-vitality-kit.webp",
       homeMotherhood: "/images/jd-rose-oil.jpg",
       mensHero: "/images/jd-box-king-power-syrup.webp",
-      motherhoodHero: "/images/jd-rose-oil.jpg",
+      motherhoodHero: "/images/jd-box-habb-e-hamal.webp",
       about: "/images/jd-boxes-oils.webp",
       consult: "/images/jd-about-herbs-apothecary.jpg",
       orderConfirmed: "/images/jd-box-courier.webp",
