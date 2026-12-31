@@ -177,6 +177,9 @@ export const THEME_PRESETS: { id: string; name: string; note: string; theme: Omi
   },
 ];
 
+/** Hidden for now at the owner's request (1 Jan 2027): the men's section stays black and gold. Set to true to bring the themes, the colour dots and the admin choice back. */
+export const MENS_THEMES_ON: boolean = false;
+
 /**
  * Colours of the men's section only: 60% near-black (main), 30% a deep second colour, 10% one bright accent.
  * "classic" keeps the shop's own black and gold.
@@ -370,7 +373,7 @@ export function themeCss(t: ThemeSettings) {
   }
   // the men's section: the shop's choice, or the visitor's own (<html data-mens="id">)
   for (const m of MENS_THEMES) {
-    if (!("ink" in m)) continue;
+    if (!MENS_THEMES_ON || !("ink" in m)) continue;
     const v = `--t-bg:#EDF2F1;--t-surface:#FAFCFB;--t-ink:${m.ink};--t-primary:${m.button};--t-action:${m.button};--t-accent:${m.accent};--mens-second:${m.second};--mens-shot:url(/images/jd-mens-${m.id}.webp);`;
     const at = (x: string) => `html[data-mens="${m.id}"] ${x}${t.mens === m.id ? `,html:not([data-mens]) ${x}` : ""}`;
     css += `${at(".tone-fixed.mens-theme")}{${v}}`;

@@ -1,5 +1,5 @@
 import { MensThemePicker } from "@/components/MensThemePicker";
-import { DEFAULT_SETTINGS } from "@/lib/site-settings";
+import { DEFAULT_SETTINGS, MENS_THEMES_ON } from "@/lib/site-settings";
 import { ShrinkHero } from "@/components/ShrinkHero";
 import { ComingSoonFeature } from "@/components/ComingSoonFeature";
 import { getSettings } from "@/lib/settings";
@@ -51,7 +51,7 @@ export default async function MensPage({ params }: P) {
               <ButtonLink href="#products" size="lg" className="!bg-gold-500 !text-on-accent hover:!bg-gold-300 !shadow-none">{t("shop_the_range")}</ButtonLink>
               <ButtonLink href="#private-consult" variant="gold" size="lg">{t("private_consultation")}</ButtonLink>
             </Reveal>
-            <Reveal delay={0.15} className="mt-7"><MensThemePicker initial={S().theme.mens} /></Reveal>
+            {MENS_THEMES_ON ? <Reveal delay={0.15} className="mt-7"><MensThemePicker initial={S().theme.mens} /></Reveal> : null}
           </div>
           <Reveal delay={0.1} className="shrink-media relative aspect-[4/3] overflow-hidden rounded-[var(--radius-banner)] border border-gold-700/30">
             <Parallax className="absolute -inset-y-8 inset-x-0">

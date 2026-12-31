@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useTransition } from "react";
 import { ImageField } from "./ImageField";
-import { BODY_FONTS, BUILT_IN_PAYMENTS, DEFAULT_SETTINGS, PAGE_IMAGES, type CategorySetting, type PageImage, HEADING_FONTS, MENS_THEMES, THEME_PRESETS, fontStack, googleFontsUrl, isPkMobile, toWhatsApp, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
+import { BODY_FONTS, BUILT_IN_PAYMENTS, DEFAULT_SETTINGS, PAGE_IMAGES, type CategorySetting, type PageImage, HEADING_FONTS, MENS_THEMES, MENS_THEMES_ON, THEME_PRESETS, fontStack, googleFontsUrl, isPkMobile, toWhatsApp, type Palette, type SiteSettings, type ThemeSettings } from "@/lib/site-settings";
 import { saveSettingsAction } from "./actions";
 import { btnClass } from "@/components/ui";
 import { Icon } from "@/components/Icon";
@@ -554,7 +554,8 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
               <Section title="Hakeem" sub="Photo on the Consult page. The name, title, experience and languages are texts: change them in Translations (our_hakeem, unani_practitioner, years_of_experience, languages_spoken).">
                 <ImageField label="Photo (optional)" value={s.pages.hakeemPhoto} onChange={(v) => set("pages", { hakeemPhoto: v })} images={images} hint="Leave empty to show the first letter of the name instead." />
               </Section>
-              <Section title="Men's Vitality page" sub="The colours of the men's section and the product shown large on the page.">
+              <Section title="Men's Vitality page" sub="The product shown large on the page.">
+                {MENS_THEMES_ON ? (
                 <label className="mb-4 block">
                   <span className="label">Colours</span>
                   <select value={s.theme.mens} onChange={(e) => set("theme", { mens: e.target.value })} className="input">
@@ -562,6 +563,7 @@ export function SettingsForm({ initial, products = [], images = [] }: { initial:
                   </select>
                   <span className="mt-1 block text-sm text-ink-500">Used on the Men&apos;s Vitality page, its products and its part of the home page. Visitors can pick another one on the page.</span>
                 </label>
+                ) : null}
                 <label className="block">
                   <span className="label">Featured product</span>
                   <select value={s.pages.mensSpotlight} onChange={(e) => set("pages", { mensSpotlight: e.target.value })} className="input">
