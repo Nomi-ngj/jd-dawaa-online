@@ -1,3 +1,4 @@
+import { ShrinkHero } from "@/components/ShrinkHero";
 import { ComingSoonFeature } from "@/components/ComingSoonFeature";
 import { getSettings } from "@/lib/settings";
 import { concernChoices } from "@/lib/content";
@@ -6,7 +7,7 @@ import { toShop } from "@/lib/shop";
 import { ShopView } from "@/components/ShopView";
 import { ConsultForm, FormNote } from "@/components/forms";
 import { Icon } from "@/components/Icon";
-import { Parallax, Reveal, Stagger, StaggerItem, ScrollHeading } from "@/components/motion";
+import { Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { ButtonLink, SectionHeader, WhatsAppButton } from "@/components/ui";
 import { S, formatPrice, pageImage, waLink, comingSoon } from "@/lib/catalog";
 import { getT } from "@/lib/i18n/server";
@@ -32,12 +33,12 @@ export default async function MensPage({ params }: P) {
   return (
     <div className="tone-fixed bg-ink-900 text-ink-50">
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="container-site grid items-center gap-10 py-12 md:py-20 lg:grid-cols-2">
+      <ShrinkHero className="relative overflow-hidden">
+        <div className="container-site grid items-center shrink-pad gap-10 [--pb:3rem] [--pt:3rem] md:[--pb:5rem] md:[--pt:5rem] lg:grid-cols-2">
           <div>
             <Reveal>
               <p className="text-overline mb-3 text-gold-500">{t("mens_private_and_discreet")}</p>
-              <ScrollHeading className="text-display text-gold-300">{t("mens_hero_title")}</ScrollHeading>
+              <div className="shrink-title"><h1 className="text-display text-gold-300">{t("mens_hero_title")}</h1></div>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-200">{t("mens_hero_text")}</p>
             </Reveal>
             <Reveal delay={0.1} className="mt-8 flex flex-wrap gap-3">
@@ -45,7 +46,7 @@ export default async function MensPage({ params }: P) {
               <ButtonLink href="#private-consult" variant="gold" size="lg">{t("private_consultation")}</ButtonLink>
             </Reveal>
           </div>
-          <Reveal delay={0.1} className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-banner)] border border-gold-700/30">
+          <Reveal delay={0.1} className="shrink-media relative aspect-[4/3] overflow-hidden rounded-[var(--radius-banner)] border border-gold-700/30">
             <Parallax className="absolute -inset-y-8 inset-x-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={pageImage("mensHero")} alt={t("mens_hero_image_alt")} className="h-full w-full object-cover" />
@@ -53,7 +54,7 @@ export default async function MensPage({ params }: P) {
             <div className="absolute inset-0 bg-gradient-to-t from-ink-900/60 to-transparent" />
           </Reveal>
         </div>
-      </section>
+      </ShrinkHero>
 
       {/* Privacy strip */}
       <section className="border-y border-gold-700/20 bg-ink-800">

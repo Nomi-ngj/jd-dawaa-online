@@ -1,3 +1,4 @@
+import { ShrinkHero } from "@/components/ShrinkHero";
 import { ComingSoonFeature } from "@/components/ComingSoonFeature";
 import { getSettings } from "@/lib/settings";
 import { concernChoices } from "@/lib/content";
@@ -12,7 +13,7 @@ import { FaqList } from "@/components/FaqList";
 import { Icon } from "@/components/Icon";
 import { MotherhoodJourney } from "@/components/MotherhoodJourney";
 import { PackageStrip } from "@/components/PackageBanner";
-import { Parallax, Reveal, ScrollHeading } from "@/components/motion";
+import { Parallax, Reveal } from "@/components/motion";
 import { WhatsAppButton } from "@/components/ui";
 
 type P = { params: Promise<{ lang: string }> };
@@ -36,16 +37,16 @@ export default async function MotherhoodPage({ params }: P) {
   return (
     <>
       {/* Hero */}
-      <section className="tone-fixed velvet relative isolate overflow-hidden text-ink-0">
+      <ShrinkHero className="tone-fixed velvet relative isolate overflow-hidden text-ink-0">
         <span className="velvet-glow" aria-hidden />
-        <div className="container-site grid items-center gap-14 py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-24">
+        <div className="container-site grid items-center shrink-pad gap-14 [--pb:3.5rem] [--pt:3.5rem] lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:[--pb:6rem] lg:[--pt:6rem]">
           <div>
             <Reveal>
               <p className="flex items-center gap-3 text-[14px] tracking-[0.08em] text-gold-300">
                 <span className="h-px w-10 bg-gold-500" />
                 {t("motherhood_care")}
               </p>
-              <ScrollHeading className="mt-6 font-display text-[clamp(2.75rem,1.6rem+4.2vw,5.5rem)] leading-[0.98] tracking-[-0.02em] text-ink-0">{t("motherhood_hero_title")}</ScrollHeading>
+              <div className="shrink-title"><h1 className="mt-6 font-display text-[clamp(2.75rem,1.6rem+4.2vw,5.5rem)] leading-[0.98] tracking-[-0.02em] text-ink-0">{t("motherhood_hero_title")}</h1></div>
               <p className="mt-8 max-w-xl text-[18px] leading-relaxed text-ink-0/75">{t("motherhood_hero_text")}</p>
             </Reveal>
             <Reveal delay={0.1} className="mt-10 flex flex-wrap gap-3">
@@ -67,7 +68,7 @@ export default async function MotherhoodPage({ params }: P) {
               </ul>
             </Reveal>
           </div>
-          <Reveal delay={0.12} className="relative mx-auto w-full max-w-[500px] px-4 sm:px-0">
+          <Reveal delay={0.12} className="relative mx-auto w-full max-w-[500px] px-4 sm:px-0"><div className="shrink-media relative">
             <div className="absolute -inset-3 border border-gold-500/45 sm:-inset-4" aria-hidden />
             <div className="relative aspect-[4/5] overflow-hidden shadow-[0_50px_120px_-40px_rgba(0,0,0,0.75)]">
               <Parallax className="absolute -inset-y-10 inset-x-0" distance={40}>
@@ -76,9 +77,9 @@ export default async function MotherhoodPage({ params }: P) {
               </Parallax>
               <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
             </div>
-          </Reveal>
+          </div></Reveal>
         </div>
-      </section>
+      </ShrinkHero>
 
       {/* Journey */}
       <section id="journey" className="section scroll-mt-28 bg-[color-mix(in_oklab,var(--t-action)_7%,var(--t-bg))]">

@@ -1,9 +1,10 @@
+import { ShrinkHero } from "./ShrinkHero";
 import Link from "./Link";
 import type { Product } from "@/lib/types";
 import type { T } from "@/lib/i18n/core";
 import { formatPrice } from "@/lib/catalog";
 import { Icon } from "./Icon";
-import { Reveal, ScrollHeading } from "./motion";
+import { Reveal } from "./motion";
 import { AddPackageButton } from "./AddPackageButton";
 
 /** What's in the box: the oils listed in "ingredients" when it is a list, otherwise the benefits. */
@@ -52,10 +53,10 @@ export function PackageBanner({ product, label, t }: { product: Product; label: 
   const image = product.images[0];
   const title = product.name.replace(/\s*\([^)]*\)\s*$/, "");
   return (
-    <section>
+    <ShrinkHero>
       <div className="tone-fixed velvet relative isolate overflow-hidden text-ink-0">
         <span className="velvet-glow" aria-hidden />
-        <div className="container-site grid items-center gap-10 pb-12 pt-8 lg:min-h-[min(820px,calc(100svh-120px))] lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:py-20">
+        <div className="container-site shrink-pad grid items-center gap-10 [--pb:3rem] [--pt:2rem] lg:min-h-[calc(min(820px,100svh-120px)*(1-.45*var(--p,0)))] lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:[--pb:5rem] lg:[--pt:5rem]">
           <div className="max-w-xl">
             <Reveal>
               <p className="flex items-center gap-3 text-[14px] tracking-[0.08em] text-gold-300">
@@ -64,7 +65,7 @@ export function PackageBanner({ product, label, t }: { product: Product; label: 
               </p>
             </Reveal>
             <Reveal delay={0.08}>
-              <ScrollHeading className="mt-4 lg:mt-7 font-display text-[clamp(2.75rem,1.6rem+4.4vw,5.75rem)] leading-[0.98] tracking-[-0.02em] text-ink-0">{title}</ScrollHeading>
+              <div className="shrink-title"><h1 className="mt-4 lg:mt-7 font-display text-[clamp(2.75rem,1.6rem+4.4vw,5.75rem)] leading-[0.98] tracking-[-0.02em] text-ink-0">{title}</h1></div>
             </Reveal>
             <Reveal delay={0.16}>
               <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ink-0/72">{product.short}</p>
@@ -98,7 +99,7 @@ export function PackageBanner({ product, label, t }: { product: Product; label: 
           </div>
 
           <Reveal fade={false} delay={0.15} className="relative order-first mx-auto w-full max-w-[540px] px-4 pt-4 sm:px-0 lg:order-none lg:pt-0">
-            <Link href={`/product/${product.slug}`} className="group relative block">
+            <Link href={`/product/${product.slug}`} className="shrink-media group relative block">
               <div className="absolute -inset-3 border border-gold-500/45 sm:-inset-4" aria-hidden />
               <div className="relative aspect-[3/2] overflow-hidden bg-ink-900 sm:aspect-[4/5] shadow-[0_50px_120px_-40px_rgba(0,0,0,0.75)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -114,7 +115,7 @@ export function PackageBanner({ product, label, t }: { product: Product; label: 
           </Reveal>
         </div>
       </div>
-    </section>
+    </ShrinkHero>
   );
 }
 
