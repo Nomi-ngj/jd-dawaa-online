@@ -236,6 +236,7 @@ function waitForTurn(client: Client): Client {
         return await run();
       } catch (e) {
         if ((e as { code?: string })?.code !== "SQLITE_BUSY" || Date.now() > until) throw e;
+        await client.reconnect(); // the refused call stays half-open in the old connection, and the next order couldn't be stored through it
         await new Promise((r) => setTimeout(r, pause + Math.random() * pause));
       }
     }

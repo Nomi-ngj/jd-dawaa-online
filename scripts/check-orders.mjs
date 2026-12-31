@@ -65,6 +65,16 @@ try {
   const nos = new Set(rush.map((r) => r.body.orderNo));
   check("20 orders at the same moment are all stored", rush.every((r) => r.status === 200) && nos.size === 20 && left === 20, `statuses ${rush.map((r) => r.status)}, stock 40 -> ${left}`);
 
+  // the file is busy for a moment (backup, another save): the order waits and is stored, and so is the next one
+  const hold = await db.transaction("write");
+  const waiting = post({ ...base, items: [{ slug: a.slug, qty: 1 }] });
+  await new Promise((r) => setTimeout(r, 1200));
+  await hold.rollback();
+  await db.execute("PRAGMA busy_timeout = 15000"); // a transaction hands its connection away
+  const w1 = await waiting;
+  const w2 = await post({ ...base, items: [{ slug: a.slug, qty: 1 }] });
+  check("an order waits while the database is busy", w1.status === 200 && w2.status === 200, JSON.stringify([w1, w2]));
+
   // 4. bad input is refused
   const r5 = await post({ ...base, phone: "123", items: [{ slug: a.slug, qty: 1 }] });
   check("invalid phone is refused", r5.status === 400, JSON.stringify(r5));
