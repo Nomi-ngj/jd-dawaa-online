@@ -29,7 +29,7 @@ Everything else is in the database and changed in the admin panel: sign-in email
 
 **Backups hold secrets.** `data/jd.db` contains the email keys and session key, so keep backups private.
 
-**First admin, or lost password:** run `npm run admin:reset` on the computer that runs the shop.
+**First admin, or lost password:** run `npm run admin:reset` on the computer that runs the shop. This also turns the authenticator app off, for a lost phone without backup codes.
 
 **Cloudflare Tunnel or nginx on the same computer** works on its own. Only a proxy on another computer needs a choice in Admin → Account & security.
 

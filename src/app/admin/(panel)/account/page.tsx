@@ -1,10 +1,11 @@
 import { requireAdmin } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth";
-import { loadProxyMode } from "@/lib/secrets";
+import { adminAccount, loadProxyMode } from "@/lib/secrets";
 import { btnClass } from "@/components/ui";
 import { Card, PageTitle } from "../../ui";
 import { LoginChangeForm } from "../../SecurityForms";
+import { Authenticator } from "../../AuthenticatorForms";
 import { saveProxyAction, signOutEverywhereAction } from "../../security-actions";
 
 export const metadata = { title: "Account & security" };
@@ -12,6 +13,7 @@ export const metadata = { title: "Account & security" };
 export default async function AccountPage() {
   await requireAdmin();
   const me = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  const totp = (await adminAccount(true))?.totp;
   const proxy = await loadProxyMode();
   return (
     <>
@@ -23,6 +25,11 @@ export default async function AccountPage() {
           <LoginChangeForm email={me?.email ?? ""} />
         </Card>
         <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="mb-1 font-display text-xl font-semibold">Authenticator app <span className={`ms-1 rounded-full px-2.5 py-1 align-middle font-sans text-xs font-semibold ${totp ? "bg-herb-50 text-herb-700" : "bg-ink-100 text-ink-600"}`}>{totp ? "On" : "Off"}</span></h2>
+            <p className="mb-4 text-sm text-ink-500">After the password, sign-in also asks for a 6-digit code from an app on your phone. A stolen password alone is then useless.</p>
+            <Authenticator on={Boolean(totp)} left={totp?.backup.length ?? 0} />
+          </Card>
           <Card className="p-6">
             <h2 className="mb-1 font-display text-xl font-semibold">Signed-in devices</h2>
             <p className="mb-4 text-sm text-ink-500">Lost a phone or used a shared computer? This signs out every device, including this one.</p>

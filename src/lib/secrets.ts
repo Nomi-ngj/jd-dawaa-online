@@ -10,7 +10,14 @@ import { getDb } from "./db";
  * On first start the old .env values are copied in once, so nothing changes for an existing shop.
  */
 
-export type AdminAccount = { email: string; hash: string; validAfter: number; revoked: Record<string, number> };
+export type AdminAccount = {
+  email: string;
+  hash: string;
+  validAfter: number;
+  revoked: Record<string, number>;
+  totp?: { secret: string; last: number; backup: string[] }; // authenticator app: key, last step used, hashes of unused backup codes
+  totpNew?: { secret: string; at: number }; // being set up, not asked for at sign-in yet
+};
 export type EmailConfig = { mode: "outbox" | "resend" | "smtp"; from: string; resendKey: string; smtpHost: string; smtpPort: number; smtpUser: string; smtpPass: string; testTo: string };
 export type ProxyMode = "none" | "cloudflare" | "proxy";
 
@@ -77,7 +84,7 @@ export async function sessionKey() {
 const parseAdmin = (s: string | null): AdminAccount | null => {
   if (!s) return null;
   const a = JSON.parse(s) as Partial<AdminAccount>;
-  return a.email && a.hash ? { email: a.email, hash: a.hash, validAfter: a.validAfter ?? 0, revoked: a.revoked ?? {} } : null;
+  return a.email && a.hash ? { email: a.email, hash: a.hash, validAfter: a.validAfter ?? 0, revoked: a.revoked ?? {}, totp: a.totp, totpNew: a.totpNew } : null;
 };
 
 /** `fresh` before changing it, so another process's change isn't overwritten. */

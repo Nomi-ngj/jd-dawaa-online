@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { SESSION_COOKIE, changeAdminLogin, checkCredentials, createSession, revokeAllSessions, sessionCookie, requireAdmin } from "@/lib/auth";
-import { emailConfig, saveEmailConfig, saveProxyMode, type ProxyMode } from "@/lib/secrets";
+import qrcode from "qrcode-generator";
+import { renewBackupCodes, spendCode } from "@/lib/two-step";
+import { codeStep, newSecret, otpauthUrl } from "@/lib/totp";
+import { adminAccount, emailConfig, saveAdminAccount, saveEmailConfig, saveProxyMode, type ProxyMode } from "@/lib/secrets";
 import { ownServer, sendEmail } from "@/lib/email";
 import { clientIp, hit } from "@/lib/ratelimit";
 
@@ -36,6 +39,71 @@ export async function changeLoginAction(_: Result, form: FormData): Promise<Resu
   await revokeAllSessions();
   (await cookies()).set(sessionCookie(await createSession(email))); // this device stays signed in
   return { ok: password ? "Saved. Your new password works from now on; other devices were signed out." : "Saved. Use the new email next time you sign in." };
+}
+
+type Setup = Result & { secret?: string; url?: string; qr?: { size: number; path: string } };
+
+const tooMany = async () => !hit(`admin-change:${clientIp(await headers())}`, 1, 12, 15 * 60_000);
+
+/** Step 1 of setting up the authenticator app: a new key, shown as a QR code. Nothing changes at sign-in yet. */
+export async function startAuthenticatorAction(_: Setup, form: FormData): Promise<Setup> {
+  const me = await requireAdmin();
+  if (await tooMany()) return { error: "Too many attempts. Please wait 15 minutes." };
+  if (!(await checkCredentials(me.email, String(form.get("current") ?? "").slice(0, 200)))) return { error: "Current password is incorrect." };
+  const a = await adminAccount(true);
+  if (!a) return { error: "No admin account." };
+  if (a.totp) return { error: "The authenticator is already on. Turn it off first to move it to a new phone." };
+  const secret = newSecret();
+  a.totpNew = { secret, at: Date.now() };
+  await saveAdminAccount(a);
+  const url = otpauthUrl(secret, a.email);
+  const q = qrcode(0, "M");
+  q.addData(url);
+  q.make();
+  const size = q.getModuleCount();
+  let path = "";
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (q.isDark(y, x)) path += `M${x} ${y}h1v1h-1z`;
+  return { secret, url, qr: { size, path } };
+}
+
+/** Step 2: the first code proves the app works; only now does the sign-in start asking for codes. */
+export async function confirmAuthenticatorAction(_: Result & { codes?: string[] }, form: FormData): Promise<Result & { codes?: string[] }> {
+  await requireAdmin();
+  if (await tooMany()) return { error: "Too many attempts. Please wait 15 minutes." };
+  const a = await adminAccount(true);
+  if (!a?.totpNew || a.totp || Date.now() - a.totpNew.at > 30 * 60_000) return { error: "This QR code is too old. Open the page again and start over." };
+  const step = codeStep(a.totpNew.secret, String(form.get("code") ?? "").replace(/\s/g, ""));
+  if (!step) return { error: "That code is wrong. Check that the phone's time is set to automatic, then try the next code." };
+  a.totp = { secret: a.totpNew.secret, last: step, backup: [] };
+  delete a.totpNew;
+  await saveAdminAccount(a);
+  const codes = await renewBackupCodes();
+  await revokeAllSessions();
+  (await cookies()).set(sessionCookie(await createSession(a.email))); // this device stays signed in
+  return { ok: "The authenticator is on. Other devices were signed out.", codes };
+}
+
+/** Turning it off needs the password and a code, so a computer left open is not enough. */
+export async function stopAuthenticatorAction(_: Result, form: FormData): Promise<Result> {
+  const me = await requireAdmin();
+  if (await tooMany()) return { error: "Too many attempts. Please wait 15 minutes." };
+  if (!(await checkCredentials(me.email, String(form.get("current") ?? "").slice(0, 200)))) return { error: "Current password is incorrect." };
+  const r = await spendCode(String(form.get("code") ?? "").slice(0, 40));
+  if (!r.ok) return { error: r.error };
+  const a = await adminAccount(true);
+  if (!a) return { error: "No admin account." };
+  delete a.totp;
+  await saveAdminAccount(a);
+  revalidatePath("/admin/account");
+  return { ok: "The authenticator is off." };
+}
+
+export async function newBackupCodesAction(_: Result & { codes?: string[] }, form: FormData): Promise<Result & { codes?: string[] }> {
+  await requireAdmin();
+  if (await tooMany()) return { error: "Too many attempts. Please wait 15 minutes." };
+  const r = await spendCode(String(form.get("code") ?? "").slice(0, 40));
+  if (!r.ok) return { error: r.error };
+  return { ok: "New backup codes. The old ones no longer work.", codes: await renewBackupCodes() };
 }
 
 /** Signs out every device, this one included (e.g. after losing a phone). */

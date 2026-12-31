@@ -33,7 +33,7 @@ try {
   const loose = files
     .filter((f) => f.endsWith("actions.ts"))
     .flatMap((f) => readFileSync(f, "utf8").split(/\nexport async function /).slice(1).map((x) => [f, x]))
-    .filter(([, x]) => !/^(loginAction|logoutAction)\(/.test(x) && !x.split("\n").slice(1, 3).join("").includes("await requireAdmin()"))
+    .filter(([, x]) => !/^(loginAction|loginCodeAction|logoutAction)\(/.test(x) && !x.split("\n").slice(1, 3).join("").includes("await requireAdmin()"))
     .map(([f, x]) => `${path.basename(f)}:${x.split("(")[0]}`);
   check("all admin actions check the login first", !loose.length, loose.join(", "));
 

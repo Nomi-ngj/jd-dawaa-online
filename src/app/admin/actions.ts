@@ -1,5 +1,6 @@
 "use server";
 
+import { passwordProof, readProof, spendCode, twoStepOn } from "@/lib/two-step";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { saveImage } from "@/lib/uploads";
@@ -12,7 +13,7 @@ import { getSettings } from "@/lib/settings";
 import { deleteProduct, paymentUsed, saveProduct, setConsultationStatus, updateOrder, type ProductInput } from "@/lib/queries";
 import { ORDER_STATUSES, type OrderStatus, type Variant } from "@/lib/types";
 
-export async function loginAction(_: unknown, form: FormData) {
+export async function loginAction(_: unknown, form: FormData): Promise<{ error?: string; proof?: string }> {
   const email = String(form.get("email") ?? "").slice(0, 200);
   const password = String(form.get("password") ?? "").slice(0, 200);
   const who = email.trim().toLowerCase();
@@ -22,9 +23,23 @@ export async function loginAction(_: unknown, form: FormData) {
     await new Promise((r) => setTimeout(r, 400)); // slows down guessing
     return { error: "Incorrect email or password." };
   }
+  if (await twoStepOn()) return { proof: await passwordProof(who) }; // not signed in yet: the form now asks for the code
+  return finishLogin(who, form);
+}
+
+/** Second step, only when an authenticator app is set up. */
+export async function loginCodeAction(_: unknown, form: FormData): Promise<{ error?: string; restart?: boolean }> {
+  if (!hit(`admin-ip:${clientIp(await headers())}`, 1, 30, 15 * 60_000)) return { error: "Too many attempts. Please wait 15 minutes." };
+  const who = await readProof(String(form.get("proof") ?? "").slice(0, 1000));
+  if (!who) return { error: "That took too long. Please sign in again.", restart: true };
+  const r = await spendCode(String(form.get("code") ?? "").slice(0, 40));
+  if (!r.ok) return { error: r.error };
+  return finishLogin(who, form);
+}
+
+async function finishLogin(who: string, form: FormData): Promise<never> {
   await rememberDevice("admin", who);
-  const token = await createSession(who);
-  (await cookies()).set(sessionCookie(token));
+  (await cookies()).set(sessionCookie(await createSession(who)));
   const next = String(form.get("next") ?? "/admin");
   redirect(/^\/admin(\/[\w./-]*)?$/.test(next) ? next : "/admin");
 }
